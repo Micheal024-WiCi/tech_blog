@@ -41,7 +41,11 @@ def check(browser, base):
         page.locator('#platform').select_option(platform)
         expect(page.locator('#agent-claude-code [data-platform="mac win"]').first).to_be_visible()
     page.locator('.model-setup input:visible').fill('local/test.gguf')
-    expect(page.locator('article:visible pre').filter(has_text='local/test.gguf').first).to_be_visible()
+    for platform, marker in [('win','$env:ANTHROPIC_BASE_URL'),('mac','ANTHROPIC_BASE_URL=http'),('linux','ANTHROPIC_BASE_URL=http')]:
+        page.locator('#platform').select_option(platform)
+        command = page.locator('#agent-claude-code pre:visible').filter(has_text='local/test.gguf')
+        expect(command).to_have_count(1)
+        expect(command).to_contain_text(marker)
     page.locator('#find').click()
     page.locator('#keyword').fill('OpenClaw')
     page.locator('#keyword').press('Enter')
