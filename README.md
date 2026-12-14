@@ -1,0 +1,41 @@
+# InferSSD 贡献者教程
+
+[在线阅读](https://micheal024-wici.github.io/tech_blog/) · [接入 Agent](https://micheal024-wici.github.io/tech_blog/#agents) · [贡献指南](CONTRIBUTING.md) · [InferSSD 主仓库](https://github.com/wici-ai/inferssd)
+
+从一次本地对话开始，跟踪专家权重的加载与复用，最后完成一份带验证记录的 PR 草稿。支持 macOS、Windows 和 Linux。没有运行大模型的设备也可以学习缓存推演和性能分析。
+
+| 章节 | 实践 | 贡献练习 |
+| --- | --- | --- |
+| [00 下载前做判断](docs/chapters/00-readiness.md) | 估算存储空间 | 选题和查重 |
+| [01 第一次对话](docs/chapters/01-first-chat.md) | 启动服务 | 写出可复现的反馈 |
+| [02 可重放的请求](docs/chapters/02-replay.md) | 重放 API 请求 | 最小复现 |
+| [03 从路由到文件](docs/chapters/03-routing.md) | 计算文件偏移 | 限定改动范围 |
+| [04 一次缓存未命中](docs/chapters/04-cache-miss.md) | 比较两种容量 | 补充失败用例 |
+| [05 权重在哪里计算](docs/chapters/05-placement.md) | 核对运行后端 | 列出验证边界 |
+| [06 读懂请求耗时](docs/chapters/06-timing.md) | 统计不同阶段吞吐 | 审核性能证据 |
+| [07 结课实验与 PR](docs/chapters/07-contribution.md) | 完成对照实验 | 提交补丁并回应评审 |
+
+[客户端部署目录](docs/agents/index.md)收录 16 个入口。Gemini CLI、Antigravity 和 Cursor 的面板连接仍标记为即将支持。具体实测范围见[验证记录](docs/verification.md)。
+
+## 在本地阅读
+
+使用 Python 3.12，在仓库根目录的虚拟环境中运行以下命令。使用 macOS 或 Linux 时可将 `python` 换成 `python3`。
+
+```sh
+python -m pip install -r requirements.txt
+python scripts/build.py
+python tests/check.py
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+打开 [本地预览](http://127.0.0.1:8000/)，也可以直接打开 `dist/index.html`。静态页面不需要运行推理服务。模型、练习记录与报告保留在读者设备上。清除浏览器数据会清掉平台偏好和练习勾选。
+
+## 贡献与发布
+
+教程文档、示例和阅读器的修改请向本仓库提交。引擎问题请按 [InferSSD 贡献指南](https://github.com/wici-ai/inferssd/blob/main/CONTRIBUTING.md)处理。参考 [Datawhale 开源课程](https://github.com/datawhalechina/cpp-llm-engine)的学习路线与协作方式组织课程。
+
+[Pages 工作流](.github/workflows/pages.yml)在 PR 上执行构建和测试，合入 main 并通过检查后才部署。发布目录只含生成的阅读页。
+
+## 授权
+
+教程文字与代码沿用 [Apache-2.0](LICENSE)。引擎资料及相关许可见 [NOTICE](NOTICE)。[应用面板截图](docs/assets/agent-panel.png)来自 WiCi Infer，用于说明操作与识别客户端，图中商标、图标和产品名称归各自权利人所有。仓库不分发模型、客户端或完整的引擎源码。

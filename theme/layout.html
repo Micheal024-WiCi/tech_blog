@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="学习 InferSSD 本地推理、应用接入与缓存机制，完成从首次对话到提交 PR 的八章实践。"><title>InferSSD · 贡献者教程</title><style>*{box-sizing:border-box}html{scroll-padding-top:90px}body{margin:0;color:#17273e;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;--blue:#2056cf;--line:#dfe6ef;--mute:#53657e}button,a{font:inherit;color:inherit;cursor:pointer}button{border:0;background:none}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}header{height:68px;background:#fffffff7;display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding:0 max(4%,(100% - 1280px)/2)}header a{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:750;color:#112343;letter-spacing:-.7px}header small{padding-left:18px;border-left:1px solid var(--line);color:var(--mute);font-weight:500}header .repo{margin-left:auto;font-size:14px;letter-spacing:0}#progress{position:absolute;bottom:-1px;left:0;height:2px;background:#2861eb}#menu{display:none}.layout{display:grid;grid-template-columns:248px minmax(0,920px);max-width:1280px;margin:auto;gap:clamp(30px,5vw,86px);padding:0 3% 80px}aside{position:sticky;top:68px;align-self:start;padding:36px 22px 24px 0;height:calc(100vh - 68px);overflow:auto;border-right:1px solid var(--line)}aside a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;font-size:14px;color:#42536b;margin:3px 0}aside a:hover{background:#f4f7fc;text-decoration:none}aside b,.num{font:600 13px Consolas,monospace;color:#647b9c}aside label{display:block;color:#728198;font-size:12px;font-weight:bold;letter-spacing:1.5px;margin:0 12px 12px}aside nav{border-block:1px solid var(--line);margin:24px 0;padding:22px 0}aside nav a{font-size:13px;padding:7px 10px;line-height:1.65}aside .active{color:var(--blue);background:#eaf1ff;font-weight:bold}.active b{color:inherit}nav .here{color:#164dcc;font-weight:650;box-shadow:inset 3px 0 #3567de;border-radius:0}main,article{min-width:0}article{padding-top:34px}article[hidden]{display:none}.hero{display:flex;align-items:center;justify-content:space-between;background:radial-gradient(ellipse at 95% 60%,#d7e7ff,transparent 60%),linear-gradient(110deg,#f1f6ff,#e8f0ff);padding:28px 0 28px 36px;border-radius:18px;position:relative;overflow:hidden;min-height:216px}.hero svg{width:41%;flex:none}.hero h1{font-size:clamp(28px,3.2vw,44px);line-height:1.25;margin:12px 0;letter-spacing:-1.5px}.hero small,.tag{font:700 12px/1.5 Consolas,monospace;color:var(--blue);letter-spacing:1.6px}.hero p{font-size:15px;margin:0;color:#374f72}.intro{margin:25px 0 22px;font-size:17px}.intro p{margin:0}.primary{display:inline-block;background:var(--blue);color:white;font-size:14px;border-radius:8px;padding:7px 16px;font-weight:600}.primary:hover{background:#1746ad;text-decoration:none}p,li,td{overflow-wrap:anywhere}blockquote{border-left:3px solid #3069db;background:#f3f7ff;padding:14px 20px;margin:20px 0;color:#29436e;border-radius:0 10px 10px 0}blockquote p{margin:0}h2{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:32px;margin:40px 0 16px;font-size:24px;line-height:1.45}h2 span{font:600 15px Consolas;color:var(--blue);padding:6px 9px;border-radius:7px;background:#e8f0ff}h3{font-size:19px;margin-top:28px}code{font: .91em/1.7 Consolas,monospace;background:#eef2f8;color:#254674;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}.code{margin:18px 0;background:#13213a;color:#e3ecff;border-radius:12px;overflow:hidden}.bar{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;border-bottom:1px solid #314058;color:#b9c9e4;font:13px/2 Consolas,monospace}.bar button{font:13px "Microsoft YaHei";color:#fff}pre{margin:0;padding:17px 20px;overflow:auto;line-height:1.6}pre code{background:none;color:inherit;padding:0;font-size:14px}.scroll{overflow:auto;border:1px solid var(--line);border-radius:12px;margin:20px 0}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.8}td,th{padding:12px 15px;text-align:left;min-width:100px}th{background:#f3f6fa;color:#425675;white-space:nowrap}td{border-top:1px solid var(--line)}td:first-child{font-weight:600}details{border:1px solid var(--line);padding:14px 18px;border-radius:10px;margin:18px 0}summary{cursor:pointer;font-weight:600;color:var(--blue)}.lab{padding:24px;background:#f5f8fd;border-radius:16px;margin:24px 0;border:1px solid #d6e1f1}.labtop,.controls,.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.controls button,.labtop button{background:white;border:1px solid #d5dfef;border-radius:7px;padding:5px 13px;font-size:14px}.lab button.on{background:#204fc3;color:white}.slots{display:flex;gap:10px;margin:18px 0}.slots b{flex:1;text-align:center;border-radius:10px;padding:17px 0;background:white;border:1px dashed #a1b4ce}.slots b.used{color:#164bab;background:#e3edff;border:1px solid #a2bbf5}.lab p{font-size:15px;margin:12px 0}.task{border-top:4px solid #217761;background:#f3faf7;padding:24px 28px;border-radius:13px;margin-top:40px}.task h2{border:0;padding:0;margin:10px 0 22px}.task .tag{color:#167054}.task label{display:block;margin:10px 0;cursor:pointer;font-size:15px}.task input{accent-color:#177158;width:17px;height:17px;vertical-align:middle;margin-right:10px}.bottom{margin-top:35px;font-size:14px}.bottom a{font-weight:600}ol,ul{padding-left:24px}li{margin:8px 0}#shade{display:none}
+@media(max-width:960px){#menu{display:block;font-size:21px}.layout{display:block;padding:0 5% 65px}aside{position:fixed;background:white;left:0;width:275px;z-index:4;transform:translateX(-100%);padding-left:14px}body.open aside{transform:none}body.open #shade{display:block;position:fixed;inset:68px 0 0;background:#17253b66;z-index:3}header{gap:12px}article{padding-top:22px}}
+@media(max-width:600px){header small{display:none}.hero{padding:22px;min-height:175px}.hero svg{position:absolute;right:-38px;top:-10px;width:45%;opacity:.5}.hero div{z-index:1}.hero p{max-width:230px;font-size:14px}.hero h1{font-size:29px}.task,.lab{padding:16px}h2{font-size:21px}body,.intro{font-size:15px}.controls{gap:5px}.controls button{padding:5px 10px}td{min-width:125px}.slots b{font-size:14px}header a{font-size:19px}header .repo{font-size:12px}.bar{padding:7px 12px}}aside{padding-top:20px;scrollbar-width:thin}aside>a{padding:5px 10px;line-height:1.6}aside label{margin-bottom:6px}aside nav{margin:14px 0;padding:12px 0}aside nav a{padding:4px 10px}aside nav a:last-child{color:#126850}.sheet textarea{display:block;width:100%;height:420px;padding:16px;border:1px solid var(--line);border-radius:10px;font:14px/1.8 Consolas,"Microsoft YaHei";margin-bottom:14px;resize:vertical}.sheet{background:#f6faff}#home .hero h1{font-size:clamp(24px,3vw,36px)}@media(max-width:600px){.hero div{max-width:86%}.hero svg{opacity:.25}#home .hero h1{font-size:23px}.hero p{max-width:215px}.bottom a{font-size:12px}aside{padding-bottom:90px}}@media(min-width:961px) and (max-height:820px){aside>a{font-size:13px;padding:3px 10px}aside nav a{padding:3px 10px}aside nav{margin:10px 0;padding:9px 0}}#platform{margin-left:auto;border:1px solid #c9d8ef;background:#f2f6ff;border-radius:8px;color:#164bab;padding:7px 10px;font:600 14px "Segoe UI","Microsoft YaHei",sans-serif}header .repo{margin-left:0}.platform-note>p:first-child{font-size:14px;color:#2150aa;margin-bottom:8px}.platform-note>.code{margin-top:8px}.platform-note[hidden]{display:none}@media(max-width:600px){#platform{padding:6px 4px;font-size:13px}header{gap:8px}header a{gap:6px}header .repo{font-size:11px}}@media(max-width:380px){header .repo{display:none}}#agent-list{padding:14px 0;margin:14px 0 17px;border:0;border-block:1px solid var(--line);border-radius:0}#agent-list summary{font:650 15px/1.5 "Segoe UI",sans-serif;list-style:none;display:flex;align-items:center;justify-content:space-between;color:#182d4b;padding:2px 10px}#agent-list summary::after{content:"";width:6px;height:6px;border-right:1.7px solid #647b9c;border-bottom:1.7px solid #647b9c;transform:rotate(-45deg);margin-right:4px}#agent-list[open] summary::after{transform:rotate(45deg)}#agent-list[open] summary{margin-bottom:9px}#agent-list a{line-height:1.5;font-size:14px;padding:6px 9px;gap:10px}#agent-list a small{margin-left:auto;padding:2px 5px;font-size:10px;color:#536681;background:#eef2f8;border-radius:5px;white-space:nowrap}.agenticon{width:19px;height:19px;flex:none;overflow:hidden;mix-blend-mode:multiply}#agent-list a:first-of-type{color:#2056cf}aside nav:empty{display:none}aside nav:not(:empty){border-bottom:0;margin-bottom:0;padding-bottom:0}.agent-page{padding-top:42px}.agent-page h1{font-size:clamp(28px,4vw,40px);line-height:1.25;letter-spacing:-1px;margin:8px 0 18px}.agent-title{display:flex;gap:22px;align-items:center;margin:28px 0 22px;padding:30px;background:linear-gradient(105deg,#f2f7ff,#e7efff);border-radius:16px}.agent-title h1{margin:4px 0 0}.agent-title small{color:var(--blue);font-weight:600}.agent-title .agenticon{width:60px;height:60px}.agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px;margin:24px 0}.agent-grid a{display:flex;align-items:center;gap:14px;padding:18px 15px;line-height:1.5;border:1px solid var(--line);border-radius:12px;color:#1a3153;font-weight:600;font-size:15px}.agent-grid a:hover{border-color:#84aaf0;background:#f6f9ff;text-decoration:none}.agent-grid small{display:block;color:var(--mute);font-weight:400;margin-top:3px}.agent-grid .agenticon{width:32px;height:32px}.agent-grid i{margin-left:auto;font-style:normal;font-size:22px;color:#6382b5}.later a{background:#f9fafc}.trail{font-size:14px}.agent-page .bottom{padding-top:20px;border-top:1px solid var(--line)}@media(max-width:600px){.agent-title{gap:14px;padding:22px 14px}.agent-title .agenticon{width:42px;height:42px}.agent-title h1{font-size:24px}.agent-page{padding-top:20px}.agent-grid a{padding:13px 16px}}
+.model-setup{border:1px solid #cadbfa;border-radius:12px;background:#f4f8ff;padding:16px 18px;margin:18px 0}
+.model-setup label{font-weight:650;color:#234690}
+.model-setup input{display:block;box-sizing:border-box;width:100%;border:1px solid #b9cdeb;border-radius:7px;padding:11px 12px;background:white;font:14px monospace;color:#172740;margin:8px 0}
+.model-setup input:focus{outline:2px solid #4879df;outline-offset:1px}
+.model-setup small{display:block;color:#435979;font-size:13px}
+.model-setup:has(input[aria-invalid=true]) small{color:#aa3b19}
+.agent-page h2{letter-spacing:0}
+.agent-page .service summary{color:#245ad1}
+.agent-page :is(p,li,td) code{overflow-wrap:anywhere}
+EXTRACSS</style>
+<header><button id="menu" aria-label="章节目录">☰</button><a href="#home"><svg width="33" height="33" viewBox="0 0 32 32" fill="#245ad1"><path d="M1 9l15-8 15 8-15 8zM1 14l15 8 15-8v4l-15 8-15-8zM1 21l15 8 15-8v3l-15 8-15-8z"/></svg>InferSSD</a><small>贡献者教程</small><button id="find" aria-label="搜索教程" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜索教程</span><kbd>/</kbd></button><select id="platform" aria-label="教程操作系统"><option value="mac">macOS</option><option value="win" selected>Windows</option><option value="linux">Linux</option><option value="all">全部平台</option></select><a class="repo" href="https://github.com/Micheal024-WiCi/tech_blog">GitHub ↗</a><div id="progress"></div></header>
+<dialog id="search" aria-label="搜索教程">
+<form method="dialog"><input type="search" id="keyword" autocomplete="off" aria-label="输入关键词" placeholder="搜索章节、命令或 Agent" autofocus><button aria-label="关闭搜索">Esc</button></form>
+<div id="found" aria-live="polite"></div></dialog><div id="shade"></div><div class="layout"><aside><label>学习路线</label>SIDEBAR<nav></nav>AGENTMENU<label>贡献资源</label><a href="#check">课程验证记录</a><a href="#contribute">如何贡献教程</a><a href="https://github.com/wici-ai/inferssd/blob/main/CONTRIBUTING.md">如何贡献 InferSSD ↗</a><a href="https://github.com/wici-ai/inferssd/blob/main/.github/pull_request_template.md">引擎 PR 模板 ↗</a><a href="https://github.com/Micheal024-WiCi/tech_blog/issues">教程问题反馈 ↗</a></aside><main>PAGES</main></div><script>const states=STATES;const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const closeNav=()=>document.body.classList.remove('open');
+q('#menu').onclick=()=>document.body.classList.toggle('open');q('#shade').onclick=closeNav;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNav()});
+q('#save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([q('.sheet textarea').value],{type:'text/markdown;charset=utf-8'}));a.download='InferSSD-report.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+let page,headings=[];
+function update(){
+ q('#progress').style.width=100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+'%';
+ let current=headings.filter(h=>h.getBoundingClientRect().top<130).pop();
+ all('nav a').forEach(a=>a.classList.toggle('here',current?.id===a.hash.slice(1)));
+}
+function show(){
+ let hash=location.hash.slice(1),id=hash.startsWith('agent-')?hash.replace(/-verify$/,''):hash.split('-')[0];
+ page=document.getElementById(id); if(page?.tagName!=='ARTICLE')page=q('#home');
+ all('article').forEach(a=>a.hidden=a!==page);
+ all('aside>a,#agent-list a').forEach(a=>{let active=a.hash==='#'+page.id;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const agent=page.classList.contains('agent-page');
+ const section=q('#agent-list');
+ if(agent)section.open=true;
+ const toc=q('nav');
+ if(page.id==='home')section.after(toc);else section.before(toc);
+ headings=[...page.querySelectorAll('h2')];
+ q('nav').innerHTML=agent?'':'<label>本章目录</label>'+headings.map(h=>'<a href="#'+h.id+'">'+h.innerText.replace(/^\d+\s*/, '').replace(/^PR\s*/, '贡献练习 · ')+'</a>').join('');
+ if(agent){const a=section.querySelector(".active"),side=q("aside");if(a&&a.getBoundingClientRect().bottom>side.getBoundingClientRect().bottom)side.scrollTop+=a.getBoundingClientRect().bottom-side.getBoundingClientRect().bottom+40;else if(a&&a.getBoundingClientRect().top<side.getBoundingClientRect().top)side.scrollTop+=a.getBoundingClientRect().top-side.getBoundingClientRect().top-50}else q("aside").scrollTop=0;
+ closeNav();let dest=document.getElementById(hash);
+ if(dest&&page.contains(dest)&&dest!==page)dest.scrollIntoView();else scrollTo(0,0);
+ document.title=page.querySelector('h1').innerText+' · InferSSD';update()
+}
+addEventListener('scroll',update,{passive:true});addEventListener('hashchange',show);
+document.addEventListener('click',e=>{let a=e.target.closest('a');if(a?.getAttribute('href')?.startsWith('#')){closeNav();if(a.hash===location.hash){e.preventDefault();show()}}});
+all('.bar button').forEach(b=>b.onclick=async()=>{let node=b.parentNode.nextElementSibling.querySelector('code');
+ try{await navigator.clipboard.writeText(node.textContent);b.textContent='已复制'}catch{const r=document.createRange();r.selectNodeContents(node);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent=document.execCommand('copy')?'已复制':'已选中，请手动复制'}
+ setTimeout(()=>b.textContent='复制',1800)});
+all('.task').forEach(t=>{let boxes=[...t.querySelectorAll('input')];function count(){t.querySelector('output').textContent=boxes.filter(x=>x.checked).length+' / '+boxes.length}
+ boxes.forEach((box,i)=>{let k='infer-v2-'+t.closest('article').id+i;try{box.checked=localStorage.getItem(k)==='1'}catch{}
+ box.onchange=()=>{try{localStorage.setItem(k,box.checked?'1':'0')}catch{} count()}});count()});
+let n=2,i=1;
+function render(){
+ let data=states[n][i], [round,ids,[hits,miss,admit,reads],slots]=data;
+ all('.lab button').forEach(b=>{let on=b.dataset.n?+b.dataset.n===n:+b.dataset.i===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ q('.ask').textContent='本轮请求  ['+ids.join(', ')+']     →     处理后的缓存';
+ q('.slots').innerHTML=Array.from({length:n},(_,j)=>slots[j]?'<b class="used">专家 '+slots[j]+'</b>':'<b>空槽</b>').join('');
+ q('.numbers').textContent='命中 '+hits+'　未命中 '+miss+'　准入 '+admit+'　读取请求 '+reads;
+ q('.why').textContent=['首次访问，1 和 2 都要读取。',n===2?'先保护 1，3 只能替换 2。':'先保护 1，3 可直接进入空槽。',n===2?'1 和 3 都要用，4 只能借用临时缓冲区。':'1 和 3 都要用，4 可替换 2。','两个请求均命中。到这里，两种容量都累计读取了 12 次。',n===2?'4 没有留下，这一轮还要发起 3 个读取请求。':'4 已经留在缓存里，本轮不需要读取。'][i];
+}
+all('.lab button').forEach(b=>b.onclick=()=>{if(b.dataset.n)n=+b.dataset.n;else i=+b.dataset.i;render()});
+const selector=q('#platform');
+function choosePlatform(){
+ const os=selector.value;
+ all('[data-platform]').forEach(el=>el.hidden=os!=='all'&&!el.dataset.platform.split(' ').includes(os));
+ try{localStorage.setItem('inferssd-platform',os)}catch{}
+}
+let initial=/Mac/.test(navigator.platform)?'mac':/Linux/.test(navigator.platform)?'linux':'win';
+try{initial=localStorage.getItem('inferssd-platform')||initial}catch{}
+selector.value=['win','mac','linux','all'].includes(initial)?initial:'win';
+selector.onchange=()=>{
+ const h=headings.filter(h=>h.getClientRects().length&&h.getBoundingClientRect().top<130).pop(),pos=h?.getBoundingClientRect().top;
+ choosePlatform();if(h?.getClientRects().length)scrollBy(0,h.getBoundingClientRect().top-pos);update();
+};
+choosePlatform();
+show();
+render();
+all('.model-setup').forEach(panel=>{
+ const input=panel.querySelector('input'),tip=panel.querySelector('small'),article=panel.closest('article');
+ if(!input||!tip||!article)return;
+ const initialTip=tip.textContent;
+ const examples=[...article.querySelectorAll('code')]
+   .filter(el=>el.textContent.includes('MODEL_ID')).map(el=>[el,el.textContent]);
+ input.oninput=()=>{
+   const id=input.value.trim();
+   const ok=/^[a-zA-Z0-9_][a-zA-Z0-9_./:+-]*$/.test(id);
+   input.setAttribute('aria-invalid',String(!!id&&!ok));
+   tip.textContent=!id?initialTip:ok?'已替换本页示例中的模型 ID。仅在本页生效，刷新后清空。':'ID 含特殊字符，请复制示例后按配置文件格式手动替换。';
+   examples.forEach(([el,template])=>el.textContent=template.replaceAll('MODEL_ID',ok?id:'MODEL_ID'));
+ };
+});
+EXTRAJS</script></html>

@@ -1,0 +1,26 @@
+#find{margin-left:auto;display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#f7f9fd;color:var(--mute);padding:6px 11px;border-radius:9px;font-size:14px}
+#find:hover,#find:focus-visible{border-color:#9eb9ed;color:var(--blue)}
+#find kbd{margin-left:35px;border:1px solid #e0e6ef;padding:0 6px;background:white;font:13px/20px monospace;border-radius:4px}
+#platform{margin-left:0}
+#search{border:1px solid #dce3ed;color:#162c4b;border-radius:16px;top:10vh;margin:0 auto;width:min(640px,94vw);max-height:80vh;padding:0;box-shadow:0 24px 70px #0c28553d}
+#search::backdrop{background:#12254865}
+#search form{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:12px 18px}
+#search input{font:inherit;min-width:0;flex:1;outline:none;background:transparent;border:none}
+#search form button{font:13px/1.8 monospace;color:var(--mute);border:1px solid var(--line);border-radius:5px}
+#found{max-height:60vh;overflow:auto;padding:10px}
+#found a,#found p{display:block;padding:10px 14px;border-radius:9px;color:#1e4387;text-decoration:none;overflow-wrap:anywhere}
+#found a:focus,#found a:hover{background:#eef4ff}
+#found small{display:block;font-size:13px;color:var(--mute);line-height:1.7}
+#found mark{color:inherit;background:#ffedb7}
+.links{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;font-size:14px}
+.page-links{border-top:1px solid var(--line);margin-top:42px;padding:20px 0 0}
+.page-links button{padding:0;color:var(--blue)}
+.page-links button:hover{text-decoration:underline}
+.assignment{margin-top:22px;padding-top:19px;border-top:1px solid #c1e2d6}
+.assignment p{font-size:14px;margin:7px 0}
+#reading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:#34507b;background:#f5f8fd;border-radius:10px;padding:12px 16px;margin:20px 0}
+#reading progress{accent-color:var(--blue);flex:1;min-width:58px;height:9px}
+#reading a{color:var(--blue)}
+@media(max-width:760px){#find kbd,#find span,header small{display:none}#find{padding:8px}header{gap:9px}}
+@media(max-width:480px){header .repo{display:none}header a{font-size:17px}header a svg{width:24px}#platform{font-size:12px;max-width:102px}#find{padding:5px}#menu{padding:1px}#reading progress{width:68px}.page-links{gap:8px 14px}}
+@media(max-width:360px){header a svg{display:none}}
