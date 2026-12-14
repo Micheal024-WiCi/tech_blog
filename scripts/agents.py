@@ -58,7 +58,7 @@ def build_agents(root, d, md, link, block):
         raw_client = (d/'agents'/f'{slug}.md').read_text('utf8').split('\n# ',1)[1].split('\n',1)[1]
         content = render(re.sub(r'\[启动服务与模型 ID 查询方法\]\(index.md#本地服务准备\)', '', raw_client))
         content = content.replace('<!-- service -->', service).replace('<!-- setup -->', setup)
-        content = content.replace('2B　手动连接 InferSSD', '2<b data-platform="mac win">B</b>　手动连接 InferSSD')
+        content = content.replace('2B　手动连接 InferSSD', '2B　手动连接 InferSSD · macOS / Windows / Linux')
         content = content.replace('直接跳到第 3 步', f'直接<a href="#agent-{slug}-verify">跳到第 3 步</a>')
         content = content.replace('<h2>3　验证本地推理', f'<h2 id="agent-{slug}-verify">3　验证本地推理')
         content = content.replace('<p>', '<p class="intro">', 1)

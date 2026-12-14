@@ -108,5 +108,6 @@ result=(template.replace('AGENTMENU',agent_menu).replace('SIDEBAR',side)
         .replace('EXTRACSS',(theme/'site.css').read_text('utf8'))
         .replace('EXTRAJS',(theme/'site.js').read_text('utf8'))
         .replace('STATES',states).replace('PAGES',pages))
-(out/'index.html').write_text(result,encoding='utf8')
+from i18n import publish
+publish(result,root,out)
 print(f'Built {len(paths)} pages in {out.name}/index.html')

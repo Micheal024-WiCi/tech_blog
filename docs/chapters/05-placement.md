@@ -33,7 +33,7 @@
 
 下面是两行**合成教学事件**，字段参照 [cpu-runtime.h](https://github.com/wici-ai/inferssd/blob/main/engine/src/ssd/cpu-runtime.h) 中的 `ssd.prefill.layer`。假设来自同一请求，序号仅用于区分先后。
 
-```json
+```jsonl
 {"v":1,"seq":20,"ev":"ssd.prefill.layer","layer":7,"n_tokens":36,"gpu_device":0,"gpu_routes":12,"read_bytes":8192}
 {"v":1,"seq":21,"ev":"ssd.prefill.layer","layer":8,"n_tokens":36,"gpu_device":0,"gpu_routes":0,"read_bytes":4096}
 ```

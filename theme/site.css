@@ -1,7 +1,7 @@
 #find{margin-left:auto;display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#f7f9fd;color:var(--mute);padding:6px 11px;border-radius:9px;font-size:14px}
 #find:hover,#find:focus-visible{border-color:#9eb9ed;color:var(--blue)}
 #find kbd{margin-left:35px;border:1px solid #e0e6ef;padding:0 6px;background:white;font:13px/20px monospace;border-radius:4px}
-#platform{margin-left:0}
+#language{margin-left:0}
 #search{border:1px solid #dce3ed;color:#162c4b;border-radius:16px;top:10vh;margin:0 auto;width:min(640px,94vw);max-height:80vh;padding:0;box-shadow:0 24px 70px #0c28553d}
 #search::backdrop{background:#12254865}
 #search form{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:12px 18px}
@@ -22,5 +22,19 @@
 #reading progress{accent-color:var(--blue);flex:1;min-width:58px;height:9px}
 #reading a{color:var(--blue)}
 @media(max-width:760px){#find kbd,#find span,header small{display:none}#find{padding:8px}header{gap:9px}}
-@media(max-width:480px){header .repo{display:none}header a{font-size:17px}header a svg{width:24px}#platform{font-size:12px;max-width:102px}#find{padding:5px}#menu{padding:1px}#reading progress{width:68px}.page-links{gap:8px 14px}}
+@media(max-width:480px){header .repo{display:none}header a{font-size:17px}header a svg{width:24px}#language{font-size:12px;max-width:102px}#find{padding:5px}#menu{padding:1px}#reading progress{width:68px}.page-links{gap:8px 14px}}
 @media(max-width:360px){header a svg{display:none}}
+
+.platform-note{margin:20px 0;padding:1px 0 1px 18px;border-left:3px solid #dce8fb}
+.platform-note:has(>h2),.platform-note:has(>h3){border:0;padding:0}
+.platform-note>.os-tag{display:inline-block;font-size:13px;color:#214e9a;background:#edf4ff;padding:3px 10px;border-radius:7px;font-weight:600;margin-top:12px}
+.platform-note .os-tag+h2{margin-top:10px}
+article p,article li,.hero h1,.links,aside a,.agent-title h1,.task,summary{overflow-wrap:anywhere}
+html:not(:lang(zh-CN)) .hero h1{font-size:clamp(24px,3vw,34px);line-height:1.23}
+html:not(:lang(zh-CN)) .hero{min-height:205px;height:auto}
+html:not(:lang(zh-CN)) .hero>div{min-width:0}
+html:not(:lang(zh-CN)) .hero small{letter-spacing:1px}
+html:lang(ko) :is(p,h1,h2,li){word-break:keep-all}
+#language{min-width:0;cursor:pointer}
+@media (max-width:1050px){header small{display:none}}
+@media (max-width:600px){.platform-note{padding-left:10px}.hero>div{max-width:100%}.agent-title>div{min-width:0}#language{max-width:103px}.page-links{row-gap:12px}.labtop{align-items:start}}

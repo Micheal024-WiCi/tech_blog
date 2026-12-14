@@ -1,0 +1,182 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Build self-contained localized editions from a checked-in translation catalog."""
+from base64 import b64decode, b64encode
+from collections import Counter
+import json
+import os
+import re
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+from lxml import html
+
+LANGUAGES = ('zh-CN', 'en', 'ja', 'fr', 'ko')
+SITE = 'https://micheal024-wici.github.io/tech_blog/'
+CHINESE = re.compile(r'[\u3400-\u9fff]')
+TOKEN = re.compile(r'⟦(\d+)⟧')
+JS_STRING = re.compile(r"'([^'\\\n]*[\u3400-\u9fff][^'\\\n]*)'")
+MESSAGE = re.compile(r"""(["'])([^"'\n]*[\u3400-\u9fff][^"'\n]*)\1""")
+CORE = frozenset('p li tr th td h1 h2 h3 h4 summary label strong small a span b button option code pre kbd'.split())
+PLATFORM = {'mac': 'macOS', 'win': 'Windows', 'linux': 'Linux'}
+LABELS = {
+    'language': ('Language', '言語', 'Langue', '언어'),
+    'agents': ('Connect your agent', 'エージェントを接続', 'Connecter un agent', '에이전트 연결'),
+    'coding': ('AI Coding', 'AI コーディング', 'Programmation assistée', 'AI 코딩'),
+    'agent': ('AI Agent', 'AI エージェント', 'Agent IA', 'AI 에이전트'),
+    'panel': ('WiCi Infer app panel example', 'WiCi Infer のアプリ画面例',
+              'Exemple du panneau d’applications WiCi Infer', 'WiCi Infer 앱 패널 예시'),
+}
+
+
+def put_platform_labels(document):
+    for section in document.xpath('//div[@data-platform]'):
+        names = ' / '.join(PLATFORM[p] for p in section.attrib.pop('data-platform').split())
+        first = section[0] if len(section) else None
+        if first is not None and first.tag == 'p' and first.find('strong') is not None:
+            existing = first.find('strong').text_content()
+            if any(p in existing for p in PLATFORM.values()):
+                first.set('class', 'os-tag')
+                continue
+        tag = html.Element('span', {'class': 'os-tag', 'translate': 'no'})
+        tag.text = names
+        section.insert(0, tag)
+
+
+def markdown(text, translate):
+    # Keep report tables, headings, and list markers usable after translation.
+    lines = []
+    for line in text.splitlines():
+        if line.startswith('|'):
+            line = '|'.join(translate(cell) for cell in line.split('|'))
+        elif not line.startswith('<!--'):
+            prefix = re.match(r'^[#\- ]*(?:\d+\. )?', line)[0]
+            line = prefix + translate(line[len(prefix):])
+        lines.append(line)
+    return '\n'.join(lines) + ('\n' if text.endswith('\n') else '')
+
+
+def translate_reader(document, translate, lang):
+    index = LANGUAGES.index(lang) - 1
+    exact = {
+        'Connect your agent': LABELS['agents'][index],
+        '← Connect your agent': '← ' + LABELS['agents'][index],
+        'AI Coding': LABELS['coding'][index],
+        'AI Agent': LABELS['agent'][index],
+    }
+    document.get_element_by_id('language').set('aria-label', LABELS['language'][index])
+    for panel in document.xpath('//*[@aria-label="WiCi Infer 应用接入示例"]'):
+        panel.set('aria-label', LABELS['panel'][index])
+
+    def phrase(text):
+        if not text:
+            return text
+        if text.strip() in exact:
+            return text.replace(text.strip(), exact[text.strip()])
+        if not CHINESE.search(text):
+            return text
+        padding = re.fullmatch(r'(\s*)(.*?)(\s*)', text, flags=re.S)
+        before, core, after = padding.groups()
+        return before + translate(core) + after
+
+    def code(element):
+        if element.getparent().tag != 'pre':
+            return phrase(element.text)
+        kind = element.getparent().getprevious().text
+        if kind == 'TEXT':
+            return '\n'.join(phrase(line) for line in element.text.split('\n'))
+        def literal(match):
+            quote, value = match.groups()
+            result = phrase(value)
+            return quote + result.replace(quote, {'"': '”', "'": '’'}[quote]) + quote
+        return MESSAGE.sub(literal, element.text)
+
+    def walk(element):
+        if not isinstance(element.tag, str) or element.get('translate') == 'no' or element.tag in ('svg', 'style'):
+            return
+        if element.tag == 'script':
+            element.text = JS_STRING.sub(lambda m: json.dumps(phrase(m[1]), ensure_ascii=False), element.text)
+            return
+        if element.tag == 'code':
+            element.text = code(element)
+            return
+        if element.tag == 'textarea':
+            element.text = markdown(element.text, phrase)
+        for attr in ('aria-label', 'title', 'placeholder'):
+            if attr in element.attrib:
+                element.set(attr, phrase(element.get(attr)))
+        if element.tag == 'meta' and element.get('name') == 'description':
+            element.set('content', phrase(element.get('content')))
+        if element.get('href', '').startswith('https://github.com/Micheal024-WiCi/tech_blog/issues/new?'):
+            url = urlsplit(element.get('href'))
+            params = []
+            for key, value in parse_qsl(url.query, keep_blank_values=True):
+                if key == 'body':
+                    value = phrase(value).replace(SITE + '#', SITE + lang + '/#')
+                params.append((key, value))
+            element.set('href', urlunsplit(url._replace(query=urlencode(params))))
+        if element.get('download') in ('report.md','replay.py','replay-example.json'):
+            prefix, encoded = element.get('href').split(',', 1)
+            raw = b64decode(encoded).decode('utf-8')
+            if element.get('download') == 'report.md':
+                raw = markdown(raw, phrase)
+            else:
+                raw = MESSAGE.sub(lambda m: m[1]+json.dumps(phrase(m[2]),ensure_ascii=False)[1:-1]+m[1], raw)
+            element.set('href', prefix+','+b64encode(raw.encode()).decode())
+
+        for child in element:
+            walk(child)
+        if element.tag == 'textarea':
+            return
+        children = list(element)
+        if element.tag in CORE and element.tag != 'tr' and children and all(c.tag in ('a','strong','em','code','b','i','span','kbd','br','input','svg') for c in children):
+            source = (element.text or '') + ''.join(f'⟦{i}⟧{c.tail or ""}' for i,c in enumerate(children))
+            if not CHINESE.search(source):
+                return
+            result = phrase(source)
+            elements = TOKEN.split(result)
+            if Counter(TOKEN.findall(source)) == Counter(TOKEN.findall(result)):
+                for child in children:
+                    element.remove(child)
+                element.text = elements[0]
+                for index, tail in zip(elements[1::2], elements[2::2]):
+                    child = children[int(index)]
+                    child.tail = tail
+                    element.append(child)
+                return
+        element.text = phrase(element.text)
+        for child in children:
+            child.tail = phrase(child.tail)
+
+    walk(document)
+
+
+def prepare(source):
+    doc = html.document_fromstring(source, parser=html.HTMLParser(huge_tree=True))
+    put_platform_labels(doc)
+    return doc
+
+
+def collect(source):
+    keys = {}
+    translate_reader(prepare(source), lambda text: keys.setdefault(text, text), 'en')
+    return keys
+
+
+def publish(source, root, out):
+    if os.environ.get('INFERSSD_COLLECT_TRANSLATIONS') == '1':
+        (out / 'messages.json').write_text(json.dumps(collect(source), ensure_ascii=False, indent=2), encoding='utf-8')
+        return
+    for lang in LANGUAGES:
+        doc = prepare(source)
+        doc.set('lang', lang)
+        folder = out
+        if lang != 'zh-CN':
+            catalog = json.loads((root/'locales'/f'{lang}.json').read_text(encoding='utf-8'))
+            translate_reader(doc, catalog.__getitem__, lang)
+            folder = out / lang
+            folder.mkdir(exist_ok=True)
+        head = doc.find('head')
+        for available in LANGUAGES:
+            suffix = '' if available == 'zh-CN' else available + '/'
+            head.append(html.Element('link', rel='alternate', hreflang=available, href=SITE+suffix))
+        head.append(html.Element('link', rel='canonical', href=SITE+('' if lang=='zh-CN' else lang+'/')))
+        (folder/'index.html').write_text(html.tostring(doc, encoding='unicode', doctype='<!doctype html>'), encoding='utf-8')

@@ -10,7 +10,6 @@ function search(){
    const matchTitle=title.toLowerCase().includes(term);
    let best=null;
    for(const el of article.querySelectorAll('h2,h3,p,pre,li,tr,summary')){
-     if(el.closest('[data-platform][hidden]'))continue;
      const text=el.textContent.replace(/\s+/g,' ').trim();
      const at=text.toLowerCase().indexOf(term);
      if(at<0)continue;
@@ -47,7 +46,7 @@ function search(){
  }
  if(!hits.length){
    const p=document.createElement('p');
-   p.textContent='没有匹配结果。试试其他关键词，或切换到全部平台。';
+   p.textContent='没有匹配结果，请尝试其他关键词。';
    results.append(p);
  }
  hits.sort((a,b)=>b.score-a.score).forEach(hit=>results.append(hit.a));
@@ -71,7 +70,7 @@ document.addEventListener('keydown',e=>{
 searchBox.onclick=e=>{if(e.target===searchBox)searchBox.close()};
 all('.share').forEach(button=>button.onclick=async()=>{
  const target=button.closest('article').id;
- const url=location.protocol==='file:'?'https://micheal024-wici.github.io/tech_blog/#'+target:location.href.split('#')[0].split('?')[0]+'#'+target;
+ const url=location.protocol==='file:'?'https://micheal024-wici.github.io/tech_blog/'+(current==='zh-CN'?'':current+'/')+'#'+target:location.href.split('#')[0].split('?')[0]+'#'+target;
  try{
    await navigator.clipboard.writeText(url);button.textContent='已复制';
    setTimeout(()=>button.textContent='复制本页链接',1600);
@@ -88,7 +87,7 @@ function progress(){
  const next=all('.task input:not(:checked)')[0]?.closest('article');
  const resume=document.createElement('a');
  resume.href=next?'#'+next.id:'#contribute';
- resume.textContent=next?'继续第 '+next.id.slice(1)+' 章 →':'查看贡献指南 →';
+ resume.textContent=next?'继续第 {0} 章 →'.replace('{0}',next.id.slice(1)):'查看贡献指南 →';
  reading.replaceChildren('贡献练习　'+checked+' / '+total,bar,resume);
 }
 all('.task input').forEach(el=>el.addEventListener('change',progress));

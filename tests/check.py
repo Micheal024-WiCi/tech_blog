@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+from lxml import html
 
 ROOT = Path(__file__).resolve().parents[1]
 src = (ROOT / 'dist/index.html').read_text('utf-8')
@@ -27,6 +28,24 @@ downloads = re.findall(r'download="([^"]+)" href="data:text/plain;base64,([^"]+)
 assert len(set(p for p,_ in downloads))==6
 for name,data in downloads:
     assert (ROOT/'examples'/name).read_bytes()==base64.b64decode(data), name
+for lang, path in [('zh-CN', 'index.html'), *[(code, f'{code}/index.html') for code in ('en', 'ja', 'fr', 'ko')]]:
+    page = ROOT/'dist'/path
+    rendered = page.read_text('utf-8')
+    document = html.document_fromstring(rendered, parser=html.HTMLParser(huge_tree=True))
+    assert document.get('lang') == lang
+    assert len(document.xpath('//article')) == 28
+    assert len(document.xpath('//section[@class="task"]')) == 8
+    assert not document.xpath('//*[@id="platform" or @data-platform]'), lang
+    assert len(document.xpath('//select[@id="language"]/option')) == 5
+    assert '⟦' not in rendered and '⟫' not in rendered, lang
+    assert 'ANTHROPIC_BASE_URL=http://127.0.0.1:8080' in rendered
+    assert "$env:ANTHROPIC_BASE_URL = 'http://127.0.0.1:8080'" in rendered
+    for tag in document.xpath('//a[@download="replay.py" or @download="replay-example.json"]'):
+        data = base64.b64decode(tag.get('href').split(',',1)[1]).decode()
+        if tag.get('download').endswith('.py'):
+            compile(data,'replay.py','exec')
+        else:
+            json.loads(data)
 for p in [*ROOT.glob('*.md'),*(ROOT/'docs').rglob('*.md')]:
     raw=re.sub(r'```.*?```','',p.read_text('utf-8'),flags=re.S)
     for path in re.findall(r'\]\((?!https?://)([^)\s]+)\)',raw):
