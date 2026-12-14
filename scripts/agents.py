@@ -46,15 +46,16 @@ def build_agents(root, d, md, link, block):
     art = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="panel-art" width="2871" height="1530" href="data:image/png;base64,{src}"/></defs></svg>'
     def icon(x,y,size):
         return f'<svg class="agenticon" aria-hidden="true" viewBox="{x-size/2} {y-size/2} {size} {size}"><use href="#panel-art"/></svg>'
-    menu = ['''<details id="agent-list" open><summary>Connect your agent</summary>
-        <a href="#agents"><svg class="agenticon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>接入总览</a>''']
+    menu = [f'''<details id="agent-list" open>
+        <summary><svg class="icon" aria-hidden="true"><use href="#apps"/></svg><span>Connect your agent</span><small>{len(CLIENTS)}</small></summary>
+        <div class="subnav"><a href="#agents"><svg class="icon" aria-hidden="true"><use href="#apps"/></svg>接入总览</a>''']
     cards, guides = [], []
     for slug,name,x,y,width,kind in CLIENTS:
         mark = icon(x,y,width)
         soon = kind=='即将支持'
         badge = '<small>即将支持</small>' if soon else ('<small>内置</small>' if kind=='内置' else '')
         menu.append(f'<a href="#agent-{slug}">{mark}{name}{badge}</a>')
-        cards.append(f'<a href="#agent-{slug}">{mark}<span>{name}<small>{kind}</small></span><i>›</i></a>')
+        cards.append(f'<a href="#agent-{slug}"><span class="app-name">{mark}{name}<i aria-hidden="true">›</i></span><small>{kind}</small></a>')
         raw_client = (d/'agents'/f'{slug}.md').read_text('utf8').split('\n# ',1)[1].split('\n',1)[1]
         content = render(re.sub(r'\[启动服务与模型 ID 查询方法\]\(index.md#本地服务准备\)', '', raw_client))
         content = content.replace('<!-- service -->', service).replace('<!-- setup -->', setup)
@@ -70,11 +71,18 @@ def build_agents(root, d, md, link, block):
           <a class="trail" href="#agents">← Connect your agent</a>
           <div class="agent-title">{mark}<div><small>{kind}</small><h1>{name}</h1></div></div>
           {content}<div class="bottom"><a href="#agents">全部 Agent</a><a href="#c02">验证本地 API →</a></div></article>''')
-    menu.append('</details>')
+    menu.append('</div></details>')
     overview = f'''<article class="agent-page" id="agents" hidden>
-       <small class="tag">INFERSSD　/　应用接入</small><h1>Connect your agent</h1>{render(intro)}
+       <h1>Connect your agent</h1>{render(intro)}
+       <div class="app-filter">
+         <label><svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg>
+           <input id="app-query" type="search" placeholder="搜索应用" aria-label="搜索应用" autocomplete="off">
+         </label>
+         <output id="app-count"></output>
+       </div>
+       <p id="no-apps" hidden>没有匹配结果，请尝试其他关键词。</p>
        <div class="agent-grid">{''.join(cards[:13])}</div>
-       <h2>即将支持</h2><div class="agent-grid later">{''.join(cards[13:])}</div>
+       <h2 class="upcoming">即将支持</h2><div class="agent-grid later">{''.join(cards[13:])}</div>
        <details><summary>查看 WiCi Infer 应用面板示例</summary>
        <svg viewBox="0 0 2871 1530" width="100%" role="img" aria-label="WiCi Infer 应用接入示例"><use href="#panel-art"/></svg>
        <p>截图仅说明界面位置。已安装的应用与开关状态因设备而异。</p></details>

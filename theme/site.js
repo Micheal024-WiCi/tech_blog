@@ -1,5 +1,199 @@
 // SPDX-License-Identifier: Apache-2.0
-// Keep the page usable even if a browser disables clipboard or local storage.
+const q = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const sidebar = q('#sidebar');
+const drawerMode = matchMedia('(max-width: 870px)');
+const outlineMode = matchMedia('(max-width: 1219px)');
+const contents = q('#contents');
+const opener = q('#menu');
+
+function setSidebar(expanded) {
+  document.body.classList.toggle('open', drawerMode.matches && expanded);
+  document.body.classList.toggle('folded', !drawerMode.matches && !expanded);
+  opener.setAttribute('aria-expanded', String(expanded));
+  sidebar.inert = !expanded;
+  q('.workspace').inert = drawerMode.matches && expanded;
+}
+
+function closeNav() {
+  if (drawerMode.matches) setSidebar(false);
+  if (!outlineMode.matches) return;
+  if (!contents.hidePopover) contents.hidden = true;
+  else if (contents.matches(':popover-open')) contents.hidePopover();
+}
+
+function resetSidebar() {
+  setSidebar(!drawerMode.matches);
+}
+drawerMode.addEventListener('change', resetSidebar);
+resetSidebar();
+opener.onclick = () => {
+  setSidebar(true);
+  markCurrentPage();
+  q('#fold').focus({preventScroll:true});
+};
+q('#fold').onclick = () => {
+  setSidebar(false);
+  opener.focus({preventScroll:true});
+};
+q('#shade').onclick = closeNav;
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.body.classList.contains('open')) {
+    closeNav();
+    opener.focus();
+  }
+});
+
+let page;
+let headings = [];
+function update() {
+  const distance = document.documentElement.scrollHeight - innerHeight;
+  q('#progress').style.width = 100 * scrollY / Math.max(1, distance) + '%';
+  const current = headings.filter(h => (h.closest('.task') || h).getBoundingClientRect().top <= 115).pop() || headings[0];
+  for (const a of contents.querySelectorAll('a')) {
+    a.classList.toggle('here', current?.id === a.hash.slice(1));
+  }
+}
+
+function layoutOutline() {
+  if (!contents.showPopover) {
+    contents.hidden = outlineMode.matches;
+    return;
+  }
+  if (outlineMode.matches) contents.setAttribute('popover','auto');
+  else contents.removeAttribute('popover');
+}
+if (!contents.showPopover) {
+  q('#outline').onclick = () => { contents.hidden = !contents.hidden; };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && outlineMode.matches) contents.hidden = true;
+  });
+  document.addEventListener('click', e => {
+    if (outlineMode.matches && !e.target.closest('#outline,#contents')) contents.hidden = true;
+  });
+}
+outlineMode.addEventListener('change', layoutOutline);
+layoutOutline();
+
+function setOutline() {
+  const showOutline = !['home', 'agents'].includes(page.id);
+  document.body.classList.toggle('with-toc', showOutline);
+  contents.replaceChildren();
+  headings = showOutline ? [...page.querySelectorAll('h2')] : [];
+  if (!headings.length) return;
+  const label = document.createElement('strong');
+  label.textContent = '本章目录';
+  contents.append(label);
+  for (const h of headings) {
+    const link = document.createElement('a');
+    link.href = '#' + h.id;
+    const copy = h.cloneNode(true);
+    copy.querySelector(':scope > span:first-child')?.remove();
+    link.textContent = copy.textContent.trim();
+    if (h.id.endsWith('-pr')) link.className = 'pr-link';
+    contents.append(link);
+  }
+}
+
+function markCurrentPage() {
+  const links = all('.navigation a');
+  for (const a of links) {
+    const active = a.hash === '#' + page.id;
+    a.classList.toggle('active', active);
+    if (active) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  const active = q('.navigation .active');
+  const group = active?.closest('details');
+  if (group) group.open = true;
+  const list = q('.navigation');
+  if (page.id === 'home') list.scrollTop = 0;
+  else if (active) {
+    const rect = active.getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    if (rect.bottom > box.bottom) list.scrollTop += rect.bottom - box.bottom + 22;
+    if (rect.top < box.top) list.scrollTop -= box.top - rect.top + 44;
+  }
+}
+
+function show() {
+  const dest = document.getElementById(location.hash.slice(1));
+  page = dest?.closest('article') || q('#home');
+  for (const article of all('article')) article.hidden = article !== page;
+  const title = page.querySelector('h1').textContent;
+  q('#crumbs span').textContent = page.id === 'home' ? '' : title;
+  document.title = title + ' · InferSSD';
+  closeNav();
+  markCurrentPage();
+  setOutline();
+  if (dest && page.contains(dest) && dest !== page) dest.scrollIntoView();
+  else scrollTo(0,0);
+  update();
+}
+for (const article of all('.agent-page')) {
+  article.querySelectorAll('h2').forEach((h, i) => {
+    if (!h.id) h.id = article.id + '-step-' + (i + 1);
+  });
+}
+addEventListener('scroll', update, {passive:true});
+addEventListener('hashchange', show);
+document.addEventListener('click', e => {
+  const anchor = e.target.closest('a[href^="#"]');
+  if (!anchor || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  closeNav();
+  if (anchor.hash === location.hash) {
+    e.preventDefault();
+    show();
+  }
+});
+q('#save').onclick = () => {
+  const file = document.createElement('a');
+  file.href = URL.createObjectURL(new Blob([q('.sheet textarea').value], {type:'text/markdown;charset=utf-8'}));
+  file.download = 'InferSSD-report.md';
+  file.click();
+  setTimeout(() => URL.revokeObjectURL(file.href), 5000);
+};
+all('.bar button').forEach(b=>b.onclick=async()=>{let node=b.parentNode.nextElementSibling.querySelector('code');
+ try{await navigator.clipboard.writeText(node.textContent);b.textContent='已复制'}catch{const r=document.createRange();r.selectNodeContents(node);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent=document.execCommand('copy')?'已复制':'已选中，请手动复制'}
+ setTimeout(()=>b.textContent='复制',1800)});
+all('.task').forEach(t=>{let boxes=[...t.querySelectorAll('input')];function count(){t.querySelector('output').textContent=boxes.filter(x=>x.checked).length+' / '+boxes.length}
+ boxes.forEach((box,i)=>{let k='infer-v2-'+t.closest('article').id+i;try{box.checked=localStorage.getItem(k)==='1'}catch{}
+ box.onchange=()=>{try{localStorage.setItem(k,box.checked?'1':'0')}catch{} count()}});count()});
+let n=2,i=1;
+function render(){
+ let data=states[n][i], [round,ids,[hits,miss,admit,reads],slots]=data;
+ all('.lab button').forEach(b=>{let on=b.dataset.n?+b.dataset.n===n:+b.dataset.i===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ q('.ask').textContent='本轮请求  ['+ids.join(', ')+']     →     处理后的缓存';
+ q('.slots').innerHTML=Array.from({length:n},(_,j)=>slots[j]?'<b class="used">'+'专家 '+slots[j]+'</b>':'<b>'+'空槽'+'</b>').join('');
+ q('.numbers').textContent='命中 '+hits+'　未命中 '+miss+'　准入 '+admit+'　读取请求 '+reads;
+ q('.why').textContent=['首次访问，1 和 2 都要读取。',n===2?'先保护 1，3 只能替换 2。':'先保护 1，3 可直接进入空槽。',n===2?'1 和 3 都要用，4 只能借用临时缓冲区。':'1 和 3 都要用，4 可替换 2。','两个请求均命中。到这里，两种容量都累计读取了 12 次。',n===2?'4 没有留下，这一轮还要发起 3 个读取请求。':'4 已经留在缓存里，本轮不需要读取。'][i];
+}
+all('.lab button').forEach(b=>b.onclick=()=>{if(b.dataset.n)n=+b.dataset.n;else i=+b.dataset.i;render()});
+const language=q('#language');
+const current=document.documentElement.lang;
+language.value=current;
+language.onchange=()=>{
+ const from=current==='zh-CN'?'./':'../';
+ const to=language.value==='zh-CN'?'':language.value+'/';
+ const entry=location.protocol==='file:'?'index.html':'';
+ location.href=from+to+entry+location.hash;
+};
+addEventListener('pageshow',()=>{language.value=current});
+render();
+all('.model-setup').forEach(panel=>{
+ const input=panel.querySelector('input'),tip=panel.querySelector('small'),article=panel.closest('article');
+ if(!input||!tip||!article)return;
+ const initialTip=tip.textContent;
+ const examples=[...article.querySelectorAll('code')]
+   .filter(el=>el.textContent.includes('MODEL_ID')).map(el=>[el,el.textContent]);
+ input.oninput=()=>{
+   const id=input.value.trim();
+   const ok=/^[a-zA-Z0-9_][a-zA-Z0-9_./:+-]*$/.test(id);
+   input.setAttribute('aria-invalid',String(!!id&&!ok));
+   tip.textContent=!id?initialTip:ok?'已替换本页示例中的模型 ID。仅在本页生效，刷新后清空。':'ID 含特殊字符，请复制示例后按配置文件格式手动替换。';
+   examples.forEach(([el,template])=>el.textContent=template.replaceAll('MODEL_ID',ok?id:'MODEL_ID'));
+ };
+});
 const searchBox=q('#search'), keyword=q('#keyword'), results=q('#found');
 function search(){
  const term=keyword.value.trim().toLowerCase();
@@ -52,7 +246,21 @@ function search(){
  hits.sort((a,b)=>b.score-a.score).forEach(hit=>results.append(hit.a));
  results.scrollTop=0;
 }
-q('#find').onclick=()=>{keyword.value='';searchBox.showModal();search();keyword.focus()};
+function openSearch(value = '') {
+  keyword.value = value;
+  searchBox.showModal();
+  search();
+  keyword.focus();
+}
+q('#find').onclick = () => openSearch();
+const searchForm = q('#start-search');
+searchForm.onsubmit = e => {
+  e.preventDefault();
+  openSearch(searchForm.querySelector('input').value);
+};
+searchForm.querySelectorAll('button[type=button]').forEach(button => {
+  button.onclick = () => openSearch(button.textContent);
+});
 keyword.oninput=search;
 keyword.onkeydown=e=>{
  if(e.isComposing)return;
@@ -63,7 +271,7 @@ keyword.onkeydown=e=>{
  }
 };
 document.addEventListener('keydown',e=>{
- if(e.key==='/'&&!searchBox.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,textarea,select,[contenteditable]')){
+ if(e.key==='/'&&!document.body.classList.contains('open')&&!searchBox.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,textarea,select,[contenteditable]')){
    e.preventDefault();q('#find').click();
  }
 });
@@ -76,19 +284,99 @@ all('.share').forEach(button=>button.onclick=async()=>{
    setTimeout(()=>button.textContent='复制本页链接',1600);
  }catch{prompt('复制此页链接',url)}
 });
-const reading=document.createElement('div');
-reading.id='reading';
-q('#home .hero').after(reading);
-function progress(){
- const checked=all('.task input:checked').length,total=all('.task input').length;
- const bar=document.createElement('progress');
- bar.max=total;bar.value=checked;
- bar.setAttribute('aria-label','贡献练习进度');
- const next=all('.task input:not(:checked)')[0]?.closest('article');
- const resume=document.createElement('a');
- resume.href=next?'#'+next.id:'#contribute';
- resume.textContent=next?'继续第 {0} 章 →'.replace('{0}',next.id.slice(1)):'查看贡献指南 →';
- reading.replaceChildren('贡献练习　'+checked+' / '+total,bar,resume);
+
+// Link the home overview to the same chapter and app entries as the sidebar.
+function buildOverview() {
+  const heading = q('#home-2');
+  const source = heading.nextElementSibling;
+  const chapters = document.createElement('section');
+  chapters.className = 'dashboard';
+  const rows = document.createElement('div');
+  rows.className = 'lessons';
+  const sideLinks = all('#course-list a');
+  source.querySelectorAll('tbody tr').forEach((row, i) => {
+    const link = row.querySelector('a');
+    const title = sideLinks[i].cloneNode(true);
+    const number = title.querySelector('b');
+    number.remove();
+    const name = document.createElement('strong');
+    name.textContent = title.textContent.trim();
+    const summary = document.createElement('small');
+    summary.textContent = row.cells[1].textContent + ' · ' + row.cells[2].textContent;
+    const caption = document.createElement('span');
+    caption.append(name,summary);
+    link.replaceChildren(number,caption);
+    rows.append(link);
+  });
+  const sectionTitle = document.createElement('div');
+  sectionTitle.className = 'section-title';
+  const resume = document.createElement('a');
+  resume.id = 'resume';
+  sectionTitle.append(heading,resume);
+  chapters.append(sectionTitle,rows);
+  source.remove();
+  q('#start-search').after(chapters);
+
+  const apps = document.createElement('section');
+  apps.className = 'dashboard';
+  const top = document.createElement('div');
+  top.className = 'section-title';
+  const label = document.createElement('strong');
+  label.textContent = q('#agents h1').textContent;
+  const view = document.createElement('a');
+  view.href = '#agents';
+  view.textContent = '全部 Agent' + ' ›';
+  top.append(label,view);
+  const shortcuts = document.createElement('div');
+  shortcuts.className = 'shortcuts';
+  for (const card of all('#agents .agent-grid a').slice(0,6)) {
+    const link = card.cloneNode(true);
+    link.querySelector('small').remove();
+    shortcuts.append(link);
+  }
+  apps.append(top,shortcuts);
+  chapters.after(apps);
 }
-all('.task input').forEach(el=>el.addEventListener('change',progress));
+
+function progress() {
+  const checked = all('.task input:checked').length;
+  const total = all('.task input').length;
+  const bar = q('#reading progress');
+  bar.max = total;
+  bar.value = checked;
+  q('#reading output').textContent = checked + ' / ' + total;
+  const next = all('.task input:not(:checked)')[0]?.closest('article');
+  for (const link of all('#reading a, #resume')) {
+    link.href = next ? '#' + next.id : '#contribute';
+    link.textContent = next ? '继续第 {0} 章 →'.replace('{0}',next.id.slice(1)) : '查看贡献指南 →';
+  }
+  for (const link of all('#course-list a,.lessons a')) {
+    const section = document.getElementById(link.hash.slice(1));
+    const done = section.querySelectorAll('.task input:checked').length;
+    const count = section.querySelectorAll('.task input').length;
+    link.classList.toggle('next', section === next);
+    link.classList.toggle('complete', done === count);
+    link.classList.toggle('started', done > 0 && done < count);
+    link.dataset.count = done + '/' + count;
+  }
+}
+buildOverview();
+all('.task input').forEach(el => el.addEventListener('change',progress));
 progress();
+
+const appQuery = q('#app-query');
+const appCards = all('#agents .agent-grid a');
+function filterApps() {
+  const query = appQuery.value.toLowerCase().trim();
+  const normalize = text => text.toLowerCase().replace(/[\s-]+/g,'');
+  for (const card of appCards) {
+    card.hidden = !normalize(card.querySelector('.app-name').textContent).includes(normalize(query));
+  }
+  const count = appCards.filter(card => !card.hidden).length;
+  q('#app-count').textContent = count + ' / ' + appCards.length;
+  q('#no-apps').hidden = count !== 0;
+  q('#agents .upcoming').hidden = !q('#agents .later a:not([hidden])');
+}
+appQuery.addEventListener('input',filterApps);
+filterApps();
+show();
