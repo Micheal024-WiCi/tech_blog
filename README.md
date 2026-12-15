@@ -32,7 +32,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 ## 贡献与发布
 
-教程文档、示例和阅读器的修改请向本仓库提交。引擎问题请按 [InferSSD 贡献指南](https://github.com/wici-ai/inferssd/blob/main/CONTRIBUTING.md)处理。参考 [Datawhale 开源课程](https://github.com/datawhalechina/cpp-llm-engine)的学习路线与协作方式组织课程。
+教程文档、示例和阅读器的修改请向本仓库提交。引擎问题请按 [InferSSD 贡献指南](https://github.com/wici-ai/inferssd/blob/main/CONTRIBUTING.md)处理。
 
 [Pages 工作流](.github/workflows/pages.yml)在 PR 上执行构建和测试，合入 main 并通过检查后才部署。发布目录只含生成的阅读页。
 
