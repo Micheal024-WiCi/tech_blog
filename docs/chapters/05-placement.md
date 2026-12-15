@@ -3,6 +3,76 @@
 
 # 权重在哪里计算：别让一行 GPU 日志替你下结论
 
+<!-- lesson answer=1 -->
+### 显卡在忙，它到底在忙什么？
+
+CPU 是通用处理器，GPU 擅长许多相似的并行计算。想象两人一起做饭，一个切菜，一个炒菜。只看厨房灯亮着，分不出谁在炒。日志也一样，要看具体任务。
+
+先读懂问题叫预填充，接着逐步生成叫解码。下面两行模拟记录只覆盖预填充。第一列是层号，第二列是设备编号，第三列是交给 GPU 的路由数。
+
+```text
+prefill     gpu_device    gpu_routes
+layer 7          0             12
+layer 8          0              0
+```
+
+**可以确认哪一件事？**
+
+- 第 7 层预填充有 GPU 工作
+- 第 8 层解码全由 CPU 完成
+
+<details><summary>先猜一次，再看解释</summary>
+
+12 表示路由条数，同一个专家可能被选中多次。要知道解码在哪儿做，再找同一次请求的解码记录。没有记录就写未知。
+
+</details>
+
+<!-- investigate -->
+### 让刚才通过的测试故意失败一次
+
+只在练习分支做。先用 git status --short 确认 routing.py 没有自己的修改。临时把下方返回式中的主机项从第一行换成第二行，保留 GPU 项。运行原用例和新增用例，记录差别，立即用编辑器撤销这一处修改。
+
+[framework/src/inferssd/strategy/routing.py](https://github.com/wici-ai/inferssd/blob/b77d3a76223008d16fd0bbf9e4b6ea8c52eb6707/framework/src/inferssd/strategy/routing.py#L57)
+
+```text
+-(-host // experts.layers)
+host // experts.layers
+```
+
+<!-- os:win -->
+
+**Windows · PowerShell**
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q framework/tests/test_routing_estimate.py::test_cache_slots_are_each_layer_size framework/tests/test_slot_budget.py
+```
+
+<!-- endos -->
+
+<!-- os:mac linux -->
+
+**macOS / Linux · 终端**
+
+```sh
+.venv/bin/python -m pytest -q framework/tests/test_routing_estimate.py::test_cache_slots_are_each_layer_size framework/tests/test_slot_budget.py
+```
+
+<!-- endos -->
+
+原来的四层平均值刚好是整数。故意舍尾后，旧例通过，新例报出主机 125610。恢复后重跑应两项都通过。用下面的 diff 确认估算实现没有残留改动。这只验证了测试辨别力，不能据此上报引擎故障。
+
+```sh
+git diff HEAD -- framework/src/inferssd/strategy/routing.py
+```
+
+<!-- journal -->
+### 你的贡献笔记
+
+请别人按你的改写试一次，或自己从头再试。记录哪一步验证过，哪一步还需帮助。
+
+记录基线、临时错误和恢复后的输出。这里跑到了哪段 Python？哪些硬件没有测？
+<!-- /lesson -->
+
 第 04 章里，专家 3 的权重进入了 RAM。另一位同学看到显卡有占用，于是写下“专家 3 在 GPU 上执行”。从存放位置到计算设备，中间还缺哪条证据？
 
 > **本章任务**　分别判断预填充和解码阶段能确认的执行位置。先用合成事件练习，再按需查看自己的运行记录。无需新下载模型。
@@ -23,15 +93,15 @@
 
 | 路径 | 权重与计算 | 优先核对 |
 | --- | --- | --- |
-| CPU 专家路径 | 主机缓存或临时缓冲区提供权重，CPU 执行专家计算 | [cpu-sink.cpp](https://github.com/wici-ai/inferssd/blob/main/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp) 中的 `cache.prepare` 与 `read_target` |
-| CUDA 或 ROCm 显存层 | 可将部分专家权重保留在显存，实际分配受可用容量和计划影响 | [配置说明](https://github.com/wici-ai/inferssd/blob/main/docs/configuration.md) 中的 `vram.budget` 及当次设备记录 |
-| 共享内存 GPU 路径 | 符合条件的 Metal 或 Vulkan 配置可在预填充时把工作量大的专家交给 GPU，跨层不保留这些权重 | [graph-lane.cpp](https://github.com/wici-ai/inferssd/blob/main/engine/ggml/src/ggml-ssd/gpu/graph-lane.cpp) 与[架构说明](https://github.com/wici-ai/inferssd/blob/main/docs/architecture.md) |
+| CPU 专家路径 | 主机缓存或临时缓冲区提供权重，CPU 执行专家计算 | [cpu-sink.cpp](https://github.com/wici-ai/inferssd/blob/2a36bcbd5d85719d38118ddf6c24ed4d534b6794/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp) 中的 `cache.prepare` 与 `read_target` |
+| CUDA 或 ROCm 显存层 | 可将部分专家权重保留在显存，实际分配受可用容量和计划影响 | [配置说明](https://github.com/wici-ai/inferssd/blob/main/docs/reference/configuration.md) 中的 `vram.budget` 及当次设备记录 |
+| 共享内存 GPU 路径 | 符合条件的 Metal 或 Vulkan 配置可在预填充时把工作量大的专家交给 GPU，跨层不保留这些权重 | [graph-lane.cpp](https://github.com/wici-ai/inferssd/blob/2a36bcbd5d85719d38118ddf6c24ed4d534b6794/engine/ggml/src/ggml-ssd/gpu/graph-lane.cpp) 与[架构说明](https://github.com/wici-ai/inferssd/blob/main/docs/architecture/overview.md) |
 
 对本课源码版本，`vram.budget = 0` 让路由专家走 CPU，不能据此推断稠密层也都在 CPU。`auto` 表示自动规划，不保证显存层实际启用。不要把不同后端的限制相互套用。
 
 ## 3　从事件中找直接证据
 
-下面是两行**合成教学事件**，字段参照 [cpu-runtime.h](https://github.com/wici-ai/inferssd/blob/main/engine/src/ssd/cpu-runtime.h) 中的 `ssd.prefill.layer`。假设来自同一请求，序号仅用于区分先后。
+下面是两行**合成教学事件**，字段参照 [cpu-runtime.h](https://github.com/wici-ai/inferssd/blob/2a36bcbd5d85719d38118ddf6c24ed4d534b6794/engine/src/ssd/cpu-runtime.h) 中的 `ssd.prefill.layer`。假设来自同一请求，序号仅用于区分先后。
 
 ```jsonl
 {"v":1,"seq":20,"ev":"ssd.prefill.layer","layer":7,"n_tokens":36,"gpu_device":0,"gpu_routes":12,"read_bytes":8192}
@@ -127,7 +197,7 @@ Linux 主机预算由 cgroup v2 控制，`host.budget_mib` 缺失时不填零。
 
 没有逐层事件时，先看 `inferssd serve --help` 是否支持 `--layer-events`。若支持，可在下一次自己启动的本地 `serve -m` 命令后追加这个开关，只发一次请求后正常停服。逐层事件会持续写盘。默认关闭或版本不同都可能造成缺失，缺失不等于数值为零。
 
-这里的命令只供抽查。多请求混在同一文件时，不能把前 12 条当成一个请求的全部数据。正式计量还要检查事件序列、版本和请求边界，见[遥测契约](https://github.com/wici-ai/inferssd/blob/main/docs/telemetry.md)。
+这里的命令只供抽查。多请求混在同一文件时，不能把前 12 条当成一个请求的全部数据。正式计量还要检查事件序列、版本和请求边界，见[遥测契约](https://github.com/wici-ai/inferssd/blob/main/docs/reference/telemetry.md)。
 
 ## 贡献练习　标出补丁影响的设备
 

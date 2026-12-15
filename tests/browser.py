@@ -20,6 +20,58 @@ class Site(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(Path(__file__).resolve().parents[1]/'dist'), **kw)
 
 
+def check_paths(page, base):
+    for route in ('start', 'source'):
+        page.goto(base+'#home')
+        page.locator(f'.entrance a[href="#c00-{route}"]').click()
+        expect(page.locator('#notebook b')).to_have_text('0 / 8')
+        page.reload()
+        expect(page.locator('#c00 .route-tabs')).to_be_in_viewport()
+        for i, answer in enumerate([1,0,1,0,1,0,1,0]):
+            slug = f'#c{i:02}'
+            path = page.locator(slug + '-' + route)
+            expect(path).to_be_visible()
+            expect(page.locator(slug+' .route-tabs [aria-current]')).to_have_attribute('data-route',route)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), (slug,route)
+            if route == 'start':
+                quiz = path.locator('.predict')
+                choices = quiz.locator('button')
+                choices.nth(1-answer).click()
+                expect(quiz.locator('output')).to_contain_text('再试一次')
+                choices.nth(answer).click()
+                expect(quiz).to_have_class(re.compile('correct'))
+                expect(path.locator('details').first).to_have_attribute('open','')
+            journal = page.locator(slug + '-journal')
+            entry = journal.locator('textarea').last
+            expect(entry).to_have_value('')
+            assert entry.get_attribute('placeholder')
+            entry.fill(f'{route}-note-{i}')
+            expect(page.locator('#notebook b')).to_have_text(f'{i+1} / 8')
+            if i < 7:
+                journal.locator('.next-path').click()
+        page.locator('.draft-title').fill('docs: test ' + route)
+        page.reload()
+        notes = page.locator('.review-notes textarea')
+        expect(notes).to_have_count(8)
+        for i in range(8):
+            expect(notes.nth(i)).to_have_value(f'{route}-note-{i}')
+        notes.nth(1).fill('revised')
+        with page.expect_download() as download:
+            page.locator('.export').click()
+        text = download.value.path().read_text(encoding='utf-8')
+        assert text.startswith('# docs: test ' + route) and 'revised' in text
+        assert text.count(route + '-note-') == 7 and text.count('-note-') == 7
+        assert notes.first.get_attribute('placeholder') not in text
+        page.locator('#c07-journal a[href="#contribute-4"]').click()
+        expect(page.locator('#contribute-4')).to_be_in_viewport()
+    page.goto(base+'#c00-start')
+    expect(page.locator('#c00-journal textarea')).to_have_value('start-note-0')
+    page.locator('#menu').click()
+    page.locator('#notebook').click()
+    expect(page.locator('#c07-journal')).to_be_in_viewport()
+    expect(page.locator('.review-notes textarea').nth(1)).to_have_value('revised')
+
+
 def check(browser, base):
     page = browser.new_page()
     errors = []
@@ -81,7 +133,7 @@ def check(browser, base):
     page.set_viewport_size({'width':375,'height':780})
     page.locator('#outline').click()
     expect(page.locator('#contents')).to_be_visible()
-    page.locator('#contents a').first.click()
+    page.locator('#contents a:not(.jump)').first.click()
     expect(page.locator('#contents')).to_be_hidden()
     expect(page.locator('#c04 h2').first).to_be_in_viewport()
     for key in ('home','c04','agent-claude-code','agents','contribute'):
@@ -110,6 +162,10 @@ def check(browser, base):
         page.goto(page.url.split('#')[0]+'#c04')
         expect(page.locator('#c04 .task input').first).to_be_checked()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), lang
+        page.locator('#c04 [data-route="source"]').click()
+        expect(page.locator('#c04-source a[download="test_slot_budget.py"]')).to_be_visible()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), lang
+    check_paths(page, base)
     assert not errors,errors
     print('Refresh, Agent settings, search, navigation, exercise progress and mobile checks passed')
 

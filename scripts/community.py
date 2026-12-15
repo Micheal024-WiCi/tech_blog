@@ -27,7 +27,7 @@ def chapter_links(index):
         <div class="links"><a href="{REPO}/issues">教程 Issues ↗</a>
         <a href="{REPO}/blob/main/.github/PULL_REQUEST_TEMPLATE.md">教程 PR 模板 ↗</a>
         <a href="{ENGINE}/issues">引擎 Issues ↗</a>
-        <a href="{ENGINE}/blob/main/CONTRIBUTING.md">引擎贡献指南 ↗</a></div></div>"""
+        <a href="{ENGINE}/blob/main/AGENTS.md">引擎贡献指南 ↗</a></div></div>"""
 
 
 def page_links(slug, path):

@@ -3,6 +3,77 @@
 
 # 第一次对话：让本机的 Qwen4 回答一道加法题
 
+<!-- lesson answer=1 -->
+### 看懂第一次对话，只要找三个信号
+
+浏览器让你输入问题，本机服务负责接收问题，引擎用模型算出回答。先读一次已有的 Windows 记录。下方的三行是按时间整理的摘要，你现在不用安装任何东西。
+
+终端就是能输入命令的窗口。要自己试，Mac 按 ⌘ 和空格搜“终端”，Windows 从开始菜单打开 PowerShell，Linux 从应用菜单打开终端。开两个窗口，A 保持服务运行，B 做检查。每次只复制自己系统的一段，按回车，等结果。
+
+已运行实例的两片文件 / 就绪 / 最终回答
+
+```text
+GGUF   23,664,328,800 B + 11,520,258,240 B
+GET /health   ok
+2 + 3   →   5
+```
+
+**哪一项能确认这次加法已经答对了？**
+
+- 最终回答为 5
+- 健康检查返回 ok
+
+<details><summary>先猜一次，再看解释</summary>
+
+两个文件都在，说明材料齐了。ok 说明服务已就绪。要判断结果，发送“只回答数字，2 加 3 等于几？”，等 Stop 变回 Send，再核对 5。若只有前两项，先别标记对话成功。
+
+</details>
+
+<!-- investigate -->
+### 在干净副本里跑第一个上游测试
+
+在空目录打开终端。以下命令只下载代码和测试依赖。固定到课程核对过的提交，建立本地练习分支。虚拟环境把练习用的 Python 包放在这个目录里。后续源码练习都在 inferssd 目录运行。
+
+```sh
+git clone https://github.com/wici-ai/inferssd.git
+cd inferssd
+git switch -c slot-lab b77d3a76223008d16fd0bbf9e4b6ea8c52eb6707
+```
+
+<!-- os:win -->
+
+**Windows · PowerShell**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ./framework pytest
+.\.venv\Scripts\python.exe -m pytest -q framework/tests/test_routing_estimate.py -k each_layer_size
+```
+
+<!-- endos -->
+
+<!-- os:mac linux -->
+
+**macOS / Linux · 终端**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ./framework pytest
+.venv/bin/python -m pytest -q framework/tests/test_routing_estimate.py -k each_layer_size
+```
+
+<!-- endos -->
+
+预期选中一项并通过。找不到模块时，核对当前目录和安装、运行是否用了同一个虚拟环境。若测试已失败，先保留原始错误。激活代码路径和实际启用 GPU 是两回事。
+
+<!-- journal -->
+### 你的贡献笔记
+
+写下你原以为会出现什么，实际看到了什么。借用本页记录时标上“样例”。
+
+记下提交号、Python 版本和测试结果。现有四层样例能区分向上取整和舍尾吗？
+<!-- /lesson -->
+
 先问一个答案已经知道的问题。这样，第一次运行时就能专心观察三件事：模型文件齐了吗？服务能接收请求了吗？浏览器收到最终回答了吗？
 
 > **本章任务**　在本机向 Qwen4-35B-A3B 发送「只回答数字，2 加 3 等于几？」。记录服务使用的模型和回复，最后学会停止自己启动的服务。macOS 和 Windows 按预编译包路线操作，Linux 安装器在本机编译。
@@ -64,13 +135,13 @@ cat /sys/fs/cgroup/cgroup.controllers
 
 ## 2　启动服务，只选一种模型来源
 
-首次安装请按[官方安装说明](https://github.com/wici-ai/inferssd/blob/main/docs/quickstart.md)执行。下面的官方安装命令会联网下载并运行安装脚本，已安装可跳过。安装后按输出提示更新 PATH。在窗口 A 确认版本，检查 8080 是否已有监听者。
+首次安装请按[官方安装说明](https://github.com/wici-ai/inferssd/blob/main/docs/getting-started/quickstart.md)执行。下面的官方安装命令会联网下载并运行安装脚本，已安装可跳过。安装后按输出提示更新 PATH。在窗口 A 确认版本，检查 8080 是否已有监听者。
 
 <!-- os:mac -->
 
 **macOS · 终端**
 
-Apple 芯片、macOS 15 及以上使用 [macOS 包](https://github.com/wici-ai/inferssd/blob/main/docs/macos-package.md)。若提示找不到命令，检查 `~/.local/bin` 是否在 PATH 中。
+Apple 芯片、macOS 15 及以上使用 [macOS 包](https://github.com/wici-ai/inferssd/blob/main/docs/getting-started/macos-package.md)。若提示找不到命令，检查 `~/.local/bin` 是否在 PATH 中。
 
 ```sh
 curl -fsSL https://github.com/wici-ai/inferssd/releases/latest/download/install.sh | sh
@@ -104,7 +175,7 @@ Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
 
 **Linux · Bash**
 
-先完成第 00 章的工具链检查。安装器需要联网拉取源码和构建依赖。编译未完成前不要启动第二份安装器。若出现 cgroup 或用户管理器报错，按[Linux 运行条件](https://github.com/wici-ai/inferssd/blob/main/docs/quickstart.md#linux-requirements)逐项复核。
+先完成第 00 章的工具链检查。安装器需要联网拉取源码和构建依赖。编译未完成前不要启动第二份安装器。若出现 cgroup 或用户管理器报错，按[Linux 运行条件](https://github.com/wici-ai/inferssd/blob/main/docs/getting-started/quickstart.md#linux-requirements)逐项复核。
 
 ```sh
 curl -fsSL https://github.com/wici-ai/inferssd/releases/latest/download/install.sh | sh
@@ -278,7 +349,7 @@ InferSSD 版本 / 模型 ID：
 
 假设你打开聊天页，模型名里只有 `00001-of-00002`。你怀疑第二片没加载。维护者需要哪些证据，才能判断应该改文档还是修程序？
 
-**今天只交一份本地反馈。** 先读[贡献指南](https://github.com/wici-ai/inferssd/blob/main/CONTRIBUTING.md)，在 [Issues](https://github.com/wici-ai/inferssd/issues) 和 [PR](https://github.com/wici-ai/inferssd/pulls) 搜索 `Qwen4 shard`，再检查[快速入门](https://github.com/wici-ai/inferssd/blob/main/docs/quickstart.md)是否已解释。若已有答案，记录位置即可。没有跑模型时，标注“基于本章样例”。
+**今天只交一份本地反馈。** 先读[贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)，在 [Issues](https://github.com/wici-ai/inferssd/issues) 和 [PR](https://github.com/wici-ai/inferssd/pulls) 搜索 `Qwen4 shard`，再检查[快速入门](https://github.com/wici-ai/inferssd/blob/main/docs/getting-started/quickstart.md)是否已解释。若已有答案，记录位置即可。没有跑模型时，标注“基于本章样例”。
 
 ```text
 文档位置与查重结果：

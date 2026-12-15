@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # 用 SSD 跑 MoE 大模型
 
-从第一次对话到第一个 InferSSD PR。用一次本地请求跟踪权重如何被找到、读入和复用，最后给教学脚本加一条能抓到错误的检查。
+零基础可以先用四张纸模拟一次读取。熟悉 Python 可以直接研究缓存估算。两条路线都不需要下载模型，每章都能记下一条证据，最后整理成可供评审的改动建议。
 
 想让常用助手调用本地模型？先看 [Connect your agent · 应用接入总览](agents/index.md)，再选择对应客户端。
 
@@ -13,11 +13,11 @@
 | --- | --- | --- |
 | macOS | Apple 芯片，macOS 15 或更高版本，Metal | 终端，默认使用 zsh。统一内存只统计一次 |
 | Windows | Windows 10/11 x64，支持 AVX2 的 CPU | PowerShell。安装器按显卡与驱动选择 CUDA 或 Vulkan 包 |
-| Linux | 原生 Linux，按本机环境编译 | Bash、编译工具、systemd 与 cgroup v2。NVIDIA 用户另可参考 [Docker 部署](https://github.com/wici-ai/inferssd/blob/main/docs/docker.md) |
+| Linux | 原生 Linux，按本机环境编译 | Bash、编译工具、systemd 与 cgroup v2。NVIDIA 用户另可参考 [Docker 部署](https://github.com/wici-ai/inferssd/blob/main/docs/getting-started/docker.md) |
 
 只想用桌面应用聊天时，macOS 和 Windows 可选 [WiCi Infer](https://wici.ai/wici-infer)。后续需复现引擎命令时仍按命令行路线操作。运行 Python 练习需终端能调用 Python 3.12；应用自带运行时不一定提供系统命令。
 
-- **只想跑起来**　从 [00 · 下载前做判断](chapters/00-readiness.md) 开始，完成 01、02 章，留下能重放的本地请求。
+- **想在本机运行模型**　从 [00 · 下载前做判断](chapters/00-readiness.md) 开始，完成 01、02 章，留下能重放的本地请求。
 - **想看懂引擎**　从 [03 · 从路由到文件](chapters/03-routing.md) 开始，接着做缓存推演、设备分析和计时实验。
 - **想提 PR**　顺序完成八章。每章结尾保留一份作业，第 07 章整理为一个补丁、一份报告和一次模拟评审。没有真实问题时保留本地练习即可。
 
@@ -49,6 +49,6 @@
 
 ## 4　练习资料
 
-首次安装和模型下载集中在第 01 章。没有合适设备时，使用[脱敏请求](../examples/replay-example.json)、[缓存脚本](../examples/cache_walk.py)、[合成计时表](../examples/timing-example.csv)、[汇总脚本](../examples/summarize.py)和[报告模板](../examples/report.md)。本地服务用户另可下载[请求脚本](../examples/replay.py)。Python 练习只依赖标准库。
+首次安装和模型下载集中在第 01 章。没有合适设备时，使用[脱敏请求](../examples/replay-example.json)、[缓存脚本](../examples/cache_walk.py)、[合成计时表](../examples/timing-example.csv)、[汇总脚本](../examples/summarize.py)和[报告模板](../examples/report.md)。本地服务用户另可下载[请求脚本](../examples/replay.py)。这些独立脚本只用 Python 标准库。源码路线还需 Git、InferSSD 的 Python 包和 pytest，安装步骤见第 01 章。
 
-[全套验证记录](verification.md) · [贡献指南](https://github.com/wici-ai/inferssd/blob/main/CONTRIBUTING.md) · [项目中文说明](https://github.com/wici-ai/inferssd/blob/main/docs/README.zh-CN.md)
+[全套验证记录](verification.md) · [贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md) · [项目中文说明](https://github.com/wici-ai/inferssd/blob/main/docs/README.zh-CN.md)

@@ -2,7 +2,11 @@
 
 [在线阅读](https://micheal024-wici.github.io/tech_blog/) · [接入 Agent](https://micheal024-wici.github.io/tech_blog/#agents) · [贡献指南](CONTRIBUTING.md) · [InferSSD 主仓库](https://github.com/wici-ai/inferssd)
 
-从一次本地对话开始，跟踪专家权重的加载与复用，最后完成一份带验证记录的 PR 草稿。支持 macOS、Windows 和 Linux。没有运行大模型的设备也可以学习缓存推演和性能分析。
+用一台普通电脑，怎样运行比内存更大的模型？从同一个缓存问题出发，两条路线都可以从第 00 章开始。每章还能展开完整的 macOS、Windows 和 Linux 实操。
+
+- [零基础体验](https://micheal024-wici.github.io/tech_blog/#c00-start)　用四张纸理解按需读取。跟着八个问题拆解一次对话，学会为下一位读者改好一处说明。浏览器即可。
+- [源码研究](https://micheal024-wici.github.io/tech_blog/#c00-source)　从 InferSSD 已合并的缓存 PR 追到真实估算函数，给三层输入写一个回归测试，验证它能发现一字节的误差。仅需 Git 和 Python 3.12。
+- [贡献笔记](https://micheal024-wici.github.io/tech_blog/#c07-journal)　按路线在浏览器里保存和整理八章证据，导出 Markdown 草稿。真实问题先查重，教学样例请留在本地。
 
 | 章节 | 实践 | 贡献练习 |
 | --- | --- | --- |
@@ -28,11 +32,11 @@ python tests/check.py
 python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-打开 [本地预览](http://127.0.0.1:8000/)，也可以直接打开 `dist/index.html`。静态页面不需要运行推理服务。模型、练习记录与报告保留在读者设备上。清除浏览器数据会清掉练习勾选。
+打开 [本地预览](http://127.0.0.1:8000/)，也可以直接打开 `dist/index.html`。静态页面不需要运行推理服务。模型、练习记录与报告保留在读者设备上。清除浏览器数据会清掉勾选和笔记，请先导出草稿。
 
 ## 贡献与发布
 
-教程文档、示例和阅读器的修改请向本仓库提交。引擎问题请按 [InferSSD 贡献指南](https://github.com/wici-ai/inferssd/blob/main/CONTRIBUTING.md)处理。
+教程文档、示例和阅读器的修改请向本仓库提交。引擎问题请按 [InferSSD 贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)处理。
 
 [Pages 工作流](.github/workflows/pages.yml)在 PR 上执行构建和测试，合入 main 并通过检查后才部署。发布目录只含生成的阅读页。
 

@@ -25,7 +25,7 @@ assert len(set(pages))==28
 for p in pages:
     assert (ROOT/p).is_file(), p
 downloads = re.findall(r'download="([^"]+)" href="data:text/plain;base64,([^"]+)"',body)
-assert len(set(p for p,_ in downloads))==6
+assert {p for p,_ in downloads} == {p.name for p in (ROOT/'examples').iterdir() if p.is_file()}
 for name,data in downloads:
     assert (ROOT/'examples'/name).read_bytes()==base64.b64decode(data), name
 for lang, path in [('zh-CN', 'index.html'), *[(code, f'{code}/index.html') for code in ('en', 'ja', 'fr', 'ko')]]:
@@ -35,6 +35,17 @@ for lang, path in [('zh-CN', 'index.html'), *[(code, f'{code}/index.html') for c
     assert document.get('lang') == lang
     assert len(document.xpath('//article')) == 28
     assert len(document.xpath('//section[@class="task"]')) == 8
+    for chapter in range(8):
+        slug = f'c{chapter:02}'
+        start = document.get_element_by_id(slug + '-start')
+        quiz = start.find('.//div[@class="predict"]')
+        assert len(quiz.findall('button')) == 2 and quiz.getnext().tag == 'details', (lang, slug)
+        assert document.get_element_by_id(slug + '-source').find('h3') is not None
+        journal = document.get_element_by_id(slug + '-journal')
+        assert len(journal.xpath('.//small[@class="example" and @hidden]')) == 2
+    assert document.xpath('//*[@id="c04-source"]//a[@download="test_slot_budget.py"]')
+    assert document.xpath('//*[@id="c07-journal"]//a[@href="#contribute-4"]')
+    assert 'wici-ai/inferssd/blob/main/CONTRIBUTING.md' not in rendered
     assert not document.xpath('//*[@id="platform" or @data-platform]'), lang
     assert len(document.xpath('//select[@id="language"]/option')) == 5
     assert '⟦' not in rendered and '⟫' not in rendered, lang
@@ -55,4 +66,4 @@ for slots in (2,3):
 summary = subprocess.check_output([sys.executable,'examples/summarize.py','examples/timing-example.csv'],cwd=ROOT,text=True)
 assert summary.count('last128_tok_s: 8.00')==2
 json.loads((ROOT/'examples/replay-example.json').read_text('utf-8'))
-print('28 pages, 8 assignments, relative links, downloads and fixtures OK')
+print('Five languages, 28 pages, 8 dual-path lessons, assignments, links, downloads and fixtures OK')

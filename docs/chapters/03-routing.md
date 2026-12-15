@@ -3,6 +3,51 @@
 
 # 从路由到文件：专家 3 的权重在哪儿？
 
+<!-- lesson answer=1 -->
+### 从编号找到一页数据
+
+模型分很多层，一层接一层处理信息。路由器在每层挑选专家，索引记录权重放在哪里。好比书上有两章都写着“练习 3”，找题还得知道章节。查权重要再加一项，指定专家的哪组数据。
+
+把文件想成每页恰好 8 个格子的书，从第 0 格开始编号。一次只能整页取。第 8 到 15 格刚好一页。现在把起点右移一格，长度保持不变。
+
+```text
+[ 0  1  2  3  4  5  6  7]
+[ 8  9 10 11 12 13 14 15]
+[16 17 18 19 20 21 22 23]
+```
+
+**第 9 到 16 格都要拿到，得取几页？**
+
+- 两页
+- 一页
+
+<details><summary>先猜一次，再看解释</summary>
+
+第二页只有 9 到 15 这七个目标格，第 16 格在第三页。先找首尾各在哪一页。下面实操把 8 换成 4096 字节，再做同样的事。
+
+</details>
+
+<!-- investigate -->
+### 同一段权重为什么有三个大小？
+
+区分文件里的有效长度、已知偏移下的读取申请和未知偏移下的保守预算。有效长度 36864 正好是 9 个 4096。偏移已对齐时申请 9 个单元，错开 1 字节就跨 10 个。主机估算要覆盖最坏的前缀，GPU 估算按有效载荷补齐。
+
+[ssd_expert_read_of](https://github.com/wici-ai/inferssd/blob/2a36bcbd5d85719d38118ddf6c24ed4d534b6794/engine/ggml/src/ggml-ssd/store/expert-layout.h#L48-L55) · [cache_slot_bytes](https://github.com/wici-ai/inferssd/blob/b77d3a76223008d16fd0bbf9e4b6ea8c52eb6707/framework/src/inferssd/strategy/routing.py#L41-L57) → [decode_estimate](https://github.com/wici-ai/inferssd/blob/b77d3a76223008d16fd0bbf9e4b6ea8c52eb6707/framework/src/inferssd/strategy/estimate.py)
+
+核对另一组 45056 字节。主机按 49152 计，GPU 按 45056 计。沿下面的调用关系读代码。末尾的估算不会告诉你某次请求真的读了多少。
+
+```sh
+git grep -n cache_slot_bytes -- framework/src framework/tests
+```
+
+<!-- journal -->
+### 你的贡献笔记
+
+找出最容易看错的一行，标出文件名或段落。只改哪一句能帮到下一位读者？
+
+区分读取函数和预算函数。你会把这条测试放在哪里？为什么？
+<!-- /lesson -->
+
 上一章返回了模型 ID。现在假设路由器选中第 7 层的专家 3。仅凭文件名和编号，你能告诉读取线程从哪个字节开始读吗？
 
 > **本章任务**　用一张模拟索引定位一段权重，算出实际申请的读取区间，再追到实现和测试。纸笔即可，不下载模型。源码阅读基于 `2a36bcbd`。
@@ -15,7 +60,7 @@
 | 处理输入时 | 模型路由器 | 当前层选中的专家编号及其组合权重 |
 | 执行前 | 缓存与读取逻辑 | 能复用哪些数据，缺失部分要读到哪里 |
 
-模型路由器不需要知道文件路径。引擎在加载时建立索引，也无需为了建索引把所有权重复制到内存。选中专家后，已有的布局信息便能把编号翻译成位置。下面只看普通 GGUF 输入，其他来源见[架构说明](https://github.com/wici-ai/inferssd/blob/main/docs/architecture.md)。
+模型路由器不需要知道文件路径。引擎在加载时建立索引，也无需为了建索引把所有权重复制到内存。选中专家后，已有的布局信息便能把编号翻译成位置。下面只看普通 GGUF 输入，其他来源见[架构说明](https://github.com/wici-ai/inferssd/blob/main/docs/architecture/overview.md)。
 
 ## 2　找对层，再找对角色
 
@@ -35,7 +80,7 @@
 
 ## 3　为什么要申请 8192 字节？
 
-[expert-layout.h](https://github.com/wici-ai/inferssd/blob/main/engine/ggml/src/ggml-ssd/store/expert-layout.h) 中，`SSD_EXPERT_READ_UNIT` 是 4096。这里研究直接读取的对齐规则。起点向下取整，终点向上取整，两端都要覆盖原区间。
+[expert-layout.h](https://github.com/wici-ai/inferssd/blob/2a36bcbd5d85719d38118ddf6c24ed4d534b6794/engine/ggml/src/ggml-ssd/store/expert-layout.h) 中，`SSD_EXPERT_READ_UNIT` 是 4096。这里研究直接读取的对齐规则。起点向下取整，终点向上取整，两端都要覆盖原区间。
 
 ```text
 8192     8320                         12288   12416              16384
@@ -87,7 +132,7 @@ echo "$start $size $skip $((start + size))"
 
 专家按顺序排列，每位专家的三个角色编号依次是 0、1、2。因此专家 3 的 gate 在该层 `extents` 的下标为 `3 × 3 + 1 = 10`。这个下标用于访问布局数组，和字节偏移 8320 是两种不同的量。
 
-接着看 `ssd_expert_read_of` 怎样计算 `offset`、`bytes` 和 `data_offset`。最后打开 [test-source-index.cpp](https://github.com/wici-ai/inferssd/blob/main/engine/tests/ssd/test-source-index.cpp)，依次搜索 `view.resolve`、`pread_exact`、`read.data_offset`。测试会逐字节比对有效数据。只检查读取成功，发现不了跳过长度错误。
+接着看 `ssd_expert_read_of` 怎样计算 `offset`、`bytes` 和 `data_offset`。最后打开 [test-source-index.cpp](https://github.com/wici-ai/inferssd/blob/2a36bcbd5d85719d38118ddf6c24ed4d534b6794/engine/tests/ssd/test-source-index.cpp)，依次搜索 `view.resolve`、`pread_exact`、`read.data_offset`。测试会逐字节比对有效数据。只检查读取成功，发现不了跳过长度错误。
 
 **自测**　把有效起点改成 8192，长度保持 4096。申请大小会怎样变化？
 

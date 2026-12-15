@@ -49,7 +49,8 @@ let headings = [];
 function update() {
   const distance = document.documentElement.scrollHeight - innerHeight;
   q('#progress').style.width = 100 * scrollY / Math.max(1, distance) + '%';
-  const current = headings.filter(h => (h.closest('.task') || h).getBoundingClientRect().top <= 115).pop() || headings[0];
+  const current = headings.filter(h => (h.closest('.task') || h).getBoundingClientRect().top <= 115).pop()
+    || (page?.querySelector('.lesson') ? page : headings[0]);
   for (const a of contents.querySelectorAll('a')) {
     a.classList.toggle('here', current?.id === a.hash.slice(1));
   }
@@ -84,6 +85,13 @@ function setOutline() {
   const label = document.createElement('strong');
   label.textContent = '本章目录';
   contents.append(label);
+  if (page.querySelector('.lesson')) {
+    const jump = document.createElement('a');
+    jump.href = '#' + page.id;
+    jump.textContent = '本章体验与笔记';
+    jump.className = 'jump';
+    contents.append(jump);
+  }
   for (const h of headings) {
     const link = document.createElement('a');
     link.href = '#' + h.id;
@@ -120,13 +128,15 @@ function show() {
   const dest = document.getElementById(location.hash.slice(1));
   page = dest?.closest('article') || q('#home');
   for (const article of all('article')) article.hidden = article !== page;
+  if (page.querySelector('.lesson')) choosePath(dest?.dataset.path || route);
+  refreshNotebook();
   const title = page.querySelector('h1').textContent;
   q('#crumbs span').textContent = page.id === 'home' ? '' : title;
   document.title = title + ' · InferSSD';
   closeNav();
   markCurrentPage();
   setOutline();
-  if (dest && page.contains(dest) && dest !== page) dest.scrollIntoView();
+  if (dest && page.contains(dest) && dest !== page && !dest.dataset.path) dest.scrollIntoView();
   else scrollTo(0,0);
   update();
 }
@@ -204,6 +214,7 @@ function search(){
    const matchTitle=title.toLowerCase().includes(term);
    let best=null;
    for(const el of article.querySelectorAll('h2,h3,p,pre,li,tr,summary')){
+     if(el.closest('.journal'))continue;
      const text=el.textContent.replace(/\s+/g,' ').trim();
      const at=text.toLowerCase().indexOf(term);
      if(at<0)continue;
@@ -223,7 +234,7 @@ function search(){
      mark.textContent=text.slice(at,at+term.length);
      detail.append(mark,text.slice(at+term.length,at+term.length+55)+(text.length>at+term.length+55?'…':''));
      a.append(detail);
-     if(!matchTitle&&el.id)a.href='#'+el.id;
+     if(!matchTitle&&(el.id||el.closest('.path')))a.href='#'+(el.id||el.closest('.path').id);
    }
    a.addEventListener('click',e=>{
      e.preventDefault();
@@ -346,7 +357,7 @@ function progress() {
   bar.value = checked;
   q('#reading output').textContent = checked + ' / ' + total;
   const next = all('.task input:not(:checked)')[0]?.closest('article');
-  for (const link of all('#reading a, #resume')) {
+  for (const link of all('#reading .resume-practice, #resume')) {
     link.href = next ? '#' + next.id : '#contribute';
     link.textContent = next ? '继续第 {0} 章 →'.replace('{0}',next.id.slice(1)) : '查看贡献指南 →';
   }
@@ -360,6 +371,7 @@ function progress() {
     link.dataset.count = done + '/' + count;
   }
 }
+/* LESSONS */
 buildOverview();
 all('.task input').forEach(el => el.addEventListener('change',progress));
 progress();

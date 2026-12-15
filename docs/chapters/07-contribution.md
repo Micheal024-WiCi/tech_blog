@@ -3,9 +3,53 @@
 
 # 结课实验与 PR：多一个槽位值得吗？
 
-第 04 章多给一个槽位，直到追加访问专家 4 才看见收益。第 06 章里读取得更少，生成却没有明显变快。现在把两个观察写成别人可以检查的结论，再提交一次模拟评审。
+<!-- lesson answer=1 -->
+### 只改一行，也能帮人少走一趟弯路
 
-> **交付两件作品**　一份能复算的缓存实验报告，以及一个只改教学脚本的本地补丁与 PR 草稿。两件作品分别验收。无需公开发帖或等待合并。
+有人在 InferSSD 的模型表里点了一个失效的链接。PR #576 的作者核对旧地址和新地址，确认新位置有同名文件，最后只改了 README 的一行。打开下方差异，先看红色旧行，再看绿色新行。无需下载那个大文件。
+
+Issue 是公开讨论一个问题的地方。PR 是把具体改动交给别人评审。你也可以从自己卡住的那一步开始，先想谁会因此少做一次无用功。
+
+[PR #576 · README.md](https://github.com/wici-ai/inferssd/pull/576/files)
+
+**你在最新版发现另一条坏链接，已查重。先准备哪份材料？**
+
+- 错误位置、替代地址和核对办法
+- 把所有章节都重新排版
+
+<details><summary>先猜一次，再看解释</summary>
+
+改动越聚焦，下一位读者越容易独立确认效果。旧案例已经解决。若自己的疑问也已有答案，把入口留给同伴即可。
+
+</details>
+
+<!-- investigate -->
+### 把实验变成一次可评审的选择
+
+评审问“已经测过四层，为什么再测三层？”用第 05 章的失败输出和一个不等式回答。再去最新主分支和已有讨论查重。如果相同边界已有覆盖，留下复现笔记。若仍有缺口，解释实际影响并独立设计用例。
+
+把练习文件加入暂存区只为看差异。看到的应只有一个测试文件。不要推送练习分支。真正贡献时从最新主分支另开分支，按下方指南准备独立改动。
+
+```sh
+git add -- framework/tests/test_slot_budget.py
+git diff --cached --check
+git diff --cached --stat
+git diff --cached -- framework/tests/test_slot_budget.py
+```
+
+[InferSSD · Issues & PRs](https://github.com/wici-ai/inferssd/issues?q=cache_slot_bytes) · [PR · AGENTS.md](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md#pre-pr-self-check)
+
+<!-- journal -->
+### 你的贡献笔记
+
+假设读者说“照做还是找不到”。补上他缺的入口，再写一句你会怎样复查。
+
+回答三层用例的评审问题。写下查重结果，选择保留笔记、补充讨论或准备 PR。
+<!-- /lesson -->
+
+第 04 章多给一个槽位，直到追加访问专家 4 才看见收益。第 06 章里读取得更少，生成却没有明显变快。现在把两个观察写成别人可以检查的结论，再完成一次模拟评审。
+
+> **完整实验的两件作品**　一份能复算的缓存实验报告，以及一个只改教学脚本的本地补丁与 PR 草稿。两件作品分别验收。无需公开发帖或等待合并。
 
 ## 1　开跑前先写下判断标准
 
@@ -130,7 +174,7 @@ else
 fi
 ```
 
-要做两档对照，已有 NVIDIA 容器环境可按 [Docker 指南](https://github.com/wici-ai/inferssd/blob/main/docs/docker.md)固定镜像版本、模型挂载和所有其他参数。每档把 `--memory` 与 `--memory-swap` 设为同一数值以禁止容器交换，A、B 分别用两档安全额度。只在本机访问时将端口绑定到回环地址。核对服务器所在 cgroup 及其父级的有效 `memory.max`、交换限制与实际槽位数。无法获得可比的两档时，仅提交基线和离线报告。
+要做两档对照，已有 NVIDIA 容器环境可按 [Docker 指南](https://github.com/wici-ai/inferssd/blob/main/docs/getting-started/docker.md)固定镜像版本、模型挂载和所有其他参数。每档把 `--memory` 与 `--memory-swap` 设为同一数值以禁止容器交换，A、B 分别用两档安全额度。只在本机访问时将端口绑定到回环地址。核对服务器所在 cgroup 及其父级的有效 `memory.max`、交换限制与实际槽位数。无法获得可比的两档时，仅提交基线和离线报告。
 
 <!-- endos -->
 
@@ -172,13 +216,13 @@ git diff HEAD -- examples/cache_walk.py
 
 <!-- endos -->
 
-可选的引擎 PR 标题检查请在 [InferSSD 仓库](https://github.com/wici-ai/inferssd)根目录执行 `python scripts/check-pr-title.py "docs: verify cache contents after round B"`。macOS 和 Linux 请使用 `python3`。
+练习标题留在本地。准备真实贡献时，按[引擎自检清单](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md#pre-pr-self-check)检查你的标题和改动范围。
 
 只有独立文件时，进入练习目录，用 `git diff --no-index -- before.py cache_walk.py` 查看两份文件。若第 04 章忘了备份，可把未改的原始脚本另存为 `before.py`。差异返回码 1 属于正常情况。将差异交给评审时注明这是两文件对比。没有 Git 时，可用编辑器的文件比较导出差异。
 
 ### 如何判断是否应该真的提交
 
-模拟题只做本地评审。真实改动先确认问题仍存在、没有重复工作，按[贡献指南](https://github.com/wici-ai/inferssd/blob/main/CONTRIBUTING.md)处理。新增模型、运行策略或大接口变化先开 Issue。分支名简短，不含斜杠或工具名。新增文件按仓库要求加许可标记。
+模拟题只做本地评审。真实改动先确认问题仍存在、没有重复工作，按[贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)处理。新模态、运行策略或大范围接口改动先开 Issue。用简短的分支名，保留第三方许可和来源。
 
 标题采用 `area: summary`，英文祈使句，普通单词小写开头，不加句号，使用可打印 ASCII，最多 72 字符。测试按被测模块命名。提交前检查所有改动和适用测试，按 [PR 模板](https://github.com/wici-ai/inferssd/blob/main/.github/pull_request_template.md) 如实填写未覆盖项。如果用过 AI 辅助，需要能逐行解释并维护这份改动。
 
@@ -188,8 +232,8 @@ git diff HEAD -- examples/cache_walk.py
 
 1. **准备独立分支。** 在 GitHub 上 fork InferSSD，克隆自己的副本。在干净的副本根目录执行 `git remote -v`，确认 origin 指向自己的 fork。先从最新的主分支创建一个简短分支，例如 `git switch -c reader-note`，再做实际修改。
 2. **只暂存相关差异。** 在终端运行 `git status --short`，用 `git add -p` 逐段选择已跟踪文件的改动。新文件需要按文件名明确添加。运行 `git diff --cached --check` 和 `git diff --cached`，核对没有私人路径、无关文件或临时错误。
-3. **验证后提交。** Windows 运行框架测试，bench 测试仅在 Linux 或 macOS 上运行。针对原生改动，按实际后端记录编译与测试结果。按[贡献指南的检查清单](https://github.com/wici-ai/inferssd/blob/main/CONTRIBUTING.md#checks)运行与改动相关的检查，保存输出。用 `git commit` 编写准确的提交说明。确认准备公开且有权分享后，执行 `git push -u origin HEAD` 将当前分支推到自己的 fork。
-4. **发起评审。** 在 GitHub 选择 Compare & pull request，确认目标是 wici-ai/inferssd 的 main，来源是自己的工作分支。检查 Files changed，填写标题和模板。还在等待设备验证时可先开 Draft，注明需要哪种协助。
+3. **验证后提交。** Windows 运行框架测试，bench 测试仅在 Linux 或 macOS 上运行。针对原生改动，按实际后端记录编译与测试结果。按[贡献指南的检查清单](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md#pre-pr-self-check)运行与改动相关的检查，保存输出。用 `git commit` 编写准确的提交说明。确认准备公开且有权分享后，执行 `git push -u origin HEAD` 将当前分支推到自己的 fork。
+4. **发起评审。** 在 GitHub 选择 Compare & pull request，确认目标是 wici-ai/inferssd 的 main，来源是自己的工作分支。检查 Files changed，填写标题和模板。迭代期间保持 Draft。本地自检通过后再标记 Ready for review，说明未覆盖的设备。
 5. **回应反馈。** 在同一分支修订、重测、提交，再用 `git push` 更新原 PR。逐条说明改了什么、在哪里验证、还有哪些限制。若评审发现问题不成立，解释证据并结束该提案。
 
 **自测**　同一条意见要求你修正测试并重命名不相关的目录，应该怎样处理？

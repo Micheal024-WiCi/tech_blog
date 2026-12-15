@@ -99,7 +99,7 @@ def translate_reader(document, translate, lang):
             element.text = code(element)
             return
         if element.tag == 'textarea':
-            element.text = markdown(element.text, phrase)
+            element.text = markdown(element.text or '', phrase)
         for attr in ('aria-label', 'title', 'placeholder'):
             if attr in element.attrib:
                 element.set(attr, phrase(element.get(attr)))

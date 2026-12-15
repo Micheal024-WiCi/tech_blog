@@ -2,6 +2,7 @@ from pathlib import Path
 import re, html, json, runpy, base64
 from community import page_links, chapter_links
 from agents import CLIENTS, build_agents
+from paths import entrances, structure
 from markdown_it import MarkdownIt
 
 root = Path(__file__).resolve().parents[1]
@@ -54,7 +55,7 @@ def block(m):
 def page(f,id,title,subtitle,kicker):
     raw=(d/f).read_text('utf8').split('\n# ',1)[1].split('\n',1)[1].strip()
     if id.startswith('c0'):raw=raw.rsplit('\n[',1)[0]
-    s=md.render(raw)
+    s=structure(raw, id, md) if id.startswith('c0') else md.render(raw)
     s=re.sub(r'<!-- os:([a-z ]+) -->',r'<div class="platform-note" data-platform="\1">',s)
     s=s.replace('<!-- endos -->','</div>')
     s=re.sub(r'href="([^"]+)"',link,s)
@@ -73,7 +74,11 @@ def page(f,id,title,subtitle,kicker):
             report=html.escape((examples/'report.md').read_text('utf8').split('\n',1)[1])
             s=s.replace('<section class="task">','<details class="sheet"><summary>在线填写实验报告 · 保存到本机</summary><p>编辑后下载 Markdown 文件。刷新页面前请先保存。</p><textarea aria-label="实验报告内容">'+report+'</textarea><button class="primary" id="save">下载已填报告 ↓</button></details><section class="task">')
         s+=chapter_links(int(id[1:]))+'</section>'
-    s=s.replace('<p>','<p class="intro">',1)
+    if id.startswith('c0'):
+        s=s.replace('class="manual-start" id="'+id+'-manual"></div><p>',
+                    'class="manual-start" id="'+id+'-manual"></div><p class="intro">',1)
+    else:
+        s=s.replace('<p>','<p class="intro">',1)
     order=['home']+list(ids.values())[:8]+['check','contribute']
     titles=['课程首页']+[f'{i:02}　'+row[1] for i,row in enumerate(chapters)]+['验证记录','如何贡献教程']
     pos=order.index(id)
@@ -82,6 +87,7 @@ def page(f,id,title,subtitle,kicker):
     foot+=f'<a href="#{order[nxt]}">{titles[nxt]} →</a>'
     hero = f'<div class="hero"><small>{kicker}</small><h1>{title}</h1><p>{subtitle}</p></div>'
     if id == 'home':
+        hero += entrances()
         hero += '''<form id="start-search" role="search">
   <input type="search" aria-label="输入关键词" placeholder="搜索章节、命令或 Agent" autocomplete="off">
   <div class="suggestions">
@@ -92,7 +98,7 @@ def page(f,id,title,subtitle,kicker):
   </div>
 </form>'''
     return f'<article id="{id}" hidden>{hero}{s}<div class="bottom">{foot}</div></article>'
-pages=page('index.md','home','InferSSD 贡献者教程','从第一次本地对话到第一份可评审的 PR','学习路线　/　00 — 07')
+pages=page('index.md','home','InferSSD 贡献者教程','模型比内存大，InferSSD 怎么让它在你的电脑上跑起来？','学习路线　/　00 — 07')
 side=''
 for i,(f,title,sub,kind) in enumerate(chapters):
     pages+=page(f,ids[f],title,sub,f'CHAPTER {i:02}　/　{kind}')
@@ -112,7 +118,7 @@ pages = re.sub(r'<article[^>]* id="([^"]+)".*?</article>',add_links,pages,flags=
 template=(theme/'layout.html').read_text('utf8')
 result=(template.replace('AGENTMENU',agent_menu).replace('SIDEBAR',side)
         .replace('EXTRACSS',(theme/'site.css').read_text('utf8'))
-        .replace('EXTRAJS',(theme/'site.js').read_text('utf8'))
+        .replace('EXTRAJS',(theme/'site.js').read_text('utf8').replace('/* LESSONS */',(theme/'paths.js').read_text('utf8')))
         .replace('STATES',states).replace('PAGES',pages))
 from i18n import publish
 publish(result,root,out)

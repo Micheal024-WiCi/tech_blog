@@ -3,6 +3,41 @@
 
 # 下载前做判断：35.2 GB 的模型放得下吗？
 
+<!-- lesson answer=2 -->
+### 一台装不下整个模型的电脑，怎么回答问题？
+
+模型学到的数字叫权重。固态硬盘（SSD）能长期保存它们，内存（RAM）给正在计算的数据留位置。用这些数字算出接下来要说什么，就叫推理。
+
+把四张纸编号 1 到 4，桌上只能摊开两张。先用 1、2，再用 3、1。混合专家模型（MoE）每步只选部分计算模块。InferSSD 能按需从 SSD 取出这些专家的权重，留下以后还会用的部分。桌面还得给其他计算留空间。
+
+**轮到 3、1 时，怎样只取一张新纸？**
+
+- 先收起 1，换成 3
+- 保留 1，把 2 换成 3
+
+<details><summary>先猜一次，再看解释</summary>
+
+先看完这轮要用的编号，就知道 1 要留着。收起 1 会多取一次。第 04 章会让你亲手试两种容量。哪怕电脑只有浏览器，也能先跟完这条路线。
+
+</details>
+
+<!-- investigate -->
+### 从一次已合并的改动找下一条测试
+
+如果一层的专家特别大，按它给每层分配一样大的槽，会浪费多少 RAM？先读下方两次改动的文件差异。一次调整主机缓存，另一次把按层估算推广到 GPU。追踪同一个函数，找出合并后仍值得验证的边界。
+
+[PR #449 · RAM](https://github.com/wici-ai/inferssd/pull/449/files) → [PR #451 · GPU](https://github.com/wici-ai/inferssd/pull/451/files) → [cache_slot_bytes](https://github.com/wici-ai/inferssd/blob/b77d3a76223008d16fd0bbf9e4b6ea8c52eb6707/framework/src/inferssd/strategy/routing.py#L41-L57)
+
+两次改动都用四层就能测清吗？在头两章先找证据，第 03–05 章会用三层反例运行真实函数。只需 Git 和 Python 3.12，准备环境时会联网。
+
+<!-- journal -->
+### 你的贡献笔记
+
+想想刚才哪个词让你停住了。谁也会在这里卡住？把你想帮的那个人写下来。
+
+查找 cache_slot_bytes 相关讨论，记录链接和状态。谁会用这个估算值？
+<!-- /lesson -->
+
 你有一台 32 GiB 内存的电脑，默认下载位置只剩 28 GiB，另一块 SSD 空余 55 GiB。现在有两个问题：文件放在哪儿？放好后能不能跑？先分开回答，能省下一次大文件下载。
 
 > **本章任务**　选定主线模型或离线练习，写下判断依据，再找到一个自己可以验证的贡献点。无需编程；本章命令不下载模型。
@@ -57,7 +92,7 @@ Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion
 
 **Linux · Bash**
 
-原生安装先核对[运行条件](https://github.com/wici-ai/inferssd/blob/main/docs/quickstart.md#linux-requirements)。本课以 systemd 为 PID 1 的主机为例。需要 cgroup v2；非 root 用户还需用户管理器及内存控制器委派。
+原生安装先核对[运行条件](https://github.com/wici-ai/inferssd/blob/main/docs/getting-started/quickstart.md#linux-requirements)。本课以 systemd 为 PID 1 的主机为例。需要 cgroup v2；非 root 用户还需用户管理器及内存控制器委派。
 
 ```sh
 uname -m
@@ -110,9 +145,9 @@ c++ --version
 
 ## 贡献练习　挑一个自己能验证的问题
 
-从[贡献指南](https://github.com/wici-ai/inferssd/blob/main/CONTRIBUTING.md)的 Issues 和 Pull requests 两节开始。PR 是请维护者评审一组改动的请求。选题时先判断已有讨论能否回答问题。
+从[贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)的工程原则和合入标准开始。PR 是请维护者评审一组改动的请求。选题时先判断已有讨论能否回答问题。
 
-1. 打开[快速入门](https://github.com/wici-ai/inferssd/blob/main/docs/quickstart.md)，搜索 `--model-dir`。找出读者第一次需要决定模型存放位置的段落。
+1. 打开[快速入门](https://github.com/wici-ai/inferssd/blob/main/docs/getting-started/quickstart.md)，搜索 `--model-dir`。找出读者第一次需要决定模型存放位置的段落。
 2. 在 [Issues](https://github.com/wici-ai/inferssd/issues) 和 [Pull requests](https://github.com/wici-ai/inferssd/pulls) 分别查找 `model-dir`、`Qwen4 shard`。查看关闭和已合并的结果，记下最相关的一条及其状态。
 3. 填写下面的选题卡。若离线，只做仓库内查重，明确标出还没查的渠道。
 

@@ -89,6 +89,8 @@ summary::-webkit-details-marker {display: none}
 #reading progress::-moz-progress-bar {background: #8df0bb}
 #reading a {display: block; font-size: 13px; background: #ffffff1c; padding: 7px 10px; border-radius: 4px}
 #reading a:hover {background: #ffffff2e}
+#reading #notebook {display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 5px}
+#notebook b {white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 500}
 
 /* The toolbar sits above the reading pane. */
 .workspace {margin-left: var(--rail)}
@@ -354,4 +356,43 @@ main details[open] > summary {border-bottom: 1px solid var(--line); margin-botto
   .compact-brand svg {display: none}
   .app-name, .shortcuts .app-name {font-size: 12px; gap: 5px; padding-inline: 6px}
   .suggestions {gap: 4px}
+}
+
+/* Learning routes, predictions and the private journal */
+.entrance {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-bottom: 18px}
+.entrance a {display: grid; align-content: start; gap: 6px; border: 1px solid #dcd8eb; border-radius: 12px; padding: 16px 18px; background: #faf9fe; text-decoration: none}
+.entrance a:hover {border-color: var(--purple)}
+.entrance span {color: #53515f; font-size: 14px; line-height: 1.6}
+.entrance strong {font-size: 16px}
+.lesson {margin: 0 0 30px; border-bottom: 1px solid var(--line); padding-bottom: 22px}
+.route-tabs {display: flex; gap: 4px; border-radius: 9px; width: fit-content; background: var(--soft); padding: 4px}
+.route-tabs a {flex: 1 1 auto; color: var(--subtle); text-decoration: none; padding: 6px 18px; font-size: 14px; border-radius: 6px; font-weight: 560}
+.route-tabs a[aria-current] {background: var(--purple); color: white}
+.path {scroll-margin-top: 480px}
+.path h3 {font-size: 21px; margin-top: 20px}
+.predict {display: grid; gap: 9px; grid-template-columns: repeat(2,minmax(0,1fr))}
+.predict button {text-align: left; padding: 12px 14px; font-size: 15px; border-radius: 9px; border: 1px solid #dcd8eb; color: var(--link)}
+.predict button:hover, .predict button[aria-pressed=true] {background: #f5f3fa; border-color: var(--link)}
+.predict.correct button[aria-pressed=true] {color: var(--green); background: #f0fbf6; border-color: #84c5a6}
+.predict output {grid-column: 1/-1; color: var(--link); font-size: 14px}
+.predict output:empty {display:none}
+.predict.correct output {color: var(--green)}
+.journal {margin-top: 24px; padding: 18px 20px; background: #f7f6fc; border-radius: 12px; font-size: 15px}
+.journal h3 {font-size:16px; margin:0}
+.journal p {margin: 8px 0 14px}
+.journal label {display: block; color: var(--link); font-weight: 600; font-size: 13px; margin-top: 10px}
+.journal textarea, .draft-title {font: inherit; font-size: 15px; font-weight: 400; display: block; border: 1px solid #d9d6e5; border-radius: 8px; color: var(--ink); background: white; padding: 9px 11px; width: 100%; resize: vertical; margin: 4px 0}
+.journal small, .journal output {color: var(--subtle); font-size: 12px}
+.journal output {display: block; color: var(--green)}
+.note-actions, .lesson-footer {display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; font-size: 14px; font-weight: 560}
+.manual-start {scroll-margin-top: 4px}
+@media(max-width:660px) {
+ .entrance, .predict {grid-template-columns: minmax(0,1fr); gap: 8px}
+ .entrance a {padding: 12px 14px; gap: 3px}
+ .entrance strong {font-size: 15px}
+ .entrance span {font-size: 13px}
+ .route-tabs a {padding: 7px 12px; text-align: center}
+ .journal {padding: 14px}
+ .journal textarea, .draft-title {font-size: 16px}
+ .note-actions, .lesson-footer {font-size: 13px; gap: 10px}
 }

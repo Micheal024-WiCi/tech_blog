@@ -4,17 +4,18 @@
 
 ## 修改什么
 
-- `docs/chapters/` 对应 00–07 章。每章末尾保留贡献练习、三个自检项和下一章链接。
+- `docs/chapters/` 对应 00–07 章。每章开头用 `<!-- lesson answer=2 -->` 标出入门题的正确选项序号，保留两个选项和可展开的解释。调整答案时同步更新 `tests/browser.py`。
+- `<!-- investigate -->` 后写源码实验。`<!-- journal -->` 和 `<!-- /lesson -->` 之间依次保留笔记标题、入门提示和源码提示。输入框示例在 `scripts/paths.py`。每章末尾保留贡献练习、三个自检项和下一章链接。
 - `docs/agents/` 每个客户端一份文档。公共的服务准备说明来自 `index.md`。保留系统标记和共享说明占位符。
 - `examples/` 放练习与脱敏示例。`theme/` 控制样式和交互，`scripts/` 负责构建。不要手动提交 `dist/`。
 - `locales/` 保存英语、日语、法语和韩语。以中文原文为键，更新受影响的译文，并保留 `⟦0⟧` 等内联元素占位符。可设置 `INFERSSD_COLLECT_TRANSLATIONS=1` 后执行构建，在 `dist/messages.json` 查找当前需要翻译的文案。查看译文时取消该环境变量，再重新构建。
-- 运行时、模型和设备兼容性问题请查阅 [InferSSD 的流程](https://github.com/wici-ai/inferssd/blob/main/CONTRIBUTING.md)。
+- 运行时、模型和设备兼容性问题请查阅 [InferSSD 的流程](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)。
 
 ## 提交和验收
 
 1. Fork 后创建独立分支，或通过页面底部的「编辑此页」修改 Markdown。先在本地阅读改动，新增图片时注明来源与授权。
 2. 按 [README](README.md) 构建。修改过脚本时运行对应示例。修改过阅读器时还可以运行下方浏览器测试。
-3. 打开修改过的页面，检查手机宽度、三各平台命令、复制和刷新。说明哪些客户端做过实机验证，哪些只核对了文档。
+3. 打开修改过的页面，检查手机宽度、三个平台的命令、复制和刷新。说明哪些客户端做过实机验证，哪些只核对了文档。
 4. 向 main 提交 PR，按[模板](.github/PULL_REQUEST_TEMPLATE.md)附上复现步骤和结果。请勿提交凭据、真实对话、账号、模型文件、绝对路径或本地配置。
 
 ```sh

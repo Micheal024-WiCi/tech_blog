@@ -3,6 +3,75 @@
 
 # 一次缓存未命中：专家 3 来了，为什么专家 1 还在？
 
+<!-- lesson answer=2 -->
+### 桌上多一个位置，什么时候才有用？
+
+第 00 章的纸片还记得吗？把 1 和 3 放在桌上，两张都要用。现在还要 4。只有两个位置时，可以借用 4，算完就还。有第三个位置就能留下它。留下来叫准入，下次直接拿来用叫命中。
+
+在下面的缓存推演里先选两槽和 C 轮，再换三槽。记下每次的读取请求数。最后切到“探测 4”，再比较一次。
+
+**第三个位置在哪一次省下了读取？**
+
+- 第一次需要 4 时
+- 再次需要 4 时
+
+<details><summary>先猜一次，再看解释</summary>
+
+第一次两边都得取 4。再次访问时，两槽还要取三组权重，三槽已经有了。试着换个结尾，只访问 1 和 3。多余的位置还能节省读取吗？
+
+</details>
+
+<!-- investigate -->
+### 写一个能识别少算一字节的测试
+
+三层的主机合计是 8 × 40960 + 49152 = 376832，GPU 合计是 339968。平均值都除不尽。答案必须是能覆盖总量的最小整数字节数。先自己写断言，再打开参考文件。
+
+<details><summary>对照参考断言</summary>
+
+```python
+assert (mean - 1) * 3 < total <= mean * 3
+```
+
+</details>
+
+把下方文件下载到第 01 章练习副本的 framework/tests 目录。若已有同名文件，请先比较。运行后应得到一个通过用例。试着解释为什么减一之后必须严格小于总量。
+
+[test_slot_budget.py](../../examples/test_slot_budget.py)
+
+<!-- os:win -->
+
+**Windows · PowerShell**
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q framework/tests/test_slot_budget.py
+```
+
+<!-- endos -->
+
+<!-- os:mac linux -->
+
+**macOS / Linux · 终端**
+
+```sh
+.venv/bin/python -m pytest -q framework/tests/test_slot_budget.py
+```
+
+<!-- endos -->
+
+<details><summary>核对你的判断</summary>
+
+右边防止少算，左边防止给出过大的数字也通过。独立算得主机 125611、GPU 113323。这里检验的是规划时的平均值，真实槽位仍按各层分配。
+
+</details>
+
+<!-- journal -->
+### 你的贡献笔记
+
+试着把“缓存更大就更快”改成一句有条件、能被验证的话。把原句和改写放在一起。
+
+写出新增断言、它能发现的错误和不会改变的引擎行为。
+<!-- /lesson -->
+
 假设内存里只给某一层留了两个位置，已经装着专家 **1** 和 **2** 的权重。下一轮，模型按顺序需要 **3、1**。专家 3 没在内存里。如果先把位置 1 腾出来给它，轮到专家 1 时，刚刚丢掉的权重就要重新读取。
 
 **InferSSD 怎样避免这次多余的读取？** 先用纸笔算一遍，再去看 C++ 中两个循环的顺序。无需安装模型，也可以直接从本章开始。
@@ -33,7 +102,7 @@ flowchart TD
 
 在两张纸上分别写 1 和 2，代表两个已占用的槽位。遇到新一轮请求，先圈出本轮会用到的已有专家，再替换没有被圈出的专家。遇到重复编号，按出现次数统计命中。每轮结束后清除圈记。
 
-这组输入来自仓库的 [CPU sink 测试](https://github.com/wici-ai/inferssd/blob/main/engine/tests/ssd/test-ssd-cpu-sink.cpp)，下面从空缓存开始重放。表里省去了测试中的空轮次和访问另一层的轮次。**编号来自合成测试，和第 01 章那道加法题的实际路由无关。**
+这组输入来自仓库的 [CPU sink 测试](https://github.com/wici-ai/inferssd/blob/2a36bcbd5d85719d38118ddf6c24ed4d534b6794/engine/tests/ssd/test-ssd-cpu-sink.cpp)，下面从空缓存开始重放。表里省去了测试中的空轮次和访问另一层的轮次。**编号来自合成测试，和第 01 章那道加法题的实际路由无关。**
 
 | 轮次 | 请求顺序 | 动手做 | 完成后缓存 |
 | --- | --- | --- | --- |
@@ -104,13 +173,13 @@ python3 examples/cache_walk.py --slots 3
 
 | 要找的证据 | 文件与符号 | 阅读提示 |
 | --- | --- | --- |
-| 如何表示还没找到位置 | [expert-request.h](https://github.com/wici-ai/inferssd/blob/main/engine/ggml/src/ggml-ssd/host/expert-request.h) · `expert_request` | `cache_hit` 和 `cache_admit` 初值均为 −1，非负值是槽位下标，0 也有效 |
-| 凭什么认定是同一份权重 | [expert-cache.h](https://github.com/wici-ai/inferssd/blob/main/engine/ggml/src/ggml-ssd/host/expert-cache.h) · `matches`、`key` | 除了层和专家编号，还核对三个角色的文件身份、偏移与有效字节数 |
+| 如何表示还没找到位置 | [expert-request.h](https://github.com/wici-ai/inferssd/blob/2a36bcbd5d85719d38118ddf6c24ed4d534b6794/engine/ggml/src/ggml-ssd/host/expert-request.h) · `expert_request` | `cache_hit` 和 `cache_admit` 初值均为 −1，非负值是槽位下标，0 也有效 |
+| 凭什么认定是同一份权重 | [expert-cache.h](https://github.com/wici-ai/inferssd/blob/2a36bcbd5d85719d38118ddf6c24ed4d534b6794/engine/ggml/src/ggml-ssd/host/expert-cache.h) · `matches`、`key` | 除了层和专家编号，还核对三个角色的文件身份、偏移与有效字节数 |
 | 如何避免覆盖后面的命中 | 同一文件 · `prepare` | 找到 `entries[i].protected_now = true`。第一轮遍历所有请求并保护命中。第二轮为缺失项找位置，跳过被保护、已预留或正在读取的项 |
-| 4 没拿到槽位，数据去哪儿 | [cpu-sink.cpp](https://github.com/wici-ai/inferssd/blob/main/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp) · 搜索 `request.read_target[role] = request.cache_admit` | 有预留位置时直接写缓存，否则写入 I/O 槽位的临时缓冲区 |
+| 4 没拿到槽位，数据去哪儿 | [cpu-sink.cpp](https://github.com/wici-ai/inferssd/blob/2a36bcbd5d85719d38118ddf6c24ed4d534b6794/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp) · 搜索 `request.read_target[role] = request.cache_admit` | 有预留位置时直接写缓存，否则写入 I/O 槽位的临时缓冲区 |
 | 预留何时变成有效 | 回到 expert-cache.h · `admit` | 三组读取完成且计算线程释放槽位后，设置 `valid`、清除 `reserved`，并累计准入次数 |
 
-在[测试文件](https://github.com/wici-ai/inferssd/blob/main/engine/tests/ssd/test-ssd-cpu-sink.cpp)中搜索 `policy_miss_before_later_hit_protected`。末尾的两个 1 分别表示预期命中一次、准入一次。继续看 `policy_all_residents_protected_duplicate_hit` 的末尾两个数，正好是 C 轮的 3 和 0。测试还比较计算结果，防止出现读取次数减少、输出却发生错误的情况。
+在[测试文件](https://github.com/wici-ai/inferssd/blob/2a36bcbd5d85719d38118ddf6c24ed4d534b6794/engine/tests/ssd/test-ssd-cpu-sink.cpp)中搜索 `policy_miss_before_later_hit_protected`。末尾的两个 1 分别表示预期命中一次、准入一次。继续看 `policy_all_residents_protected_duplicate_hit` 的末尾两个数，正好是 C 轮的 3 和 0。测试还比较计算结果，防止出现读取次数减少、输出却发生错误的情况。
 
 ## 5　再看第 01 章的对话
 
@@ -164,7 +233,7 @@ git diff -- examples/cache_walk.py
 
 <!-- endos -->
 
-可选的引擎 PR 标题检查请在 [InferSSD 仓库](https://github.com/wici-ai/inferssd)根目录执行 `python scripts/check-pr-title.py "docs: verify cache contents after round B"`。macOS 和 Linux 请使用 `python3`。
+练习标题留在本地。准备真实贡献时，按[引擎自检清单](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md#pre-pr-self-check)检查你的标题和改动范围。
 
 <details><summary>先动手，再看参考补丁与 PR 草稿</summary>
 
@@ -189,6 +258,6 @@ if name == "B":
 - [ ] 我能展示改动如何发现错误，以及移除模拟错误后的两组结果。
 - [ ] 我检查过 diff，并按 [PR 模板](https://github.com/wici-ai/inferssd/blob/main/.github/pull_request_template.md) 写清验证边界。
 
-这是模拟题，保留在本地即可。遇到真实缺口时，先查重，再按[贡献指南](https://github.com/wici-ai/inferssd/blob/main/CONTRIBUTING.md)准备单一主题的 PR。新增运行策略应先开 Issue 讨论。
+这是模拟题，保留在本地即可。遇到真实缺口时，先查重，再按[贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)准备单一主题的 PR。新增运行策略应先开 Issue 讨论。
 
 [下一章 · 权重在哪里计算](05-placement.md)
