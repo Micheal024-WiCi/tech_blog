@@ -35,15 +35,18 @@ for lang, path in [('zh-CN', 'index.html'), *[(code, f'{code}/index.html') for c
     assert document.get('lang') == lang
     assert len(document.xpath('//article')) == 29
     guide = document.get_element_by_id('compare')
-    assert len(guide.findall('h2')) == 6
-    assert len(document.xpath('//a[@class="compare-link"]')) == 8
-    assert len(document.xpath('//*[@id="course-list"]//a[starts-with(@href,"#c0")]')) == 8
-    assert guide.xpath('.//a[@download="compare_placement.cpp"]')
-    assert guide.xpath('.//a[@href="#c07-journal"]')
-    assert len(guide.xpath('.//*[@id="plan-rate" or @id="plan-slots"]')) == 2
+    assert guide.xpath('./ul/li/a/@href') == [f'#c{i:02}-kernel' for i in range(8)]
+    assert not guide.xpath('.//input | .//select')
+    assert len(document.xpath('//*[@id="course-list"]//a')) == 8
+    assert document.xpath('//*[@id="c05"]//a[@download="compare_placement.cpp"]')
+    for index, field in ((2,'second-row'),(4,'arrival'),(5,'plan-rate'),(5,'plan-slots')):
+        assert document.get_element_by_id(field).xpath('ancestor::article/@id') == [f'c{index:02}']
+    for i in range(1,7):
+        old = document.get_element_by_id(f'compare-{i}')
+        assert old.find('h2').get('id') == f'c{i+1:02}-kernel'
     for sha in ('f42e29fd', '08c00f2b', 'ad6ceedb'):
         assert guide.xpath(f'.//a[contains(@href,"/blob/{sha}")]'), (lang, sha)
-    assert '<!-- placement-demo -->' not in rendered
+    assert not re.search(r'<!-- (routes|overlap|placement)-demo -->', rendered)
     assert len(document.xpath('//section[@class="task"]')) == 8
     for chapter in range(8):
         slug = f'c{chapter:02}'
@@ -52,6 +55,12 @@ for lang, path in [('zh-CN', 'index.html'), *[(code, f'{code}/index.html') for c
         assert len(quiz.findall('button')) == 2 and quiz.getnext().tag == 'details', (lang, slug)
         assert document.get_element_by_id(slug + '-source').find('h3') is not None
         journal = document.get_element_by_id(slug + '-journal')
+        block = journal.getprevious()
+        assert block.get('class') == 'kernel' and block.find('h2').get('id') == slug+'-kernel'
+        assert block.getprevious().get('id') == slug+'-source'
+        assert block.xpath('.//a[contains(@href,"github.com/wici-ai/inferssd/blob/")]')
+        assert block.find('details') is not None
+        assert block.find('h2').text in guide.xpath('./ul/li/a')[chapter].text_content()
         assert len(journal.xpath('.//small[@class="example" and @hidden]')) == 2
     assert document.xpath('//*[@id="c04-source"]//a[@download="test_slot_budget.py"]')
     assert document.xpath('//*[@id="c07-journal"]//a[@href="#contribute-4"]')

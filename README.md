@@ -4,7 +4,7 @@
 
 用一台普通电脑，怎样运行比内存更大的模型？从同一个缓存问题出发，两条路线都可以从第 00 章开始。每章还能展开完整的 macOS、Windows 和 Linux 实操。
 
-先读[从 llama.cpp 到 InferSSD](https://micheal024-wici.github.io/tech_blog/#compare)，看看两个引擎如何处理同一组专家。在[调度推演](https://micheal024-wici.github.io/tech_blog/#compare-4)里调节传输耗时和显存空槽，预测何时该把工作留给 CPU。另附[可复查的 C++17 实验](examples/compare_placement.cpp)，无需模型和显卡。
+每章都在贡献笔记前讲解一项内核行为。[八章内核对照索引](https://micheal024-wici.github.io/tech_blog/#compare)可以按问题跳读。试试[第 02 章的权重复用](https://micheal024-wici.github.io/tech_blog/#c02-kernel)、[第 04 章的读取时间轴](https://micheal024-wici.github.io/tech_blog/#c04-kernel)和[第 05 章的 CPU / GPU 调度](https://micheal024-wici.github.io/tech_blog/#c05-kernel)。[C++17 示例](examples/compare_placement.cpp)用 InferSSD 代价模型复核后两项，无需模型和显卡。
 
 - [零基础体验](https://micheal024-wici.github.io/tech_blog/#c00-start)　用四张纸理解按需读取。跟着八个问题拆解一次对话，学会为下一位读者改好一处说明。浏览器即可。
 - [源码研究](https://micheal024-wici.github.io/tech_blog/#c00-source)　从 InferSSD 已合并的缓存 PR 追到真实估算函数，给三层输入写一个回归测试，验证它能发现一字节的误差。仅需 Git 和 Python 3.12。

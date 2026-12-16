@@ -64,8 +64,10 @@ Python 3.12.16 运行 [cache_walk.py](../examples/cache_walk.py) 两次，自检
 
 [cache_slot_bytes](https://github.com/wici-ai/inferssd/blob/b77d3a76223008d16fd0bbf9e4b6ea8c52eb6707/framework/src/inferssd/strategy/routing.py) · [test_routing_estimate.py](https://github.com/wici-ai/inferssd/blob/b77d3a76223008d16fd0bbf9e4b6ea8c52eb6707/framework/tests/test_routing_estimate.py) · [test_slot_budget.py](../examples/test_slot_budget.py)
 
-## 引擎对照导读的调度实验
+## 第 04、05、07 章的内核实验
 
 2026-12-16，使用 Windows 和 Zig 0.14.1 编译独立 C++17 用例，调用 ad6ceedb 的 ssd_place_layer。四个等大专家都在锁页主存。2,250 组搬运数、CPU 和 GPU 结束时间及整层估算均符合手算。未加载模型，未测两款引擎的实际速度。
+
+同一程序还用 ssd_place_ring_time 核对了 9 种到达时间。第 7 毫秒到齐时，两种安排分别在第 12 和第 8 毫秒结束。两种安排都来自 InferSSD 代价模型，未对两个引擎进行计时。
 
 [llama.cpp × InferSSD](compare.md) · [compare_placement.cpp](../examples/compare_placement.cpp) · [layer-plan.h](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/place/layer-plan.h)

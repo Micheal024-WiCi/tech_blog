@@ -31,6 +31,7 @@ def check_paths(page, base):
             slug = f'#c{i:02}'
             path = page.locator(slug + '-' + route)
             expect(path).to_be_visible()
+            expect(page.locator(slug+'-kernel')).to_be_visible()
             expect(page.locator(slug+' .route-tabs [aria-current]')).to_have_attribute('data-route',route)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), (slug,route)
             if route == 'start':
@@ -75,12 +76,37 @@ def check_paths(page, base):
 def check_comparison(page):
     page.locator('#home .entry-compare').click()
     expect(page.locator('#compare')).to_be_visible()
-    expect(page.locator('#course-list [href="#compare"]')).to_have_class('active')
+    expect(page.locator('#community [href="#compare"]')).to_have_class('active')
+    base = page.url.split('#')[0]
+    for i in range(8):
+        target = f'#c{i:02}-kernel'
+        page.locator(f'#compare a[href="{target}"]').click()
+        expect(page.locator(target)).to_be_in_viewport()
+        expect(page.locator(f'#contents a[href="{target}"]')).to_have_class('here')
+        page.go_back()
+        expect(page.locator('#compare')).to_be_visible()
+    page.goto(base+'#c02-kernel')
+    for row, count in (('7,3',2),('5,9',4),('7,9',3)):
+        page.locator('#second-row').select_option(row)
+        expect(page.locator('#route-count')).to_have_text(str(count))
+        expect(page.locator('#route-saved')).to_have_text(str(4-count))
+    page.goto(base+'#c04-kernel')
+    page.locator('#arrival').press('Home')
+    for t in range(2,11):
+        if t>2:
+            page.locator('#arrival').press('ArrowRight')
+        expect(page.locator('#wait-ms')).to_have_text(f'{t+5} ms')
+        expect(page.locator('#staged-ms')).to_have_text(f'{max(6,t)+1} ms')
+        expect(page.locator('#saved-ms')).to_have_text(f'{min(t-2,4)} ms')
+    page.locator('#overlap-reset').click()
+    expect(page.locator('#down-ms')).to_have_text('7 ms')
+    page.goto(base+'#c05-kernel')
     expect(page.locator('#plan-time')).to_have_text('220 μs')
     for value, count, end in ((1,4,44), (15,3,100), (450,0,400), (100,2,220)):
         page.locator('#plan-presets').get_by_role('button',name=str(value),exact=True).click()
         expect(page.locator('#plan-gpu')).to_have_text(str(count))
         expect(page.locator('#plan-time')).to_have_text(f'{end} μs')
+        expect(page.locator('#plan-delta')).to_have_text(f'{400-end} μs')
         expect(page.locator('#plan-rows .chosen')).to_contain_text(f'GPU × {count}')
     page.locator('#plan-slots').select_option('1')
     expect(page.locator('#plan-time')).to_have_text('300 μs')
@@ -89,13 +115,12 @@ def check_comparison(page):
     expect(page.locator('#plan-cpu')).to_have_text('4')
     page.locator('#plan-reset').click()
     expect(page.locator('#plan-time')).to_have_text('220 μs')
-    page.locator('#compare details').last.locator('summary').click()
-    expect(page.locator('#compare [download="compare_placement.cpp"]')).to_be_visible()
-    page.goto(page.url.split('#')[0]+'#c05')
-    page.locator('#c05 .compare-link').click()
-    expect(page.locator('#compare-4')).to_be_in_viewport()
-    page.reload()
-    expect(page.locator('#compare-4')).to_be_in_viewport()
+    page.locator('#c05 .kernel details').last.locator('summary').click()
+    expect(page.locator('#c05 [download="compare_placement.cpp"]')).to_be_visible()
+    for i in range(1,7):
+        page.goto(base+f'#compare-{i}')
+        page.reload()
+        expect(page.locator(f'#c{i+1:02}-kernel')).to_be_in_viewport()
     page.goto(page.url.split('#')[0]+'#home')
 
 
@@ -187,6 +212,11 @@ def check(browser, base):
         page.locator('#keyword').fill('OpenClaw')
         page.locator('#keyword').press('Enter')
         expect(page.locator('#agent-openclaw')).to_be_visible()
+        for n in (2,4,5,7):
+            target = f'#c{n:02}-kernel'
+            page.goto(page.url.split('#')[0]+target)
+            expect(page.locator(target)).to_be_in_viewport()
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), (lang,n)
         page.goto(page.url.split('#')[0]+'#compare-4')
         expect(page.locator('#compare-4')).to_be_in_viewport()
         page.locator('#plan-reset').click()

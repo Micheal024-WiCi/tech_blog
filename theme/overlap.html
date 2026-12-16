@@ -1,0 +1,18 @@
+<section class="placement overlap" aria-labelledby="overlap-label">
+  <div class="plan-head">
+    <strong id="overlap-label">计算与读取重叠 · 时间推演</strong>
+    <button id="overlap-reset" type="button">还原参数</button>
+  </div>
+  <label for="arrival">down 到达时刻</label>
+  <output id="down-ms" for="arrival">7 ms</output>
+  <input type="range" min="2" max="10" step="1" value="7" id="arrival">
+  <div class="timeline-scale" aria-hidden="true"><span>0 ms</span><span>5 ms</span><span>10 ms</span><span>15 ms</span></div>
+  <div class="timeline-results" aria-live="polite" aria-atomic="true">
+    <div class="timeline-row"><span>等齐再算</span><b id="wait-ms"></b></div>
+    <div class="timeline-track all-ready" aria-hidden="true"><i></i><i></i></div>
+    <div class="timeline-row"><span>分段计算</span><b id="staged-ms"></b></div>
+    <div class="timeline-track staged" aria-hidden="true"><i></i><i></i></div>
+    <div class="timeline-row benefit"><span>减少的等待</span><b id="saved-ms"></b></div>
+  </div>
+  <small>紫色表示前半段计算，绿色表示后半段。浅灰色表示等待。两行使用相同的读取条件。</small>
+</section>

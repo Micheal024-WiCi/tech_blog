@@ -64,6 +64,36 @@ assert (mean - 1) * 3 < total <= mean * 3
 
 </details>
 
+<a id="c04-kernel"></a>
+
+### 缓存没命中，计算一定要等吗？
+
+刚才第一次取专家 4 时，两槽和三槽都要读。即使读取量相同，InferSSD 也有机会让 CPU 先算已经就绪的部分，把余下的读取与计算重叠起来。
+
+看一个使用 SwiGLU 的专家。up 展开输入，gate 调节哪些信号通过，down 把中间结果投回原来的维度。这里的 gate 在专家内部工作，前面选专家的路由器已经完成了选择。
+
+做一道时间题。假设 up 和 gate 在第 2 毫秒到齐，down 在第 7 毫秒到。前半段计算用 4 毫秒，后半段用 1 毫秒。没有其他排队，读取和计算可以并行。
+
+<!-- overlap-demo -->
+
+<details><summary>如果 CPU 拿到前两份权重就开始，最早何时算完？</summary>
+
+第 2 到 6 毫秒先算前半段，等 1 毫秒，最后在第 8 毫秒算完。若等三份到齐再算，要到第 12 毫秒。把 down 的到达时间改成第 2 毫秒，两种安排就都在第 7 毫秒完成。
+
+</details>
+
+<details><summary>查看源码与适用条件</summary>
+
+在 InferSSD 的非阻塞调度分支，CPU 可在就绪位满足 3 时先算 up 和 gate。轮到 down 还要检查位 4。计划交给 GPU 的专家要等三份齐全，掩码为 7。上面的两种时间安排都是教学假设，不能当成两款引擎的跑分。
+
+[UP / GATE / DOWN](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/store/expert-layout.h#L10-L25) → [ready_roles](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp#L3745-L3758) → [run_nonblocking_down_schedule](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp#L4710-L4782)
+
+第 05 章的 C++ 示例还会调用 ssd_place_ring_time，逐一核对 down 在第 2 至第 10 毫秒到达的九种情况。
+
+[ssd_place_ring_time](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/place/layer-plan.h#L247-L312)
+
+</details>
+
 <!-- journal -->
 ### 你的贡献笔记
 

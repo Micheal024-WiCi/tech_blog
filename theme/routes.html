@@ -1,0 +1,17 @@
+<section class="placement route-demo" aria-labelledby="route-label">
+  <label id="route-label" for="second-row">切换第二个 token 的专家</label>
+  <div class="two-routes">
+    <span>Token A</span><b>[7, 3]</b>
+    <span>Token B</span>
+    <select id="second-row">
+      <option value="7,9">[7, 9]</option>
+      <option value="7,3">[7, 3]</option>
+      <option value="5,9">[5, 9]</option>
+    </select>
+  </div>
+  <div class="plan-summary" aria-live="polite" aria-atomic="true">
+    <div><small>计算路由</small><b>4</b></div>
+    <div><small>权重请求</small><b id="route-count"></b></div>
+    <div><small>合并掉的请求</small><b id="route-saved"></b></div>
+  </div>
+</section>

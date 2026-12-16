@@ -41,6 +41,32 @@ down = (("Q4_K", 2, 36864), ("Q5_K", 1, 45056))
 
 三元组依次给出格式名、层数、每组字节数。每个角色的层数之和都要等于 3。这里给估算函数提供元数据，完全不读取权重内容。
 
+<a id="c02-kernel"></a>
+
+### 两个 token 用到同一位专家，能省下什么？
+
+把请求中的两个输入 token 放在同一批、同一层来看。两边都能通过 Top-K 选出专家。在 InferSSD 的多行共享路径上，重复出现的专家可以共用一份权重请求。切换第二行，看看少了几份请求。
+
+<!-- routes-demo -->
+
+本例假设同一层同时处理两行输入。权重请求按不同的专家编号统计。一次权重请求可能命中缓存，也可能拆成多次读取。
+
+<details><summary>为什么保留四条路由？</summary>
+
+假设模型正在续写一句话。一个 token 是模型处理的一小段文本。到了混合专家层，路由器给一组小网络打分。每个小网络就是一个专家。假设这一层按分数选前两名，称为 Top-2。
+
+取专家 7 和 3。假设它们在某一维的输出分别是 4 和 8，最后按 0.75 和 0.25 加权。这一维得到 0.75 × 4 + 0.25 × 8 = 5。这里的 5 只是向量中的一个数，还要经过后续计算才能生成下一个 token。
+
+[llama.cpp · Top-K](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/src/llama-graph.cpp#L2541-L2556) · [InferSSD · Top-K](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/src/llama-graph.cpp#L2291-L2323)
+
+**再来一个 token，选中 7 和 9。两行输入一共要做几次专家计算，需要几份不同的专家权重？**
+
+四条路由，三份不同的权重。InferSSD 的多行共享路径可以把两次对 7 的需求合成一份权重请求。两个 token 的输入不同，各自仍要算一次。缓存命中、分块和对齐还会改变实际读盘量。
+
+[InferSSD · requests / routes](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp#L4508-L4549) → [Σ](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp#L6095-L6126)
+
+</details>
+
 <!-- journal -->
 ### 你的贡献笔记
 

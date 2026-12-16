@@ -39,6 +39,35 @@ git diff --cached -- framework/tests/test_slot_budget.py
 
 [InferSSD · Issues & PRs](https://github.com/wici-ai/inferssd/issues?q=cache_slot_bytes) · [PR · AGENTS.md](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md#pre-pr-self-check)
 
+<a id="c07-kernel"></a>
+
+### 同样是 100 微秒，哪种方案少搬一次？
+
+把第 05 章的预测交给评审。四个空槽，每 MB 传输 15 μs，搬三个或四个专家都在 100 μs 完成。InferSSD 在这条路径上选三个，同样的预计耗时少搬 1 MB。只有耗时断言，能保护这个选择吗？
+
+[回到第 05 章调节传输耗时](05-placement.md#c05-kernel)
+
+<details><summary>复查三个边界值</summary>
+
+如果一次改动在平局时选择了四个，时间检查仍会通过，搬运数检查会失败。下面是第 05 章 C++ 实验的三行输出摘要。向评审解释为什么要保留两项检查。
+
+```text
+μs/MB    GPU    μs
+   14      4    96
+   15      3   100
+   16      3   100
+```
+
+[ssd_place_best_prefix](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/place/layer-plan.h#L155-L163) · [compare_placement.cpp](../../examples/compare_placement.cpp)
+
+</details>
+
+第一次改文档时，试着改写“GPU 越忙就越快”。用推演中的一组数字解释哪一步在等，注明是假设值。请同伴据此预测空槽减少时的结果。
+
+先查最新版的测试和已有讨论。相同情形已有覆盖就记录答案。若仍有缺口，写清输入、预期、实际、复查命令和未测设备，再独立准备一个小改动。
+
+[test-ssd-prefill-cost.cpp](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/tests/ssd/test-ssd-prefill-cost.cpp#L979-L995) · [Issues & PRs](https://github.com/wici-ai/inferssd/issues?q=ssd_place_layer)
+
 <!-- journal -->
 ### 你的贡献笔记
 

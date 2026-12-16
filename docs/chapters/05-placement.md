@@ -65,6 +65,68 @@ host // experts.layers
 git diff HEAD -- framework/src/inferssd/strategy/routing.py
 ```
 
+<a id="c05-kernel"></a>
+
+### GPU 算得快，为什么不全搬过去？
+
+llama.cpp 的一种缓存策略按配置比例把部分未命中交给 CPU。InferSSD 还会估算这一层的传输和计算何时结束。试着只改变传输成本，观察内核会把多少工作留在 CPU。
+
+这次只看一个 token。四个专家各 1 MB，各用一次，都在锁页主存里，可以直接发起传输。每个专家在 CPU 算 100 μs，在 GPU 算 10 μs。每搬一个占用一个空槽。忽略启动开销和争用，本例无需读盘。
+
+先猜每 MB 传输 100 μs 时该搬几个。再把传输耗时调到 1 和 450。最后回到 100，只留一个空槽。
+
+<!-- placement-demo -->
+
+这个特例可以手算。搬 k 个，CPU 同时算剩余的，耗时 (4 − k) × 100。GPU 等这批权重依次传完再算，耗时 k × (每 MB 传输耗时 + 10)。取两边较晚的结束时间。若最低耗时相同，选搬得少的方案。
+
+> 例如有四个空槽、每 MB 传输 100 μs。全留 CPU 要 400 μs，全给 GPU 要 440 μs。各算两个时，CPU 用 200 μs，GPU 连传输共用 220 μs，整层预计 220 μs。
+
+<details><summary>查看源码与适用条件</summary>
+
+真实的规划器还要筛掉不能搬的专家，按路由数和就绪时间排序，再比较从队首搬走不同数量的方案。若读请求多于环形缓冲区的槽位，它会改用另一种估算。这里的手算公式只覆盖上面这组条件。
+
+[plan_decode](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp#L2540-L2545) · [ssd_place_layer](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/place/layer-plan.h#L430-L591) · [ssd_place_best_prefix](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/place/layer-plan.h#L155-L163)
+
+[llama.cpp · CPU share](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/src/llama-moe-cache.cpp#L2009-L2053)
+
+</details>
+
+<details><summary>用真实函数复核推演</summary>
+
+在新建的空目录中保存下面两个文件，保留文件名。一个是课程的 C++17 测试程序，另一个是 InferSSD 固定版本的头文件。用已经安装的编译器在该目录运行对应命令。
+
+[compare_placement.cpp](../../examples/compare_placement.cpp) + [layer-plan.h](https://raw.githubusercontent.com/wici-ai/inferssd/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/place/layer-plan.h)
+
+<!-- os:mac linux -->
+
+**macOS / Linux · C++17**
+
+```sh
+c++ -std=c++17 compare_placement.cpp -o compare_placement
+./compare_placement
+```
+
+<!-- endos -->
+
+<!-- os:win -->
+
+**Windows · Developer PowerShell for Visual Studio**
+
+```powershell
+cl /std:c++17 /EHsc compare_placement.cpp
+.\compare_placement.exe
+```
+
+<!-- endos -->
+
+用 Windows 和 Zig 0.14.1 的 C++ 编译器复核过。程序逐一比较 0 到 4 个空槽、每 MB 传输 1 到 450 μs 的整数取值，核对搬运数和两边的结束时间。预期末行如下。程序只调用代价模型。
+
+```text
+PASS: 2250 predicted placements
+```
+
+</details>
+
 <!-- journal -->
 ### 你的贡献笔记
 

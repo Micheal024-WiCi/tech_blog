@@ -30,6 +30,24 @@
 
 两次改动都用四层就能测清吗？在头两章先找证据，第 03–05 章会用三层反例运行真实函数。只需 Git 和 Python 3.12，准备环境时会联网。
 
+<a id="c00-kernel"></a>
+
+### 模型比内存大，为什么还能回答？
+
+在这台 Windows 电脑上，两个模型分片合计 32.77 GiB，可见内存约 31.7 GiB。已有的本地服务仍然答对了 2 + 3。试着用刚才的纸片解释，为什么文件总量和眼下要用的权重可以不同。
+
+llama.cpp 已能按选中的专家复制权重。InferSSD 还可以把未用到的专家权重留在 SSD，按需读入，给反复使用的专家留内存。还要为上下文和其他计算留出空间。这次对话只证明该配置能运行。
+
+<details><summary>查看源码与适用条件</summary>
+
+一台电脑装得下模型文件，内存却放不下所有权重。InferSSD 基于 llama.cpp，让支持的混合专家模型按需从 SSD 取权重。它还能在部分权重到达后先做计算，并按每层的传输代价决定哪些任务值得交给 GPU。
+
+把权重想成专家计算要用的一组数字。SSD 容量大，从中取数要花时间。把常用权重留在内存可以少读盘。若计算交给独立显卡，还要考虑把数据送入显存的时间。
+
+[llama.cpp · f42e29fd](https://github.com/ggml-org/llama.cpp/blob/f42e29fdf199481effd31f281bf095ec6067757b/ggml/src/ggml-backend.cpp#L1577-L1636) · [InferSSD · expert-layout.h](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/store/expert-layout.h#L22-L54) · [本机对话记录](../verification.md)
+
+</details>
+
 <!-- journal -->
 ### 你的贡献笔记
 

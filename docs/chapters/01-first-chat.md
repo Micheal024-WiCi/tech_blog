@@ -66,6 +66,24 @@ python3 -m venv .venv
 
 预期选中一项并通过。找不到模块时，核对当前目录和安装、运行是否用了同一个虚拟环境。若测试已失败，先保留原始错误。激活代码路径和实际启用 GPU 是两回事。
 
+<a id="c01-kernel"></a>
+
+### 服务就绪时，哪些权重已经读过？
+
+看到 ok，只能确认服务已就绪。想象你刚查到一本书的目录，已经知道哪一页有答案，具体内容可以等用到时再读。
+
+打开模型时，两边都能从 GGUF 文件读取描述信息，用 ggml 把张量运算连接成计算图。GGUF 告诉引擎有哪些数据，图告诉引擎哪些计算必须先做。
+
+InferSSD 为专家记录文件位置和长度。某一层要用专家 3 时，可以只为缺失的部分安排读取。要确认这次请求读了什么，需要同一次运行的读取记录。
+
+<details><summary>查看源码与适用条件</summary>
+
+[llama.cpp · GGUF](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/src/llama-model-loader.cpp#L570-L598) · [InferSSD · GGUF](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/src/llama-model-loader.cpp#L598-L609)
+
+[InferSSD · expert-layout.h](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/store/expert-layout.h#L22-L54) · [source_of](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp#L4525-L4541)
+
+</details>
+
 <!-- journal -->
 ### 你的贡献笔记
 

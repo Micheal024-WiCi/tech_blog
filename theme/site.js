@@ -77,7 +77,7 @@ outlineMode.addEventListener('change', layoutOutline);
 layoutOutline();
 
 function setOutline() {
-  const showOutline = !['home', 'agents'].includes(page.id);
+  const showOutline = !['home', 'agents', 'compare'].includes(page.id);
   document.body.classList.toggle('with-toc', showOutline);
   contents.replaceChildren();
   headings = showOutline ? [...page.querySelectorAll('h2')] : [];
@@ -234,7 +234,8 @@ function search(){
      mark.textContent=text.slice(at,at+term.length);
      detail.append(mark,text.slice(at+term.length,at+term.length+55)+(text.length>at+term.length+55?'…':''));
      a.append(detail);
-     if(!matchTitle&&(el.id||el.closest('.path')))a.href='#'+(el.id||el.closest('.path').id);
+     const section = el.id || el.closest('.path')?.id || el.closest('.kernel')?.getAttribute('aria-labelledby');
+     if(!matchTitle && section) a.href='#'+section;
    }
    a.addEventListener('click',e=>{
      e.preventDefault();
@@ -392,6 +393,39 @@ function filterApps() {
 appQuery.addEventListener('input',filterApps);
 filterApps();
 
+// Count distinct expert requests for two input rows of one layer.
+const secondRow = q('#second-row');
+function renderRequests() {
+  const ids = ['7', '3', ...secondRow.value.split(',')];
+  const count = new Set(ids).size;
+  q('#route-count').textContent = count;
+  q('#route-saved').textContent = ids.length - count;
+}
+secondRow.addEventListener('change',renderRequests);
+
+// Chapter 04 uses one CPU expert, a 4 ms first phase and a 1 ms down projection.
+const arrival = q('#arrival');
+function renderOverlap() {
+  const down = arrival.valueAsNumber;
+  const wait = down + 5;
+  const staged = Math.max(2 + 4, down) + 1;
+  q('#down-ms').textContent = down + ' ms';
+  arrival.setAttribute('aria-valuetext', down + ' ms');
+  q('#wait-ms').textContent = wait + ' ms';
+  q('#staged-ms').textContent = staged + ' ms';
+  q('#saved-ms').textContent = (wait - staged) + ' ms';
+  for (const [selector, first, end] of [['.all-ready',down,wait],['.staged',2,staged]]) {
+    const track = q('.overlap ' + selector);
+    track.style.setProperty('--initial',first);
+    track.style.setProperty('--finish',end);
+  }
+}
+arrival.addEventListener('input', renderOverlap);
+q('#overlap-reset').onclick = () => {
+  arrival.value = 7;
+  renderOverlap();
+};
+
 // The C++ exercise checks this special case against ssd_place_layer.
 // All weights are ready in pinned RAM. One GPU call waits for all copies.
 const rateControl = q('#plan-rate');
@@ -411,6 +445,7 @@ function renderPlacement() {
   q('#plan-gpu').textContent = best;
   q('#plan-cpu').textContent = 4-best;
   q('#plan-time').textContent = fastest + ' μs';
+  q('#plan-delta').textContent = (times[0] - fastest) + ' μs';
   const scale = Math.max(...allowed);
   const rows = times.map((time,k) => {
     const row = document.createElement('li');
@@ -450,6 +485,11 @@ q('#plan-reset').onclick = () => {
   slotControl.value = 4;
   renderPlacement();
 };
-addEventListener('pageshow',renderPlacement);
-renderPlacement();
+function renderExperiments() {
+  renderRequests();
+  renderOverlap();
+  renderPlacement();
+}
+addEventListener('pageshow',renderExperiments);
+renderExperiments();
 show();

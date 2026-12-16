@@ -57,8 +57,10 @@ def page(f,id,title,subtitle,kicker):
     raw=(d/f).read_text('utf8').split('\n# ',1)[1].split('\n',1)[1].strip()
     if id.startswith('c0'):raw=raw.rsplit('\n[',1)[0]
     s=structure(raw, id, md) if id.startswith('c0') else md.render(raw)
-    if id == 'compare':
-        s = s.replace('<!-- placement-demo -->', (theme/'placement.html').read_text('utf8'))
+    for widget in ('routes', 'overlap', 'placement'):
+        marker = f'<!-- {widget}-demo -->'
+        if marker in s:
+            s = s.replace(marker, (theme/f'{widget}.html').read_text('utf8'))
     s=re.sub(r'<!-- os:([a-z ]+) -->',r'<div class="platform-note" data-platform="\1">',s)
     s=s.replace('<!-- endos -->','</div>')
     s=re.sub(r'href="([^"]+)"',link,s)
@@ -82,8 +84,11 @@ def page(f,id,title,subtitle,kicker):
                     'class="manual-start" id="'+id+'-manual"></div><p class="intro">',1)
     else:
         s=s.replace('<p>','<p class="intro">',1)
-    order=['home','compare']+list(ids.values())[:8]+['check','contribute']
-    titles=['课程首页','llama.cpp × InferSSD']+[f'{i:02}　'+row[1] for i,row in enumerate(chapters)]+['验证记录','如何贡献教程']
+    order=['home']+list(ids.values())[:8]+['check','contribute']
+    titles=['课程首页']+[f'{i:02}　'+row[1] for i,row in enumerate(chapters)]+['验证记录','如何贡献教程']
+    if id == 'compare':
+        order.insert(1, id)
+        titles.insert(1, '八章内核对照索引')
     pos=order.index(id)
     foot=f'<a href="#{order[pos-1]}">← {titles[pos-1]}</a>' if pos else '<span></span>'
     nxt=(pos+1)%len(order)
@@ -102,7 +107,7 @@ def page(f,id,title,subtitle,kicker):
 </form>'''
     return f'<article id="{id}" hidden>{hero}{s}<div class="bottom">{foot}</div></article>'
 pages=page('index.md','home','InferSSD 贡献者教程','模型比内存大，InferSSD 怎么让它在你的电脑上跑起来？','学习路线　/　00 — 07')
-pages+=page('compare.md','compare','从 llama.cpp 到 InferSSD','同一层选中了相同的专家，为什么等待时间还会不同？','导读　/　引擎对照')
+pages+=page('compare.md','compare','八章内核对照索引','llama.cpp × InferSSD','00 — 07')
 side=''
 for i,(f,title,sub,kind) in enumerate(chapters):
     pages+=page(f,ids[f],title,sub,f'CHAPTER {i:02}　/　{kind}')

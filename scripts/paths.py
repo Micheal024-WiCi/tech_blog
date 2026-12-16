@@ -7,12 +7,9 @@ FIELDS = (
     '改动与范围', '验证与环境', '证据与局限', '评审与修订',
 )
 ROUTES = [('start', '零基础体验'), ('source', '源码研究')]
-COMPARISONS = (
-    (1, '先跟一个 token 走过一层'), (2, '选完专家，两边接下来做什么？'),
-    (1, '先跟一个 token 走过一层'), (2, '选完专家，两边接下来做什么？'),
-    (3, '哪些等待可以省下来？'), (4, 'GPU 算得快，为什么不全搬过去？'),
-    (5, '怎样验证自己的电脑能否受益？'), (6, '从一个反例开始贡献'),
-)
+# Keep previously shared comparison links pointing into the matching lesson.
+LEGACY = {'c02': 'compare-1', 'c03': 'compare-2', 'c04': 'compare-3',
+          'c05': 'compare-4', 'c06': 'compare-5', 'c07': 'compare-6'}
 HINTS = (
     ('例如，第一次下载分片模型的人', '例如，维护缓存容量估算的人'),
     ('我以为会列出两片，实际只看到第一片的名字。', '在原有四层用例中，整除掩盖了什么？'),
@@ -30,7 +27,12 @@ def structure(raw, slug, md):
     lesson, manual = raw.split('<!-- /lesson -->', 1)
     answer = int(re.match(r'<!-- lesson answer=([12]) -->', lesson)[1])
     intro, rest = lesson.split('<!-- investigate -->')
-    research, prompts = rest.split('<!-- journal -->')
+    research, rest = rest.split(f'<a id="{slug}-kernel"></a>')
+    kernel, prompts = rest.split('<!-- journal -->')
+    title, content = kernel.strip().split('\n', 1)
+    if not title.startswith('### '):
+        raise ValueError(f'Missing engine heading in {slug}')
+    legacy = f' id="{LEGACY[slug]}"' if slug in LEGACY else ''
     hint, prompt_a, prompt_b = md.render(prompts).strip().splitlines()
     novice = md.render(intro.split('-->', 1)[1])
     lead, options = novice.split('<ul>', 1)
@@ -41,7 +43,6 @@ def structure(raw, slug, md):
     buttons = ''.join(f'<button type="button" aria-pressed="false">{text}</button>' for text in choices)
     tabs = ''.join(f'<a href="#{slug}-{key}" data-route="{key}">{label}</a>' for key, label in ROUTES)
     number = int(slug[1:])
-    section, topic = COMPARISONS[number]
     context = '<p>先选一个你真想解决的困惑。后面七章都可以围绕它写，框里的例子只供参考。</p>' if number == 0 else ''
     next_link = (f'<a class="next-path" href="#c{number+1:02}-start">下一章体验 →</a>'
                  if number < 7 else '<a href="#contribute-4">从笔记到真实 PR →</a>')
@@ -60,6 +61,11 @@ def structure(raw, slug, md):
         {explanation}
       </section>
       <section class="path" id="{slug}-source" data-path="source" hidden>{md.render(research)}</section>
+      <section class="kernel"{legacy} aria-labelledby="{slug}-kernel">
+        <div class="kernel-label">内核对照</div>
+        <h2 id="{slug}-kernel">{title[4:]}</h2>
+        {md.render(content)}
+      </section>
       <section id="{slug}-journal" class="journal">{hint}{context}
         <div data-prompt="start">{prompt_a}<small class="example" hidden>{HINTS[number][0]}</small></div>
         <div data-prompt="source" hidden>{prompt_b}<small class="example" hidden>{HINTS[number][1]}</small></div>
@@ -72,7 +78,6 @@ def structure(raw, slug, md):
         <a href="#{slug}-manual">本章完整实操 ↓</a>
         <a href="#{slug}-pr">进阶 PR 作业 ↓</a>
       </div>
-      <a class="compare-link" href="#compare-{section}"><small>llama.cpp × InferSSD</small><span>{topic}</span></a>
     </div>'''
     return quick + f'<div class="manual-start" id="{slug}-manual"></div>' + md.render(manual)
 
@@ -81,5 +86,5 @@ def entrances():
     return '''<div class="entrance">
       <a href="#c00-start"><strong>零基础体验 →</strong><span>用四张纸模拟缓存。只需浏览器，跟着八道小实验写出第一份文档建议。</span></a>
       <a href="#c00-source"><strong>源码研究 →</strong><span>从已合并的 PR 追到真实函数。用 Python 抓住一字节的误差，无需显卡。</span></a>
-      <a class="entry-compare" href="#compare"><strong>从 llama.cpp 到 InferSSD</strong><span>读懂两者的共同基础，试试把几个专家搬到 GPU 才划算。</span></a>
+      <a class="entry-compare" href="#compare"><strong>八章内核对照索引</strong><span>从模型能否运行到如何验证优化。任选一个问题，直接进入对应章节的实验和源码。</span></a>
     </div>'''
