@@ -72,6 +72,33 @@ def check_paths(page, base):
     expect(page.locator('.review-notes textarea').nth(1)).to_have_value('revised')
 
 
+def check_comparison(page):
+    page.locator('#home .entry-compare').click()
+    expect(page.locator('#compare')).to_be_visible()
+    expect(page.locator('#course-list [href="#compare"]')).to_have_class('active')
+    expect(page.locator('#plan-time')).to_have_text('220 μs')
+    for value, count, end in ((1,4,44), (15,3,100), (450,0,400), (100,2,220)):
+        page.locator('#plan-presets').get_by_role('button',name=str(value),exact=True).click()
+        expect(page.locator('#plan-gpu')).to_have_text(str(count))
+        expect(page.locator('#plan-time')).to_have_text(f'{end} μs')
+        expect(page.locator('#plan-rows .chosen')).to_contain_text(f'GPU × {count}')
+    page.locator('#plan-slots').select_option('1')
+    expect(page.locator('#plan-time')).to_have_text('300 μs')
+    expect(page.locator('#plan-rows .unavailable')).to_have_count(3)
+    page.locator('#plan-slots').select_option('0')
+    expect(page.locator('#plan-cpu')).to_have_text('4')
+    page.locator('#plan-reset').click()
+    expect(page.locator('#plan-time')).to_have_text('220 μs')
+    page.locator('#compare details').last.locator('summary').click()
+    expect(page.locator('#compare [download="compare_placement.cpp"]')).to_be_visible()
+    page.goto(page.url.split('#')[0]+'#c05')
+    page.locator('#c05 .compare-link').click()
+    expect(page.locator('#compare-4')).to_be_in_viewport()
+    page.reload()
+    expect(page.locator('#compare-4')).to_be_in_viewport()
+    page.goto(page.url.split('#')[0]+'#home')
+
+
 def check(browser, base):
     page = browser.new_page()
     errors = []
@@ -80,6 +107,7 @@ def check(browser, base):
     expect(page.locator('#home')).to_be_visible()
     expect(page.locator('.lessons a')).to_have_count(8)
     expect(page.locator('.shortcuts a')).to_have_count(6)
+    check_comparison(page)
     page.locator('#fold').click()
     expect(page.locator('#sidebar')).to_be_hidden()
     page.locator('#menu').click()
@@ -98,7 +126,7 @@ def check(browser, base):
     page.locator('#app-query').fill('')
     expect(page.locator('#app-count')).to_have_text('16 / 16')
     ids = page.locator('article').evaluate_all('items => items.map(el => el.id)')
-    assert len(ids)==28
+    assert len(ids)==29
     for key in ids:
         page.goto(base+'#'+key)
         page.reload()
@@ -136,7 +164,7 @@ def check(browser, base):
     page.locator('#contents a:not(.jump)').first.click()
     expect(page.locator('#contents')).to_be_hidden()
     expect(page.locator('#c04 h2').first).to_be_in_viewport()
-    for key in ('home','c04','agent-claude-code','agents','contribute'):
+    for key in ('home','compare','c04','agent-claude-code','agents','contribute'):
         page.goto(base+'#'+key)
         expect(page.locator('#'+key)).to_be_visible()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), key
@@ -159,6 +187,14 @@ def check(browser, base):
         page.locator('#keyword').fill('OpenClaw')
         page.locator('#keyword').press('Enter')
         expect(page.locator('#agent-openclaw')).to_be_visible()
+        page.goto(page.url.split('#')[0]+'#compare-4')
+        expect(page.locator('#compare-4')).to_be_in_viewport()
+        page.locator('#plan-reset').click()
+        page.locator('#plan-rate').press('End')
+        expect(page.locator('#plan-gpu')).to_have_text('0')
+        page.locator('#plan-slots').select_option('1')
+        expect(page.locator('#plan-rows .unavailable')).to_have_count(3)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), lang
         page.goto(page.url.split('#')[0]+'#c04')
         expect(page.locator('#c04 .task input').first).to_be_checked()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), lang

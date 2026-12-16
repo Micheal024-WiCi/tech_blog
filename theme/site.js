@@ -304,7 +304,7 @@ function buildOverview() {
   chapters.className = 'dashboard';
   const rows = document.createElement('div');
   rows.className = 'lessons';
-  const sideLinks = all('#course-list a');
+  const sideLinks = all('#course-list a[href^="#c0"]');
   source.querySelectorAll('tbody tr').forEach((row, i) => {
     const link = row.querySelector('a');
     const title = sideLinks[i].cloneNode(true);
@@ -361,7 +361,7 @@ function progress() {
     link.href = next ? '#' + next.id : '#contribute';
     link.textContent = next ? '继续第 {0} 章 →'.replace('{0}',next.id.slice(1)) : '查看贡献指南 →';
   }
-  for (const link of all('#course-list a,.lessons a')) {
+  for (const link of all('#course-list a[href^="#c0"],.lessons a')) {
     const section = document.getElementById(link.hash.slice(1));
     const done = section.querySelectorAll('.task input:checked').length;
     const count = section.querySelectorAll('.task input').length;
@@ -391,4 +391,65 @@ function filterApps() {
 }
 appQuery.addEventListener('input',filterApps);
 filterApps();
+
+// The C++ exercise checks this special case against ssd_place_layer.
+// All weights are ready in pinned RAM. One GPU call waits for all copies.
+const rateControl = q('#plan-rate');
+const slotControl = q('#plan-slots');
+function renderPlacement() {
+  const price = rateControl.valueAsNumber;
+  const slots = Number(slotControl.value);
+  q('#plan-price').textContent = price + ' μs/MB';
+  rateControl.setAttribute('aria-valuetext', q('#plan-price').textContent);
+  for (const b of all('#plan-presets button')) {
+    b.setAttribute('aria-pressed', String(price === Number(b.textContent)));
+  }
+  const times = [0,1,2,3,4].map(k => Math.max((4-k)*100, k*(price+10)));
+  const allowed = times.slice(0, slots+1);
+  const fastest = Math.min(...allowed);
+  const best = allowed.indexOf(fastest);
+  q('#plan-gpu').textContent = best;
+  q('#plan-cpu').textContent = 4-best;
+  q('#plan-time').textContent = fastest + ' μs';
+  const scale = Math.max(...allowed);
+  const rows = times.map((time,k) => {
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = 'GPU × ' + k;
+    const bar = document.createElement('span');
+    bar.className = 'plan-bar';
+    const result = document.createElement('span');
+    row.append(label, bar, result);
+    if (k > slots) {
+      row.className = 'unavailable';
+      result.textContent = '空槽不足';
+    } else {
+      bar.style.setProperty('--length', (100*time/scale) + '%');
+      result.textContent = time + ' μs';
+      if (k === best) {
+        row.className = 'chosen';
+        const selected = document.createElement('strong');
+        selected.textContent = '选中';
+        label.append(' ', selected);
+      }
+    }
+    return row;
+  });
+  q('#plan-rows').replaceChildren(...rows);
+}
+rateControl.addEventListener('input',renderPlacement);
+slotControl.addEventListener('change',renderPlacement);
+for (const b of all('#plan-presets button')) {
+  b.onclick = () => {
+    rateControl.value = b.textContent;
+    renderPlacement();
+  };
+}
+q('#plan-reset').onclick = () => {
+  rateControl.value = 100;
+  slotControl.value = 4;
+  renderPlacement();
+};
+addEventListener('pageshow',renderPlacement);
+renderPlacement();
 show();

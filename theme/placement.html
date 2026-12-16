@@ -1,0 +1,28 @@
+<section class="placement" aria-labelledby="placement-label">
+  <div class="plan-head">
+    <strong id="placement-label">调度推演 · 合成输入</strong>
+    <button id="plan-reset" type="button">还原参数</button>
+  </div>
+  <div class="plan-controls">
+    <div>
+      <label for="plan-rate">传输耗时</label>
+      <output for="plan-rate" id="plan-price">100 μs/MB</output>
+      <input id="plan-rate" type="range" min="1" max="450" step="1" value="100">
+      <div id="plan-presets">
+        <button type="button">1</button><button type="button">15</button>
+        <button type="button">100</button><button type="button">450</button>
+      </div>
+    </div>
+    <label><span>GPU 空槽</span>
+      <select id="plan-slots">
+        <option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option>
+      </select>
+    </label>
+  </div>
+  <div class="plan-summary" aria-live="polite" aria-atomic="true">
+    <div><small>搬到 GPU</small><b id="plan-gpu"></b></div>
+    <div><small>留在 CPU</small><b id="plan-cpu"></b></div>
+    <div><small>本层预计耗时</small><b id="plan-time"></b></div>
+  </div>
+  <ol id="plan-rows" aria-label="不同搬运数量下的预计耗时"></ol>
+</section>

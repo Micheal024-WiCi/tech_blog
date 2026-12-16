@@ -63,3 +63,9 @@ Python 3.12.16 运行 [cache_walk.py](../examples/cache_walk.py) 两次，自检
 2026-12-15，在 Windows 用 Python 3.12 和 pytest 8.4.2 加载 b77d3a76 的框架源码。原路由估算文件与课程三层测试共 8 项通过。在内存副本中分别让主机或 GPU 平均值向下取整，原四层用例仍通过，新用例分别检测到 125610 和 113322。恢复后得到 125611 和 113323。未运行 GPU 内核，未发现上游取整错误。
 
 [cache_slot_bytes](https://github.com/wici-ai/inferssd/blob/b77d3a76223008d16fd0bbf9e4b6ea8c52eb6707/framework/src/inferssd/strategy/routing.py) · [test_routing_estimate.py](https://github.com/wici-ai/inferssd/blob/b77d3a76223008d16fd0bbf9e4b6ea8c52eb6707/framework/tests/test_routing_estimate.py) · [test_slot_budget.py](../examples/test_slot_budget.py)
+
+## 引擎对照导读的调度实验
+
+2026-12-16，使用 Windows 和 Zig 0.14.1 编译独立 C++17 用例，调用 ad6ceedb 的 ssd_place_layer。四个等大专家都在锁页主存。2,250 组搬运数、CPU 和 GPU 结束时间及整层估算均符合手算。未加载模型，未测两款引擎的实际速度。
+
+[llama.cpp × InferSSD](compare.md) · [compare_placement.cpp](../examples/compare_placement.cpp) · [layer-plan.h](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/place/layer-plan.h)

@@ -13,7 +13,7 @@ src = (ROOT / 'dist/index.html').read_text('utf-8')
 body = src.split('<script>')[0]
 ids = re.findall(r'\bid="([^"]+)"', body)
 assert len(ids)==len(set(ids)), 'duplicate IDs'
-assert src.count('<article ')==28
+assert src.count('<article ')==29
 assert src.count('class="task"')==8 and src.count('type="checkbox"')==24
 assert src.count('class="assignment"')==8 and src.count('class="model-setup"')==10
 assert not re.search(r'(?i)(?:[A-Z]:[\\/](Users|Windows|home|运营)|file:///|ghp_\w{12,}|github_pat_\w{12,}|sk-\w{18,})',src)
@@ -21,7 +21,7 @@ assert not re.search(r'<!-- (?:os:|endos|service|setup)|EXTRAJS|EXTRACSS',src)
 for target in re.findall(r'href="#([^"]+)"', body):
     assert target in ids, target
 pages = re.findall(r'/tech_blog/edit/main/([^"]+)"',body)
-assert len(set(pages))==28
+assert len(set(pages))==29
 for p in pages:
     assert (ROOT/p).is_file(), p
 downloads = re.findall(r'download="([^"]+)" href="data:text/plain;base64,([^"]+)"',body)
@@ -33,7 +33,17 @@ for lang, path in [('zh-CN', 'index.html'), *[(code, f'{code}/index.html') for c
     rendered = page.read_text('utf-8')
     document = html.document_fromstring(rendered, parser=html.HTMLParser(huge_tree=True))
     assert document.get('lang') == lang
-    assert len(document.xpath('//article')) == 28
+    assert len(document.xpath('//article')) == 29
+    guide = document.get_element_by_id('compare')
+    assert len(guide.findall('h2')) == 6
+    assert len(document.xpath('//a[@class="compare-link"]')) == 8
+    assert len(document.xpath('//*[@id="course-list"]//a[starts-with(@href,"#c0")]')) == 8
+    assert guide.xpath('.//a[@download="compare_placement.cpp"]')
+    assert guide.xpath('.//a[@href="#c07-journal"]')
+    assert len(guide.xpath('.//*[@id="plan-rate" or @id="plan-slots"]')) == 2
+    for sha in ('f42e29fd', '08c00f2b', 'ad6ceedb'):
+        assert guide.xpath(f'.//a[contains(@href,"/blob/{sha}")]'), (lang, sha)
+    assert '<!-- placement-demo -->' not in rendered
     assert len(document.xpath('//section[@class="task"]')) == 8
     for chapter in range(8):
         slug = f'c{chapter:02}'
@@ -66,4 +76,4 @@ for slots in (2,3):
 summary = subprocess.check_output([sys.executable,'examples/summarize.py','examples/timing-example.csv'],cwd=ROOT,text=True)
 assert summary.count('last128_tok_s: 8.00')==2
 json.loads((ROOT/'examples/replay-example.json').read_text('utf-8'))
-print('Five languages, 28 pages, 8 dual-path lessons, assignments, links, downloads and fixtures OK')
+print('Five languages, 29 pages, engine comparison, 8 dual-path lessons, links, downloads and fixtures OK')

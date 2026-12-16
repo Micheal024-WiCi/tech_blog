@@ -26,7 +26,7 @@ chapters=[
 ('chapters/07-contribution.md','结课实验与 PR','用两组对照做判断，用一份补丁回应评审','协作与交付')]
 ids={row[0]:f'c{i:02}' for i,row in enumerate(chapters)}
 ids.update({'index.md':'home','verification.md':'check','agents/index.md':'agents',
-            'contributing/index.md':'contribute'})
+            'contributing/index.md':'contribute','compare.md':'compare'})
 ids.update({f'agents/{slug}.md': f'agent-{slug}' for slug,*_ in CLIENTS})
 paths = {slug: 'docs/'+path for path,slug in ids.items()}
 
@@ -41,11 +41,12 @@ def link(m):
         name=path.split('/')[-1]
         data=base64.b64encode((examples/name).read_bytes()).decode()
         return f'download="{name}" href="data:text/plain;base64,{data}"'
+    path, _, fragment = path.partition('#')
     if re.match(r'^0\d-',path):
         path='chapters/'+path
     if path not in ids:
         raise ValueError(f'Unknown link: {f}')
-    return f'href="#{ids[path]}"'
+    return f'href="#{fragment or ids[path]}"'
 
 
 def block(m):
@@ -56,6 +57,8 @@ def page(f,id,title,subtitle,kicker):
     raw=(d/f).read_text('utf8').split('\n# ',1)[1].split('\n',1)[1].strip()
     if id.startswith('c0'):raw=raw.rsplit('\n[',1)[0]
     s=structure(raw, id, md) if id.startswith('c0') else md.render(raw)
+    if id == 'compare':
+        s = s.replace('<!-- placement-demo -->', (theme/'placement.html').read_text('utf8'))
     s=re.sub(r'<!-- os:([a-z ]+) -->',r'<div class="platform-note" data-platform="\1">',s)
     s=s.replace('<!-- endos -->','</div>')
     s=re.sub(r'href="([^"]+)"',link,s)
@@ -79,8 +82,8 @@ def page(f,id,title,subtitle,kicker):
                     'class="manual-start" id="'+id+'-manual"></div><p class="intro">',1)
     else:
         s=s.replace('<p>','<p class="intro">',1)
-    order=['home']+list(ids.values())[:8]+['check','contribute']
-    titles=['课程首页']+[f'{i:02}　'+row[1] for i,row in enumerate(chapters)]+['验证记录','如何贡献教程']
+    order=['home','compare']+list(ids.values())[:8]+['check','contribute']
+    titles=['课程首页','llama.cpp × InferSSD']+[f'{i:02}　'+row[1] for i,row in enumerate(chapters)]+['验证记录','如何贡献教程']
     pos=order.index(id)
     foot=f'<a href="#{order[pos-1]}">← {titles[pos-1]}</a>' if pos else '<span></span>'
     nxt=(pos+1)%len(order)
@@ -99,6 +102,7 @@ def page(f,id,title,subtitle,kicker):
 </form>'''
     return f'<article id="{id}" hidden>{hero}{s}<div class="bottom">{foot}</div></article>'
 pages=page('index.md','home','InferSSD 贡献者教程','模型比内存大，InferSSD 怎么让它在你的电脑上跑起来？','学习路线　/　00 — 07')
+pages+=page('compare.md','compare','从 llama.cpp 到 InferSSD','同一层选中了相同的专家，为什么等待时间还会不同？','导读　/　引擎对照')
 side=''
 for i,(f,title,sub,kind) in enumerate(chapters):
     pages+=page(f,ids[f],title,sub,f'CHAPTER {i:02}　/　{kind}')

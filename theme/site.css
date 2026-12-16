@@ -396,3 +396,41 @@ main details[open] > summary {border-bottom: 1px solid var(--line); margin-botto
  .journal textarea, .draft-title {font-size: 16px}
  .note-actions, .lesson-footer {font-size: 13px; gap: 10px}
 }
+
+/* Compare engines and explore a four-expert placement decision. */
+.entrance .entry-compare {grid-column: 1 / -1; background: white; gap: 2px}
+.entry-compare strong::after, .compare-link::after {content: ' →'; margin-left: .25em}
+.compare-link {display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 10px; background: var(--soft); border-radius: 8px; font-size: 14px; margin-top: 20px; padding: 10px 14px}
+.compare-link small {color: var(--subtle)}
+.placement {margin: 22px 0; padding: 20px; border-radius: 12px; border: 1px solid #dcd8eb; font-size: 14px; font-variant-numeric: tabular-nums}
+.placement button, .placement select {background: white; color: var(--link); border: 1px solid #dcd8eb; border-radius: 6px; padding: 5px 10px; font: inherit; line-height: 1.45}
+.placement button:hover, .placement button[aria-pressed=true] {color: white; background: var(--purple); border-color: var(--purple)}
+.plan-head {display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px}
+.plan-head strong {font-size: 16px}
+.plan-controls {display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 25%); gap: 24px; margin: 18px 0}
+#plan-price {float: right; color: var(--link); font-weight: 600}
+#plan-rate, #plan-slots {display: block; width: 100%; margin: 7px 0; accent-color: var(--purple)}
+#plan-rate {height: 25px}
+#plan-presets {display: flex; justify-content: space-between; gap: 4px}
+#plan-presets button {min-width: 40px}
+.plan-summary {background: #f6f5fb; padding: 12px; border-radius: 8px; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; text-align: center; align-items: end; line-height: 1.4}
+.plan-summary small {color: #545263; overflow-wrap: anywhere}
+.plan-summary b {display: block; color: var(--link); font-size: 21px; font-weight: 620; margin-top: 4px}
+#plan-rows {margin: 17px 0 0; list-style: none; padding: 0; font-size: 13px}
+#plan-rows li {display: grid; grid-template-columns: minmax(110px, 25%) minmax(25px, 1fr) minmax(70px, 24%); gap: 10px; align-items: center; min-height: 26px}
+#plan-rows li > :last-child {text-align: right; overflow-wrap: anywhere}
+#plan-rows .chosen {font-weight: 600; color: var(--green)}
+#plan-rows strong {font-size: 11px}
+.plan-bar, .plan-bar::before {display: block; height: 9px; border-radius: 6px; background: var(--soft)}
+.plan-bar::before {content: ''; width: var(--length,0); background: #9990be}
+.chosen .plan-bar::before {background: var(--green)}
+#plan-rows .unavailable {color: var(--subtle)}
+@media(max-width: 560px) {
+ .placement {padding: 14px}
+ .plan-controls {grid-template-columns: 1fr; gap: 12px}
+ .plan-controls > label {display: flex; justify-content: space-between; align-items: center; gap: 8px}
+ #plan-slots {width: 74px; font-size: 16px}
+ .plan-summary b {font-size: 17px}
+ #plan-rows li {gap: 5px; grid-template-columns: 32% 1fr 28%; font-size: 12px}
+ #plan-rows strong {display: block}
+}
