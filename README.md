@@ -23,6 +23,20 @@
 
 [客户端部署目录](docs/agents/index.md)收录 16 个入口。Gemini CLI、Antigravity 和 Cursor 的面板连接仍标记为即将支持。具体实测范围见[验证记录](docs/verification.md)。
 
+## 用 AI 陪我学
+
+在首页或任一章点「用 AI 陪我学」，选择章节和路线，预览任务后复制给常用助手。可手填一行脱敏进度，网站不会读取笔记来拼接提示。第 00、04、07 章有入门和源码两套专门题卡，其余五章按小节导读。只用聊天框就可以试。
+
+想持续用同一套提示规则，可在弹窗展开「安装学习 Skill」，或者从仓库复制 [learn-inferssd](skills/learn-inferssd/SKILL.md) 所在的整个目录。构建产物为 `dist/learn-inferssd.zip`。先查看内容，在独立练习项目中解压，避免覆盖已有文件。
+
+| 客户端 | 项目内的入口文件 |
+| --- | --- |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) | `.agents/skills/learn-inferssd/SKILL.md` |
+| [OpenCode](https://opencode.ai/docs/skills/) | `.agents/skills/learn-inferssd/SKILL.md` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/learn-inferssd/SKILL.md` |
+
+启用客户端的本地技能支持，在练习项目新开会话，输入「请用 learn-inferssd 带我做第 04 章零基础体验，只问第一步」。如果直接拿到答案，检查是否载入技能和题卡。客户端负责权限控制，建议限制在练习目录内并关闭写入和执行。发给云模型前请删除私人内容。要卸载时移走本次加入的 `learn-inferssd` 目录并重开会话。
+
 ## 在本地阅读
 
 使用 Python 3.12，在仓库根目录的虚拟环境中运行以下命令。使用 macOS 或 Linux 时可将 `python` 换成 `python3`。

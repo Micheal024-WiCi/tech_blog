@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+from zipfile import ZipFile
 from lxml import html
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,11 +29,41 @@ downloads = re.findall(r'download="([^"]+)" href="data:text/plain;base64,([^"]+)
 assert {p for p,_ in downloads} == {p.name for p in (ROOT/'examples').iterdir() if p.is_file()}
 for name,data in downloads:
     assert (ROOT/'examples'/name).read_bytes()==base64.b64decode(data), name
+bundle = ROOT/'dist/learn-inferssd.zip'
+skill = ROOT/'skills/learn-inferssd'
+cards = {f'{n}-{route}' for n in ('00', '04', '07') for route in ('start', 'source')}
+with ZipFile(bundle) as z:
+    prefix = 'learn-inferssd/'
+    expected = {'SKILL.md', 'agents/openai.yaml', 'references/map.md', 'LICENSE', 'NOTICE'}
+    expected.update(f'references/{kind}/{key}.md' for kind in ('tasks','review') for key in cards)
+    assert sorted(z.namelist()) == sorted(prefix + path for path in expected)
+    body_md = z.read(prefix + 'SKILL.md').decode()
+    assert body_md.startswith('---\nname: learn-inferssd\ndescription: ')
+    revision = re.search(r'course: "([0-9a-f]{12})"', body_md)[1]
+    for name in expected - {'SKILL.md'}:
+        parent = ROOT if name in ('LICENSE', 'NOTICE') else skill
+        assert z.read(prefix + name) == (parent/name).read_bytes()
+    route_map = z.read(prefix + 'references/map.md').decode()
+    assert all(f'#c{i:02}-{path}' in route_map for i in range(8) for path in ('start','source'))
 for lang, path in [('zh-CN', 'index.html'), *[(code, f'{code}/index.html') for code in ('en', 'ja', 'fr', 'ko')]]:
     page = ROOT/'dist'/path
     rendered = page.read_text('utf-8')
     document = html.document_fromstring(rendered, parser=html.HTMLParser(huge_tree=True))
     assert document.get('lang') == lang
+    assert len(document.xpath('//*[@id="home" or @class="lesson"]//*[@data-coach]')) == 9
+    for client in ('deepseek-harness', 'opencode', 'claude-code'):
+        assert document.get_element_by_id('agent-'+client).xpath('.//button[@data-coach="install"]')
+    assert revision in document.get_element_by_id('coach-version').text_content()
+    href = document.get_element_by_id('coach-download').get('href')
+    assert base64.b64decode(href.split(',', 1)[1]) == bundle.read_bytes()
+    prompts = {el.get('data-card')[1:]: el.text_content() for el in document.xpath('//*[@data-card]')}
+    assert set(prompts) == cards
+    for key, prompt in prompts.items():
+        assert not re.search(r'answer=|<details|125611|113323|\(mean - 1\)', prompt), key
+        if lang == 'zh-CN':
+            assert prompt == (skill/f'references/tasks/{key}.md').read_text('utf8').strip()
+        else:
+            assert prompt != (skill/f'references/tasks/{key}.md').read_text('utf8').strip()
     assert len(document.xpath('//article')) == 29
     guide = document.get_element_by_id('compare')
     assert guide.xpath('./ul/li/a/@href') == [f'#c{i:02}-kernel' for i in range(8)]

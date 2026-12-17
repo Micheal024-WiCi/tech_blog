@@ -55,7 +55,10 @@ def structure(raw, slug, md):
           <p>通读笔记，只留下同一个问题的证据。对照目标仓库的模板补充实测和未覆盖项。导出不会提交到 GitHub。</p>
           <div class="review-notes"></div></div>'''
     quick = f'''<div class="lesson">
-      <nav class="route-tabs" aria-label="学习路线">{tabs}</nav>
+      <div class="lesson-tools">
+        <nav class="route-tabs" aria-label="学习路线">{tabs}</nav>
+        <button class="ask-coach" type="button" data-coach aria-haspopup="dialog">用 AI 陪我学</button>
+      </div>
       <section class="path" id="{slug}-start" data-path="start">
         {lead}<div class="predict" data-answer="{answer}">{buttons}<output aria-live="polite"></output></div>
         {explanation}
@@ -87,4 +90,5 @@ def entrances():
       <a href="#c00-start"><strong>零基础体验 →</strong><span>用四张纸模拟缓存。只需浏览器，跟着八道小实验写出第一份文档建议。</span></a>
       <a href="#c00-source"><strong>源码研究 →</strong><span>从已合并的 PR 追到真实函数。用 Python 抓住一字节的误差，无需显卡。</span></a>
       <a class="entry-compare" href="#compare"><strong>八章内核对照索引</strong><span>从模型能否运行到如何验证优化。任选一个问题，直接进入对应章节的实验和源码。</span></a>
+      <button type="button" data-coach aria-haspopup="dialog"><strong>用 AI 陪我学</strong><span>复制当前任务到常用助手，或安装学习 Skill。先尝试，再看提示。</span></button>
     </div>'''

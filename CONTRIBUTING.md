@@ -8,6 +8,7 @@
 - `<!-- investigate -->` 后写源码实验。紧接着用对应的 `<a id="c00-kernel"></a>` 和三级标题引出两条路线共用的内核对照。修改标题时同步更新 `docs/compare.md` 和译文。保留源码版本，区分示例、函数预测与真机测量。
 - `<!-- journal -->` 和 `<!-- /lesson -->` 之间依次保留笔记标题、入门提示和源码提示。输入框示例在 `scripts/paths.py`。每章末尾保留贡献练习、三个自检项和下一章链接。
 - `docs/agents/` 每个客户端一份文档。公共的服务准备说明来自 `index.md`。保留系统标记和共享说明占位符。
+- `skills/learn-inferssd/` 是学习助教的源文件。维护者将章节练习改写为独立题面放在 `references/tasks/`，把提示与核对依据单独放入 `references/review/` 的同名文件。网页和 ZIP 共用题面。修改时同步复核对应章节及四种译文，避免复制选项序号、折叠答案和读者笔记。`scripts/coach.py` 只打包列出的文本文件。安装包和提示带有相同的内容指纹，便于核对版本。
 - `examples/` 放练习与脱敏示例。`theme/` 控制样式和交互，`scripts/` 负责构建。不要手动提交 `dist/`。
 - `locales/` 保存英语、日语、法语和韩语。以中文原文为键，更新受影响的译文，并保留 `⟦0⟧` 等内联元素占位符。可设置 `INFERSSD_COLLECT_TRANSLATIONS=1` 后执行构建，在 `dist/messages.json` 查找当前需要翻译的文案。查看译文时取消该环境变量，再重新构建。
 - 运行时、模型和设备兼容性问题请查阅 [InferSSD 的流程](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)。

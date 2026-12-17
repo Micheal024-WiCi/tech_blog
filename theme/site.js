@@ -283,7 +283,7 @@ keyword.onkeydown=e=>{
  }
 };
 document.addEventListener('keydown',e=>{
- if(e.key==='/'&&!document.body.classList.contains('open')&&!searchBox.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,textarea,select,[contenteditable]')){
+ if(e.key==='/'&&!document.body.classList.contains('open')&&!q('dialog[open]')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,textarea,select,[contenteditable]')){
    e.preventDefault();q('#find').click();
  }
 });
@@ -492,4 +492,5 @@ function renderExperiments() {
 }
 addEventListener('pageshow',renderExperiments);
 renderExperiments();
+/* COACH */
 show();

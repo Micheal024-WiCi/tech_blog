@@ -1,0 +1,5 @@
+interface:
+  display_name: "InferSSD 学习助教"
+  short_description: "逐章引导缓存推演、源码实验与贡献笔记评审，帮助你独立验证结论"
+  brand_color: "#5C548B"
+  default_prompt: "请用 $learn-inferssd 带我学习 InferSSD，先从第 00 章零基础体验开始，每次只给一个问题。"

@@ -3,6 +3,7 @@ import re, html, json, runpy, base64
 from community import page_links, chapter_links
 from agents import CLIENTS, build_agents
 from paths import entrances, structure
+from coach import coach
 from markdown_it import MarkdownIt
 
 root = Path(__file__).resolve().parents[1]
@@ -127,8 +128,11 @@ pages = re.sub(r'<article[^>]* id="([^"]+)".*?</article>',add_links,pages,flags=
 template=(theme/'layout.html').read_text('utf8')
 result=(template.replace('AGENTMENU',agent_menu).replace('SIDEBAR',side)
         .replace('EXTRACSS',(theme/'site.css').read_text('utf8'))
-        .replace('EXTRAJS',(theme/'site.js').read_text('utf8').replace('/* LESSONS */',(theme/'paths.js').read_text('utf8')))
-        .replace('STATES',states).replace('PAGES',pages))
+        .replace('EXTRAJS',(theme/'site.js').read_text('utf8')
+                 .replace('/* LESSONS */',(theme/'paths.js').read_text('utf8'))
+                 .replace('/* COACH */',(theme/'coach.js').read_text('utf8')))
+        .replace('STATES',states).replace('PAGES',pages)
+        .replace('COACH_DIALOG', coach(root, out)))
 from i18n import publish
 publish(result,root,out)
 print(f'Built {len(paths)} pages in {out.name}/index.html')

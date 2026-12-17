@@ -63,6 +63,9 @@ def build_agents(root, d, md, link, block):
         content = content.replace('直接跳到第 3 步', f'直接<a href="#agent-{slug}-verify">跳到第 3 步</a>')
         content = content.replace('<h2>3　验证本地推理', f'<h2 id="agent-{slug}-verify">3　验证本地推理')
         content = content.replace('<p>', '<p class="intro">', 1)
+        if slug in ('deepseek-harness', 'opencode', 'claude-code'):
+            install = '<button type="button" class="ask-coach" data-coach="install" aria-haspopup="dialog">安装学习 Skill（可选）</button>'
+            content = content.replace('</p>', '</p>' + install, 1)
         if not soon:
             content += '<details><summary>怎样排查连接问题？</summary>'+verify+'</details>'
         else:

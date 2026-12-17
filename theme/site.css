@@ -398,7 +398,7 @@ main details[open] > summary {border-bottom: 1px solid var(--line); margin-botto
 }
 
 /* Compare engines and explore a four-expert placement decision. */
-.entrance .entry-compare {grid-column: 1 / -1; background: white; gap: 2px}
+.entrance .entry-compare {background: white; gap: 2px}
 .entry-compare strong::after {content: ' →'; margin-left: .25em}
 #compare > ul {list-style: none; padding: 0; margin: 22px 0}
 #compare > ul a {display: flex; align-items: baseline; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; text-decoration: none}
@@ -458,4 +458,45 @@ main details[open] > summary {border-bottom: 1px solid var(--line); margin-botto
  .plan-summary b {font-size: 17px}
  #plan-rows li {gap: 5px; grid-template-columns: 32% 1fr 28%; font-size: 12px}
  #plan-rows strong {display: block}
+}
+
+/* Course tutor */
+.entrance [data-coach] {display:grid; align-content:start; text-align:left; gap:2px; padding:16px 18px; border:1px solid #dcd8eb; border-radius:12px; color:var(--link)}
+.entrance [data-coach]:hover, .ask-coach:hover {border-color:var(--purple); background:#faf9fe}
+.entrance [data-coach] strong::before, .ask-coach::before {content:'✧'; margin-right:.4em; font-weight:bold}
+.lesson-tools,.coach-heading,.coach-caption,.coach-actions {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px}
+.ask-coach {border:1px solid #dcd8eb; border-radius:8px; padding:6px 12px; font-size:14px; color:var(--link); font-weight:560}
+#coach {width:min(566px,94vw); max-height:90vh; max-height:90dvh; overflow:auto; overscroll-behavior:contain; color:var(--ink); padding:24px; border:none; border-radius:17px; box-shadow:0 15px 80px #21194333; font-size:14px; line-height:1.6}
+#coach::backdrop {background:#1e183e69}
+body:has(#coach[open]) {overflow:hidden}
+#coach .coach-heading {position:sticky; top:-24px; margin:-24px -24px 0; padding:20px 24px 4px; background:white; z-index:1}
+#coach h2 {margin:0; font-size:21px; border:0; padding:0}
+#coach-close {color:var(--subtle); font-size:23px; width:32px; height:32px; line-height:1; border-radius:8px}
+#coach-close:hover {background:var(--soft)}
+#coach p {font-size:inherit; margin:7px 0 13px; color:#555362}
+#coach label,#coach summary {font-weight:600}
+.coach-controls {display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:10px; margin:0 0 14px}
+#coach input,#coach textarea,#coach select {width:100%; padding:8px 10px; border:1px solid #d8d6e3; border-radius:8px; background:white}
+#coach select {text-overflow:ellipsis; color:var(--link); font-weight:550; height:42px}
+#coach input {margin:5px 0 13px}
+#coach textarea {display:block; font:inherit; height: min(228px, 33vh); margin-top:5px; background:#f8f7fc; resize:vertical; line-height:1.62; overflow-wrap:anywhere; min-height:88px}
+.coach-actions {margin:14px 0 18px; justify-content:flex-start; gap:12px}
+#coach-copy {font-size:14px; padding:8px 16px; border-radius:8px}
+#coach-status {color:var(--green); font-size:13px}
+#coach summary {display:flex; align-items:center; justify-content:space-between; gap:10px}
+#coach summary::after {content:''; flex:none; width:7px; height:7px; margin-right:6px; border-right:2px solid; border-bottom:2px solid; transform:rotate(45deg)}
+#coach details[open] summary::after {transform:rotate(225deg)}
+#coach-install {border-top:1px solid var(--line); padding-top:14px}
+#coach summary,#coach-download {color:var(--link); font-weight:600}
+#coach dl {padding:10px 14px; margin:0; background:var(--soft); border-radius:10px}
+#coach dd {margin:0; overflow-wrap:anywhere}
+#coach dt:not(:first-child) {margin-top:8px}
+#coach small {display:inline-block; margin-left:8px; color:var(--subtle)}
+@media(max-width:540px) {
+  .entrance [data-coach] {padding:12px 14px}
+  #coach {padding:17px}
+  #coach .coach-heading {top:-17px; margin:-17px -17px 0; padding:13px 17px 4px}
+  .coach-controls {grid-template-columns:minmax(0,1fr); gap:6px}
+  #coach input,#coach select {font-size:16px}
+  #coach textarea {height: min(196px, 28vh)}
 }

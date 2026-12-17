@@ -124,6 +124,66 @@ def check_comparison(page):
     page.goto(page.url.split('#')[0]+'#home')
 
 
+def check_coach(browser, base):
+    # Intercept writes so the test never changes the system clipboard.
+    reader = browser.new_page(viewport={'width': 375, 'height': 780})
+    errors = []
+    reader.on('pageerror', lambda error: errors.append(str(error)))
+    reader.add_init_script("""Object.defineProperty(navigator, 'clipboard', {value: {
+        writeText: async text => {if (window.deny) throw Error('blocked'); window.copied = text}
+    }})""")
+    reader.goto(base)
+    reader.locator('#home [data-coach]').click()
+    popup = reader.locator('#coach')
+    expect(popup).to_be_visible()
+    expect(reader.locator('#coach-chapter option')).to_have_count(8)
+    reader.locator('#coach-chapter').select_option('c04')
+    reader.locator('#coach-visit').click()
+    expect(reader.locator('#c04-start')).to_be_visible()
+    reader.locator('#c04-journal textarea').fill('private-note')
+    reader.reload()
+    reader.locator('#c04 [data-coach]').click()
+    preview = reader.locator('#coach-preview')
+    assert 'private-note' not in preview.input_value()
+    assert '#c04-start' in preview.input_value() and '探测 4' in preview.input_value()
+    reader.locator('#coach-step').fill('my-step')
+    reader.locator('#coach-copy').click()
+    assert reader.evaluate('window.copied') == preview.input_value()
+    assert 'my-step' in preview.input_value()
+    reader.locator('#coach-route').select_option('source')
+    assert 'my-step' not in preview.input_value() and '376832' in preview.input_value()
+    assert '125611' not in preview.input_value()
+    reader.evaluate('window.deny = true')
+    reader.locator('#coach-copy').click()
+    expect(reader.locator('#coach-status')).to_contain_text('手动复制')
+    assert preview.evaluate('el => el.selectionStart === 0 && el.selectionEnd === el.value.length')
+    reader.locator('#coach-install summary').click()
+    with reader.expect_download() as download:
+        reader.locator('#coach-download').click()
+    assert download.value.suggested_filename == 'learn-inferssd.zip'
+    assert download.value.path().read_bytes() == (Path(__file__).resolve().parents[1]/'dist/learn-inferssd.zip').read_bytes()
+    reader.locator('#coach-visit').click()
+    expect(reader.locator('#c04-source')).to_be_visible()
+    for suffix in ('', 'en/', 'fr/', 'ja/', 'ko/'):
+        reader.goto(base + suffix + '#c07-source')
+        reader.locator('#c07 [data-coach]').click()
+        assert preview.input_value().find('/tech_blog/' + suffix + '#c07-source') >= 0
+        assert popup.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+        reader.locator('#coach-chapter').select_option('c02')
+        assert '#c02-source' in preview.input_value()
+        reader.keyboard.press('Escape')
+        expect(popup).to_be_hidden()
+        expect(preview).to_have_value('')
+    for client in ('deepseek-harness', 'opencode', 'claude-code'):
+        reader.goto(base + '#agent-' + client)
+        reader.locator('#agent-' + client + ' [data-coach]').click()
+        expect(reader.locator('#coach-download')).to_be_in_viewport()
+        reader.keyboard.press('Escape')
+    reader.close()
+    assert not errors, errors
+    print('Tutor navigation, private notes, clipboard fallback and package download OK')
+
+
 def check(browser, base):
     page = browser.new_page()
     errors = []
@@ -240,7 +300,9 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
     Thread(target=server.serve_forever,daemon=True).start()
     browser=driver.chromium.launch()
     try:
-        check(browser, f'http://127.0.0.1:{server.server_port}/tech_blog/')
+        base = f'http://127.0.0.1:{server.server_port}/tech_blog/'
+        check_coach(browser, base)
+        check(browser, base)
     finally:
         browser.close()
         server.shutdown()

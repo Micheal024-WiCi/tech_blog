@@ -1,0 +1,35 @@
+<dialog id="coach" aria-labelledby="coach-title">
+  <div class="coach-heading">
+    <h2 id="coach-title">用 AI 陪我学</h2>
+    <button type="button" id="coach-close" aria-label="关闭助教">×</button>
+  </div>
+  <p>复制任务，粘贴到常用助手。无需安装，也不会自动发送。</p>
+  <div class="coach-controls">
+    <select id="coach-chapter" aria-label="选择章节"></select>
+    <select id="coach-route" aria-label="选择学习路线"></select>
+  </div>
+  <label for="coach-step">学到哪里了（选填）</label>
+  <input id="coach-step" autocomplete="off" maxlength="180" placeholder="只写脱敏后的观察，不要填密钥或私人路径">
+  <div class="coach-caption">
+    <label for="coach-preview">即将复制的内容</label>
+    <a id="coach-visit" href="#c00-start">打开本节 →</a>
+  </div>
+  <textarea id="coach-preview" readonly rows="7" spellcheck="false"></textarea>
+  <div class="coach-actions">
+    <button type="button" class="primary" id="coach-copy">复制本章任务</button>
+    <output aria-live="polite" id="coach-status"></output>
+  </div>
+  <details id="coach-install">
+    <summary>安装学习 Skill（可选）</summary>
+    <p>第 00、04、07 章有分步提示与作业评审，其他章节提供导读。包内只有文本，支持按你的语言对话。</p>
+    <a id="coach-download" href="COACH_FILE" download="learn-inferssd.zip">下载 learn-inferssd.zip ↓</a>
+    <small id="coach-version">COACH_VERSION</small>
+    <p>检查压缩包，将 learn-inferssd 文件夹放到练习项目中对应的目录。确认文件夹下直接包含 SKILL.md。</p>
+    <dl>
+      <dt>DeepSeek Harness / OpenCode</dt><dd><code>.agents/skills/learn-inferssd/</code></dd>
+      <dt>Claude Code</dt><dd><code>.claude/skills/learn-inferssd/</code></dd>
+    </dl>
+    <p>在此项目新建会话，粘贴上方任务。未识别时，检查客户端是否启用本地技能。普通对话也能用这段提示。</p>
+  </details>
+  <div id="coach-cards" hidden>COACH_CARDS</div>
+</dialog>
