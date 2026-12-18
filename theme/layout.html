@@ -127,9 +127,10 @@ COACH_DIALOG
     <button class="primary" id="ai-copy">复制提问</button>
     <output id="ai-status" aria-live="polite"></output>
   </div>
-  <p>选择助手会把预览中的文字放入外部链接。只包含公开课程信息，不含笔记、进度或报告。若未自动填入，请复制提问粘贴到对话里。</p>
+  <p>外部链接只带上方的公开提问，不含笔记、进度或报告。发送前请核对首行。若显示旧草稿，先保存草稿，再粘贴当前提问。</p>
   <div id="providers">
-    <a data-service="chatgpt" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>
+    <button id="chatgpt-copy">复制并打开 ChatGPT ↗</button>
+    <a data-service="chatgpt" target="_blank" rel="noopener noreferrer" hidden>打开 ChatGPT ↗</a>
     <a data-service="claude" target="_blank" rel="noopener noreferrer">Claude ↗</a>
     <a data-service="cursor" target="_blank" rel="noopener noreferrer">Cursor ↗</a>
     <a data-service="scira" target="_blank" rel="noopener noreferrer">Scira ↗</a>

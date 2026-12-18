@@ -505,8 +505,8 @@ body:has(#coach[open]) {overflow:hidden}
 .hero p:empty {display:none}
 #home .hero {margin-bottom:18px}
 .guide-shortcuts {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin:0 auto 24px}
-.guide-shortcuts a, #providers a, #coach-ai {display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:8px; padding:7px 14px; font-size:14px; line-height:1.5; font-weight:550; text-decoration:none; color:var(--ink); background:white}
-.guide-shortcuts a:hover, #providers a:hover, #coach-ai:hover {background:var(--soft); border-color:#bbb6d4}
+.guide-shortcuts a, #providers a, #chatgpt-copy, #coach-ai {display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:8px; padding:7px 14px; font-size:14px; line-height:1.5; font-weight:550; text-decoration:none; color:var(--ink); background:white}
+.guide-shortcuts a:hover, #providers a:hover, #chatgpt-copy:hover, #coach-ai:hover {background:var(--soft); border-color:#bbb6d4}
 .guide-shortcuts a:first-child {background:var(--purple); border-color:var(--purple); color:white}
 .guide-shortcuts a:first-child:hover, #ai-copy:hover {background:#4d4677}
 #open-ai {background:var(--lilac); color:var(--link); font-weight:550; padding:0 10px; gap:6px}
@@ -525,7 +525,8 @@ body:has(#coach[open]) {overflow:hidden}
 #ai-intents [aria-pressed="true"] {background:white; color:var(--link); font-weight:600; box-shadow:0 1px 4px #1d164521}
 #handoff textarea {display:block; margin:12px 0; width:100%; border-radius:9px; border:1px solid var(--line); resize:vertical; padding:12px; font:inherit; font-size:13px; color:var(--ink); overflow-wrap:anywhere}
 #ai-status {color:var(--link); font-size:13px}
-#providers {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px}
+#providers {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px}
+#chatgpt-copy, #providers [data-service="chatgpt"] {grid-column:1/-1; color:var(--link); background:var(--lilac); border-color:#ded9ef}
 #providers a {padding:9px 3px; font-size:13px}
 .md-tools {border-top:1px solid var(--line); padding-top:15px; margin-top:18px; column-gap:14px; font-size:13px}
 .md-tools a, .md-tools button {color:var(--link); padding:0; font-size:inherit; text-decoration:none}
@@ -548,7 +549,6 @@ body:has(#coach[open]) {overflow:hidden}
 }
 @media (max-width:490px) {
   #handoff {padding:17px}
-  #providers {grid-template-columns:1fr 1fr}
   #ai-intents button {font-size:12px}
 }
 

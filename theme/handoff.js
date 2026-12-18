@@ -3,7 +3,7 @@
 const handoff = q('#handoff');
 const publicBase = q('link[rel="canonical"]').href;
 const providers = {
-  chatgpt: ['https://chatgpt.com/', 'q'],
+  chatgpt: ['https://chatgpt.com/', 'prompt'],
   claude: ['https://claude.ai/new', 'q'],
   cursor: ['https://cursor.com/link/prompt', 'text'],
   scira: ['https://scira.ai/', 'q']
@@ -16,6 +16,8 @@ const intentions = {
 const aiPreview = q('#ai-preview');
 const aiStatus = q('#ai-status');
 const manual = q('#md-manual');
+const chatGPTCopy = q('#chatgpt-copy');
+const chatGPTLink = q('[data-service="chatgpt"]');
 let publicDocs;
 let targetDoc;
 
@@ -23,9 +25,12 @@ function setIntent(intent) {
   for (const button of all('#ai-intents button')) {
     button.setAttribute('aria-pressed', String(button.dataset.intent === intent));
   }
+  chatGPTCopy.hidden = false;
+  chatGPTLink.hidden = true;
+  const mode = q('#ai-intents [aria-pressed="true"]').textContent;
   const lines = [
+    ['InferSSD', q('#ai-subject').textContent, mode, current].join(' · '),
     intentions[intent],
-    'InferSSD · ' + q('#ai-subject').textContent + ' · ' + current,
     '请先阅读这份课程资料。如果无法访问，请我粘贴本页 Markdown。',
     publicBase + 'md/' + targetDoc + '.md'
   ];
@@ -70,15 +75,32 @@ async function copyPublic(text, field) {
   manual.hidden = true;
   try {
     await navigator.clipboard.writeText(text);
+    if (field === aiPreview && text !== aiPreview.value) return false;
     aiStatus.textContent = '已复制';
+    return true;
   } catch {
+    if (field === aiPreview && text !== aiPreview.value) return false;
     field.hidden = false;
     field.value = text;
     field.focus();
     field.select();
     aiStatus.textContent = '已选中，请手动复制';
+    return false;
   }
 }
+
+// ChatGPT may restore an older draft. Keep a matching copy and a plain link
+// available if clipboard access or a new tab is blocked.
+chatGPTCopy.onclick = async () => {
+  const text = aiPreview.value;
+  chatGPTCopy.disabled = true;
+  const copied = await copyPublic(text, aiPreview);
+  chatGPTCopy.disabled = false;
+  if (!handoff.open || text !== aiPreview.value) return;
+  chatGPTLink.hidden = false;
+  chatGPTCopy.hidden = true;
+  if (copied) chatGPTLink.click();
+};
 q('#open-ai').onclick = () => {
   const active = page.querySelector('.path:not([hidden])');
   // Explicit section links take priority even while the browser is still scrolling.

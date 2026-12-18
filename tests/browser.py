@@ -221,7 +221,7 @@ def check_guides(browser, base):
     reader.locator('[data-intent="debug"]').click()
     assert '失败' in preview.input_value()
     # Inspect outbound URL values locally. Never navigate to an assistant during tests.
-    for name, host, key in [('claude', 'claude.ai', 'q'), ('chatgpt', 'chatgpt.com', 'q'),
+    for name, host, key in [('claude', 'claude.ai', 'q'), ('chatgpt', 'chatgpt.com', 'prompt'),
                             ('cursor', 'cursor.com', 'text'), ('scira', 'scira.ai', 'q')]:
         link = reader.locator(f'[data-service="{name}"]')
         url = urlsplit(link.get_attribute('href'))
@@ -233,16 +233,45 @@ def check_guides(browser, base):
     expect(reader.locator('#ai-scope')).to_have_value('all')
     assert 'md/c04.md' in preview.input_value() and '缓存没命中' in preview.input_value()
     reader.keyboard.press('Escape')
+    # Simulate a destination that restores an unrelated draft. No request goes to ChatGPT.
+    reader.context.route('https://chatgpt.com/**', lambda route: route.fulfill(
+        content_type='text/html', body='<textarea>Old Hermes installation draft</textarea>'))
     for suffix in ('', 'en/', 'ja/', 'fr/', 'ko/'):
-        reader.goto(base + suffix + '#api')
+        reader.goto(base + suffix + '#agent-hermes')
         reader.reload()
+        reader.locator('#open-ai').click()
+        reader.locator('#ai-copy').click()
+        assert 'agent-hermes.md' in reader.evaluate('window.copied')
+        reader.keyboard.press('Escape')
+        reader.goto(base + suffix + '#api')
         expect(reader.locator('#api')).to_be_visible()
         reader.locator('#open-ai').click()
         assert '/tech_blog/' + suffix + 'md/api.md' in preview.input_value()
+        reader.locator('[data-intent="debug"]').click()
+        prompt = preview.input_value()
+        assert 'hermes' not in prompt.lower()
+        assert reader.locator('#api h1').inner_text() in prompt.splitlines()[0]
+        assert reader.locator('[data-intent="debug"]').inner_text() in prompt.splitlines()[0]
+        if not suffix:
+            assert prompt.startswith('InferSSD · 调用本地 API · 帮我排错')
+        with reader.expect_popup() as tab:
+            reader.locator('#chatgpt-copy').click()
+        dest = tab.value
+        dest.wait_for_load_state()
+        assert parse_qs(urlsplit(dest.url).query) == {'prompt': [prompt]}
+        assert reader.evaluate('window.copied') == prompt
+        assert dest.locator('textarea').input_value().startswith('Old Hermes')
+        dest.close()
         expect(reader.locator('#ai-scope')).to_be_hidden()
         assert reader.locator('#handoff').evaluate('el => el.scrollWidth <= el.clientWidth+1')
         assert reader.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), suffix
         reader.evaluate('window.deny = true')
+        reader.locator('[data-intent="practice"]').click()
+        expect(reader.locator('[data-service="chatgpt"]')).to_be_hidden()
+        reader.locator('#chatgpt-copy').click()
+        expect(reader.locator('[data-service="chatgpt"]')).to_be_visible()
+        assert len(reader.context.pages) == 1
+        assert preview.evaluate('el => el.selectionStart === 0 && el.selectionEnd === el.value.length')
         reader.locator('#md-copy').click()
         manual = reader.locator('#md-manual')
         expect(manual).to_be_visible()
