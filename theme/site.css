@@ -500,3 +500,77 @@ body:has(#coach[open]) {overflow:hidden}
   #coach input,#coach select {font-size:16px}
   #coach textarea {height: min(196px, 28vh)}
 }
+
+/* Getting started and public page tools */
+.hero p:empty {display:none}
+#home .hero {margin-bottom:18px}
+.guide-shortcuts {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin:0 auto 24px}
+.guide-shortcuts a, #providers a, #coach-ai {display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:8px; padding:7px 14px; font-size:14px; line-height:1.5; font-weight:550; text-decoration:none; color:var(--ink); background:white}
+.guide-shortcuts a:hover, #providers a:hover, #coach-ai:hover {background:var(--soft); border-color:#bbb6d4}
+.guide-shortcuts a:first-child {background:var(--purple); border-color:var(--purple); color:white}
+.guide-shortcuts a:first-child:hover, #ai-copy:hover {background:#4d4677}
+#open-ai {background:var(--lilac); color:var(--link); font-weight:550; padding:0 10px; gap:6px}
+#open-ai:hover {background:#e0dcef}
+#open-ai svg {width:17px; height:17px}
+#handoff {color:var(--ink); background:white; width:min(552px,94vw); max-height:90vh; max-height:90dvh; overflow:auto; overscroll-behavior:contain; border:none; border-radius:16px; padding:24px; box-shadow:0 18px 60px #1b193736; font-size:14px; line-height:1.6}
+#handoff::backdrop {background:#17122e66}
+#handoff h2 {font-size:21px; line-height:1.35; margin:0}
+#ai-close {font-size:24px; width:32px; line-height:32px; border-radius:6px; color:var(--subtle)}
+#ai-close:hover {background:var(--soft)}
+#handoff p {color:var(--subtle); margin:14px 0 10px; font-size:13px}
+#handoff #ai-subject {margin:3px 0 18px; font-weight:550; color:var(--link); font-size:14px}
+#ai-intents, .ai-row, .md-tools {display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+#ai-intents {padding:4px; background:var(--soft); border-radius:9px; align-items:stretch; gap:2px}
+#ai-intents button {border-radius:6px; font-size:13px; line-height:1.4; padding:7px 4px; flex:1; color:#5b5963}
+#ai-intents [aria-pressed="true"] {background:white; color:var(--link); font-weight:600; box-shadow:0 1px 4px #1d164521}
+#handoff textarea {display:block; margin:12px 0; width:100%; border-radius:9px; border:1px solid var(--line); resize:vertical; padding:12px; font:inherit; font-size:13px; color:var(--ink); overflow-wrap:anywhere}
+#ai-status {color:var(--link); font-size:13px}
+#providers {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px}
+#providers a {padding:9px 3px; font-size:13px}
+.md-tools {border-top:1px solid var(--line); padding-top:15px; margin-top:18px; column-gap:14px; font-size:13px}
+.md-tools a, .md-tools button {color:var(--link); padding:0; font-size:inherit; text-decoration:none}
+.md-tools button {font-weight:600}
+.md-tools :is(button,a):hover {text-decoration:underline}
+@media (max-width:1100px) {
+  #crumbs {overflow:hidden}
+  #crumbs a {overflow:hidden; text-overflow:ellipsis}
+}
+@media (max-width:870px) {
+  #open-ai {background:#ffffff20; color:white}
+  #open-ai:hover {background:#ffffff30}
+}
+@media (max-width:690px) {
+  #open-ai span {display:none}
+  #open-ai {padding:0; width:32px}
+  .tools .repo {display:none}
+  .guide-shortcuts {gap:6px; margin-bottom:18px}
+  .guide-shortcuts a {font-size:13px; padding:6px 10px}
+}
+@media (max-width:490px) {
+  #handoff {padding:17px}
+  #providers {grid-template-columns:1fr 1fr}
+  #ai-intents button {font-size:12px}
+}
+
+.first-read {margin:18px 0; padding:17px; background:#faf9fd; border:1px solid #e1deed; border-radius:12px}
+.read-pick, .read-flow, .read-flow div div {display:flex; align-items:center; justify-content:center; gap:7px}
+.read-pick {flex-wrap:wrap}
+.read-pick button {border:1px solid #dedbe8; padding:5px 12px; font-size:14px; color:var(--link); background:white; border-radius:8px}
+.read-pick button[aria-pressed=true] {color:white; background:var(--purple); border-color:var(--purple)}
+.read-flow {gap:clamp(7px,2vw,30px); margin:14px auto 18px; text-align:center; color:var(--subtle); font:600 13px/2.2 var(--mono)}
+.read-flow .icon {margin-top:28px; flex:none; color:var(--link)}
+.read-flow span {width:clamp(26px,8vw,39px); line-height:2.4; font-size:15px; border-radius:7px; color:#777380; background:white; border:1px dashed #cdc9d9}
+.read-flow .read {color:var(--link); background:#ece8fa; border:1px solid #aaa0d0}
+.read-flow .hit {color:#126740; background:#dcf2e8; border:1px solid #83c5a8}
+#read-summary {text-align:center; margin:0; font-size:14px}
+@media (max-width:400px) {
+  .read-flow div div {gap:4px}
+  .read-pick button {font-size:12px; padding:6px}
+}
+.ai-context {display:flex; align-items:baseline; flex-wrap:wrap; margin:4px 0 14px; gap:6px}
+#handoff .ai-context #ai-subject {margin:0; flex:1 1 215px}
+#ai-scope {border:1px solid var(--line); border-radius:6px; padding:4px 7px; background:white; font-size:13px; color:var(--link)}
+@media (max-width:540px) {
+  .guide-shortcuts {display:grid; grid-template-columns:repeat(2,minmax(0,1fr))}
+  .guide-shortcuts a {height:100%; text-align:center}
+}

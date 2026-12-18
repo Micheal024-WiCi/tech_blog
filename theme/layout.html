@@ -18,6 +18,10 @@
     </symbol>
     <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></symbol>
     <symbol id="house" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="start-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5Z M2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="lookup" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18m4-13h4m-4 4h3"/></symbol>
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></symbol>
     <symbol id="apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 8v8M18 16V9a3 3 0 0 0-3-3h-3m2.5-2.5L12 6l2.5 2.5"/></symbol>
@@ -25,6 +29,7 @@
     <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
     <symbol id="forward" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
     <symbol id="checkmark" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3c1.3 6.3 2.5 7.7 8 9-5.5 1.3-6.7 2.7-8 9-1.3-6.3-2.5-7.7-8-9 5.5-1.3 6.7-2.7 8-9ZM19 2v5m-2.5-2.5h5"/></symbol>
     <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></symbol>
   </defs>
 </svg>
@@ -44,11 +49,13 @@
   </div>
   <div class="navigation">
     <a class="home-link" href="#home"><svg class="icon" aria-hidden="true"><use href="#house"/></svg><span>课程首页</span></a>
-    <details id="course-list" open>
+    GUIDENAV
+    <details id="course-list">
       <summary><svg class="icon" aria-hidden="true"><use href="#book"/></svg><span>InferSSD</span><small>8</small></summary>
       <div class="subnav">SIDEBAR</div>
     </details>
     AGENTMENU
+    REFNAV
     <details id="community">
       <summary><svg class="icon" aria-hidden="true"><use href="#branch"/></svg><span>贡献资源</span></summary>
       <div class="subnav">
@@ -77,6 +84,7 @@
     <div id="crumbs"><a href="#home">贡献者教程</a><span></span></div>
     <div class="tools">
       <button id="find" class="tool" aria-label="搜索教程" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#magnifier"/></svg><span>搜索教程</span><kbd>/</kbd></button>
+      <button class="tool" id="open-ai" aria-haspopup="dialog" aria-label="在 AI 中打开" title="在 AI 中打开"><svg class="icon" aria-hidden="true"><use href="#spark"/></svg><span>在 AI 中打开</span></button>
       <label class="language"><svg class="icon" aria-hidden="true"><use href="#globe"/></svg>
         <select id="language" aria-label="语言" translate="no">
           <option value="zh-CN" lang="zh-CN">简体中文</option>
@@ -97,6 +105,43 @@
   </div>
 </div>
 COACH_DIALOG
+<dialog id="handoff" aria-labelledby="handoff-title">
+  <div class="coach-heading">
+    <h2 id="handoff-title">在 AI 中打开</h2>
+    <button id="ai-close" aria-label="关闭">×</button>
+  </div>
+  <div class="ai-context">
+    <p id="ai-subject"></p>
+    <select id="ai-scope" aria-label="资料范围">
+      <option value="exercise">本节练习</option>
+      <option value="all">整章内容</option>
+    </select>
+  </div>
+  <div id="ai-intents" role="group" aria-label="学习目标">
+    <button data-intent="explain">讲解本页</button>
+    <button data-intent="practice">带我实操</button>
+    <button data-intent="debug">帮我排错</button>
+  </div>
+  <textarea id="ai-preview" rows="5" readonly spellcheck="false" aria-label="提问预览"></textarea>
+  <div class="ai-row">
+    <button class="primary" id="ai-copy">复制提问</button>
+    <output id="ai-status" aria-live="polite"></output>
+  </div>
+  <p>选择助手会把预览中的文字放入外部链接。只包含公开课程信息，不含笔记、进度或报告。若未自动填入，请复制提问粘贴到对话里。</p>
+  <div id="providers">
+    <a data-service="chatgpt" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>
+    <a data-service="claude" target="_blank" rel="noopener noreferrer">Claude ↗</a>
+    <a data-service="cursor" target="_blank" rel="noopener noreferrer">Cursor ↗</a>
+    <a data-service="scira" target="_blank" rel="noopener noreferrer">Scira ↗</a>
+  </div>
+  <div class="md-tools">
+    <button id="md-copy">复制 Markdown</button>
+    <a id="md-open" target="_blank" rel="noopener noreferrer">查看 Markdown ↗</a>
+    <a id="md-index" target="_blank" rel="noopener noreferrer">llms.txt ↗</a>
+    <a id="md-full" target="_blank" rel="noopener noreferrer">llms-full.txt ↗</a>
+  </div>
+  <textarea id="md-manual" aria-label="Markdown" rows="5" readonly hidden spellcheck="false"></textarea>
+</dialog>
 <script>
 const states=STATES;
 EXTRAJS

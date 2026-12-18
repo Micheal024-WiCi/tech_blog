@@ -46,7 +46,7 @@ def build_agents(root, d, md, link, block):
     art = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="panel-art" width="2871" height="1530" href="data:image/png;base64,{src}"/></defs></svg>'
     def icon(x,y,size):
         return f'<svg class="agenticon" aria-hidden="true" viewBox="{x-size/2} {y-size/2} {size} {size}"><use href="#panel-art"/></svg>'
-    menu = [f'''<details id="agent-list" open>
+    menu = [f'''<details id="agent-list">
         <summary><svg class="icon" aria-hidden="true"><use href="#apps"/></svg><span>Connect your agent</span><small>{len(CLIENTS)}</small></summary>
         <div class="subnav"><a href="#agents"><svg class="icon" aria-hidden="true"><use href="#apps"/></svg>接入总览</a>''']
     cards, guides = [], []

@@ -29,6 +29,27 @@ ids={row[0]:f'c{i:02}' for i,row in enumerate(chapters)}
 ids.update({'index.md':'home','verification.md':'check','agents/index.md':'agents',
             'contributing/index.md':'contribute','compare.md':'compare'})
 ids.update({f'agents/{slug}.md': f'agent-{slug}' for slug,*_ in CLIENTS})
+guide_groups = [
+    ('入门指南', 'start-icon', ('quickstart', 'install')),
+    ('使用 InferSSD', 'terminal', ('usage', 'api')),
+    ('核心功能', 'layers', ('features', 'scheduling')),
+    ('参考资料', 'lookup', ('reference', 'troubleshooting')),
+]
+guides = {}
+guide_nav = []
+for group, icon, slugs in guide_groups:
+    items = ''
+    for slug in slugs:
+        file = f'guide/{slug}.md'
+        ids[file] = slug
+        title = (d/file).read_text('utf8').split('\n# ', 1)[1].splitlines()[0]
+        guides[slug] = (file, title, group)
+        items += f'<a href="#{slug}">{title}</a>'
+    opened = ' open' if not guide_nav else ''
+    guide_nav.append(f'''<details class="guide-group"{opened}>
+      <summary><svg class="icon" aria-hidden="true"><use href="#{icon}"/></svg><span>{group}</span></summary>
+      <div class="subnav">{items}</div>
+    </details>''')
 paths = {slug: 'docs/'+path for path,slug in ids.items()}
 
 
@@ -43,6 +64,8 @@ def link(m):
         data=base64.b64encode((examples/name).read_bytes()).decode()
         return f'download="{name}" href="data:text/plain;base64,{data}"'
     path, _, fragment = path.partition('#')
+    if 'guide/'+path in ids:
+        path='guide/'+path
     if re.match(r'^0\d-',path):
         path='chapters/'+path
     if path not in ids:
@@ -58,7 +81,7 @@ def page(f,id,title,subtitle,kicker):
     raw=(d/f).read_text('utf8').split('\n# ',1)[1].split('\n',1)[1].strip()
     if id.startswith('c0'):raw=raw.rsplit('\n[',1)[0]
     s=structure(raw, id, md) if id.startswith('c0') else md.render(raw)
-    for widget in ('routes', 'overlap', 'placement'):
+    for widget in ('routes', 'overlap', 'placement', 'first-read'):
         marker = f'<!-- {widget}-demo -->'
         if marker in s:
             s = s.replace(marker, (theme/f'{widget}.html').read_text('utf8'))
@@ -90,12 +113,21 @@ def page(f,id,title,subtitle,kicker):
     if id == 'compare':
         order.insert(1, id)
         titles.insert(1, '八章内核对照索引')
+    if id in guides:
+        order=['home', *guides, 'c00']
+        titles=[titles[0], *(row[1] for row in guides.values()), titles[1]]
     pos=order.index(id)
     foot=f'<a href="#{order[pos-1]}">← {titles[pos-1]}</a>' if pos else '<span></span>'
     nxt=(pos+1)%len(order)
     foot+=f'<a href="#{order[nxt]}">{titles[nxt]} →</a>'
     hero = f'<div class="hero"><small>{kicker}</small><h1>{title}</h1><p>{subtitle}</p></div>'
     if id == 'home':
+        hero += '''<div class="guide-shortcuts">
+          <a href="#quickstart">快速开始 →</a>
+          <a href="#api">调用本地 API</a>
+          <a href="#features">内核功能</a>
+          <a href="#reference">命令速查</a>
+        </div>'''
         hero += entrances()
         hero += '''<form id="start-search" role="search">
   <input type="search" aria-label="输入关键词" placeholder="搜索章节、命令或 Agent" autocomplete="off">
@@ -115,6 +147,8 @@ for i,(f,title,sub,kind) in enumerate(chapters):
     side+=f'<a href="#{ids[f]}"><b>{i:02}</b>{title}</a>'
 pages+=page('verification.md','check','课程验证记录','实机对话、离线练习与验证范围','APPENDIX　/　附录')
 pages+=page('contributing/index.md','contribute','如何贡献教程','从反馈一个问题到提交可复现的改动','CONTRIBUTE　/　参与贡献')
+for slug,(file,title,group) in guides.items():
+    pages += page(file,slug,title,'',group)
 agent_menu, agent_pages = build_agents(root,d,md,link,block)
 pages += agent_pages
 
@@ -127,9 +161,11 @@ def add_links(match):
 pages = re.sub(r'<article[^>]* id="([^"]+)".*?</article>',add_links,pages,flags=re.S)
 template=(theme/'layout.html').read_text('utf8')
 result=(template.replace('AGENTMENU',agent_menu).replace('SIDEBAR',side)
+        .replace('GUIDENAV','\n'.join(guide_nav[:-1])).replace('REFNAV',guide_nav[-1])
         .replace('EXTRACSS',(theme/'site.css').read_text('utf8'))
         .replace('EXTRAJS',(theme/'site.js').read_text('utf8')
                  .replace('/* LESSONS */',(theme/'paths.js').read_text('utf8'))
+                 .replace('/* HANDOFF */',(theme/'handoff.js').read_text('utf8'))
                  .replace('/* COACH */',(theme/'coach.js').read_text('utf8')))
         .replace('STATES',states).replace('PAGES',pages)
         .replace('COACH_DIALOG', coach(root, out)))

@@ -8,6 +8,7 @@ import re
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from lxml import html
+from ai_docs import export_docs
 
 LANGUAGES = ('zh-CN', 'en', 'ja', 'fr', 'ko')
 SITE = 'https://micheal024-wici.github.io/tech_blog/'
@@ -179,4 +180,5 @@ def publish(source, root, out):
             suffix = '' if available == 'zh-CN' else available + '/'
             head.append(html.Element('link', rel='alternate', hreflang=available, href=SITE+suffix))
         head.append(html.Element('link', rel='canonical', href=SITE+('' if lang=='zh-CN' else lang+'/')))
+        export_docs(doc, folder, head.find('link[@rel="canonical"]').get('href'))
         (folder/'index.html').write_text(html.tostring(doc, encoding='unicode', doctype='<!doctype html>'), encoding='utf-8')

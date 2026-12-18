@@ -4,6 +4,8 @@
 
 用一台普通电脑，怎样运行比内存更大的模型？从同一个缓存问题出发，两条路线都可以从第 00 章开始。每章还能展开完整的 macOS、Windows 和 Linux 实操。
 
+初次使用可以先看[入门指南](https://micheal024-wici.github.io/tech_blog/#quickstart)，跟着[安装与启动](docs/guide/install.md)、[模型和客户端](docs/guide/usage.md)、[本地 API](docs/guide/api.md)完成一次对话。了解引擎可读 [SSD 按需读取](docs/guide/features.md)与[专家缓存和设备调度](docs/guide/scheduling.md)。遇到问题可查[命令与接口](docs/guide/reference.md)和[排查步骤](docs/guide/troubleshooting.md)。
+
 每章都在贡献笔记前讲解一项内核行为。[八章内核对照索引](https://micheal024-wici.github.io/tech_blog/#compare)可以按问题跳读。试试[第 02 章的权重复用](https://micheal024-wici.github.io/tech_blog/#c02-kernel)、[第 04 章的读取时间轴](https://micheal024-wici.github.io/tech_blog/#c04-kernel)和[第 05 章的 CPU / GPU 调度](https://micheal024-wici.github.io/tech_blog/#c05-kernel)。[C++17 示例](examples/compare_placement.cpp)用 InferSSD 代价模型复核后两项，无需模型和显卡。
 
 - [零基础体验](https://micheal024-wici.github.io/tech_blog/#c00-start)　用四张纸理解按需读取。跟着八个问题拆解一次对话，学会为下一位读者改好一处说明。浏览器即可。
@@ -24,6 +26,8 @@
 [客户端部署目录](docs/agents/index.md)收录 16 个入口。Gemini CLI、Antigravity 和 Cursor 的面板连接仍标记为即将支持。具体实测范围见[验证记录](docs/verification.md)。
 
 ## 用 AI 陪我学
+
+每页顶栏的「在 AI 中打开」支持讲解、实操和排错。选助手前可检查将放入外部链接的提问。内容取自公开教材，不读取笔记、实验报告或自填进度。外部服务可能需要登录，无法预填时请复制提问和 Markdown。可从[课程索引](https://micheal024-wici.github.io/tech_blog/llms.txt)读取单页或分路线的材料，也可查阅[完整文本](https://micheal024-wici.github.io/tech_blog/llms-full.txt)。每种语言分别生成，练习分支文件省去折叠的参考答案。
 
 在首页或任一章点「用 AI 陪我学」，选择章节和路线，预览任务后复制给常用助手。可手填一行脱敏进度，网站不会读取笔记来拼接提示。第 00、04、07 章有入门和源码两套专门题卡，其余五章按小节导读。只用聊天框就可以试。
 

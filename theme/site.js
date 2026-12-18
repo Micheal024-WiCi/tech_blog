@@ -393,6 +393,26 @@ function filterApps() {
 appQuery.addEventListener('input',filterApps);
 filterApps();
 
+// Reuse the first two rounds of the chapter 04 teaching model.
+function firstRead(round) {
+  const [, requested,, slots] = states[2][round];
+  const before = round ? states[2][round-1][3] : [];
+  function expert(id) {
+    const box = document.createElement('span');
+    box.textContent = id;
+    if (requested.includes(id)) box.className = before.includes(id) ? 'hit' : 'read';
+    return box;
+  }
+  q('#expert-files').replaceChildren(...[1,2,3,4].map(expert));
+  q('#expert-slots').replaceChildren(...slots.map(expert));
+  for (const b of all('[data-read]')) b.setAttribute('aria-pressed', String(+b.dataset.read === round));
+  q('#read-summary').textContent = round
+    ? '1 仍在内存里。保留 1，只从 SSD 读入 3，替换 2。'
+    : '从空缓存开始，从 SSD 读入 1 和 2，恰好占满两个位置。';
+}
+for (const b of all('[data-read]')) b.onclick = () => firstRead(+b.dataset.read);
+firstRead(0);
+
 // Count distinct expert requests for two input rows of one layer.
 const secondRow = q('#second-row');
 function renderRequests() {
@@ -493,4 +513,5 @@ function renderExperiments() {
 addEventListener('pageshow',renderExperiments);
 renderExperiments();
 /* COACH */
+/* HANDOFF */
 show();

@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import re
 from threading import Thread
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright, expect
 
@@ -184,6 +185,79 @@ def check_coach(browser, base):
     print('Tutor navigation, private notes, clipboard fallback and package download OK')
 
 
+def check_guides(browser, base):
+    reader = browser.new_page(viewport={'width': 360, 'height': 780})
+    errors = []
+    reader.on('pageerror', lambda error: errors.append(str(error)))
+    reader.add_init_script("""Object.defineProperty(navigator, 'clipboard', {value: {
+        writeText: async text => {if (window.deny) throw Error('blocked'); window.copied = text}
+    }})""")
+    reader.goto(base)
+    reader.locator('.guide-shortcuts a[href="#quickstart"]').click()
+    expect(reader.locator('#quickstart')).to_be_visible()
+    expect(reader.locator('#expert-slots span')).to_have_text(['1', '2'])
+    reader.locator('[data-read="1"]').click()
+    expect(reader.locator('#expert-slots .hit')).to_have_text('1')
+    expect(reader.locator('#expert-slots .read')).to_have_text('3')
+    reader.locator('#quickstart p a[href="#install"]').click()
+    expect(reader.locator('#install')).to_be_visible()
+    reader.goto(base + '?private-query#c04-source')
+    reader.locator('#c04-journal textarea').fill('private-journal')
+    reader.locator('#c04 [data-coach]').click()
+    reader.locator('#coach-step').fill('private-step')
+    reader.locator('#coach-ai').click()
+    expect(reader.locator('#handoff')).to_be_visible()
+    expect(reader.locator('[data-intent="practice"]')).to_have_attribute('aria-pressed', 'true')
+    preview = reader.locator('#ai-preview')
+    prompt = preview.input_value()
+    assert 'private-' not in prompt and 'md/c04-source.md' in prompt and '125611' not in prompt
+    reader.locator('#ai-copy').click()
+    assert reader.evaluate('window.copied') == prompt
+    reader.locator('#md-copy').click()
+    copied = reader.evaluate('window.copied')
+    assert '376832' in copied and '125611' not in copied and 'private-' not in copied
+    reader.locator('#ai-scope').select_option('all')
+    assert 'md/c04.md' in preview.input_value()
+    reader.locator('[data-intent="debug"]').click()
+    assert '失败' in preview.input_value()
+    # Inspect outbound URL values locally. Never navigate to an assistant during tests.
+    for name, host, key in [('claude', 'claude.ai', 'q'), ('chatgpt', 'chatgpt.com', 'q'),
+                            ('cursor', 'cursor.com', 'text'), ('scira', 'scira.ai', 'q')]:
+        link = reader.locator(f'[data-service="{name}"]')
+        url = urlsplit(link.get_attribute('href'))
+        assert url.scheme == 'https' and url.hostname == host
+        assert parse_qs(url.query) == {key: [preview.input_value()]}
+    reader.keyboard.press('Escape')
+    reader.goto(base + '#c04-kernel')
+    reader.locator('#open-ai').click()
+    expect(reader.locator('#ai-scope')).to_have_value('all')
+    assert 'md/c04.md' in preview.input_value() and '缓存没命中' in preview.input_value()
+    reader.keyboard.press('Escape')
+    for suffix in ('', 'en/', 'ja/', 'fr/', 'ko/'):
+        reader.goto(base + suffix + '#api')
+        reader.reload()
+        expect(reader.locator('#api')).to_be_visible()
+        reader.locator('#open-ai').click()
+        assert '/tech_blog/' + suffix + 'md/api.md' in preview.input_value()
+        expect(reader.locator('#ai-scope')).to_be_hidden()
+        assert reader.locator('#handoff').evaluate('el => el.scrollWidth <= el.clientWidth+1')
+        assert reader.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), suffix
+        reader.evaluate('window.deny = true')
+        reader.locator('#md-copy').click()
+        manual = reader.locator('#md-manual')
+        expect(manual).to_be_visible()
+        assert 'urllib.request' in manual.input_value()
+        assert manual.evaluate('el => el.selectionStart === 0 && el.selectionEnd === el.value.length')
+        reader.keyboard.press('Escape')
+        reader.goto(base + suffix + '#agent-hermes')
+        reader.locator('#open-ai').click()
+        assert '/tech_blog/' + suffix + 'md/agent-hermes.md' in preview.input_value()
+        reader.keyboard.press('Escape')
+    reader.close()
+    assert not errors, errors
+    print('Guide navigation, exercise, public AI links and offline copy OK')
+
+
 def check(browser, base):
     page = browser.new_page()
     errors = []
@@ -211,7 +285,7 @@ def check(browser, base):
     page.locator('#app-query').fill('')
     expect(page.locator('#app-count')).to_have_text('16 / 16')
     ids = page.locator('article').evaluate_all('items => items.map(el => el.id)')
-    assert len(ids)==29
+    assert len(ids)==37
     for key in ids:
         page.goto(base+'#'+key)
         page.reload()
@@ -301,6 +375,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
     browser=driver.chromium.launch()
     try:
         base = f'http://127.0.0.1:{server.server_port}/tech_blog/'
+        check_guides(browser, base)
         check_coach(browser, base)
         check(browser, base)
     finally:
