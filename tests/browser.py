@@ -186,6 +186,86 @@ def check_coach(browser, root):
     print('Tutor navigation, private notes, clipboard fallback and package download OK')
 
 
+def check_local_study(browser, root):
+    # Intercept every navigation and clipboard write. No model, clipboard or
+    # running loopback service is needed on the test machine.
+    page = browser.new_page(viewport={'width': 375, 'height': 805})
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.add_init_script("""window.opened = [];
+        window.open = (...args) => window.opened.push(args);
+        Object.defineProperty(navigator, 'clipboard', {value: {
+            writeText: async text => {if (window.deny) throw Error('blocked'); window.copied = text}
+        }})""")
+    page.goto(root + 'zh-CN/?private-query#c04-start')
+    page.locator('#c04-journal textarea').fill('private-journal')
+    page.locator('#open-ai').click()
+    preview = page.locator('#ai-preview')
+    scope = page.locator('#ai-scope')
+    send = page.locator('#local-send')
+    port = page.locator('#local-port')
+    blank = page.locator('#local-blank')
+    expect(page.locator('#ai-local')).to_have_attribute('aria-pressed', 'true')
+    expect(page.locator('#providers a[href]')).to_have_count(0)
+    expect(scope).to_have_value('exercise')
+    expect(port).to_have_value('8080')
+    assert '探测 4' in preview.input_value() and 'private-' not in preview.input_value()
+    page.locator('[data-intent="practice"]').click()
+    prompt = preview.input_value()
+    assert '带我实操' in prompt and 'private-' not in prompt and 'https://' not in prompt
+    page.locator('#ai-copy').click()
+    assert page.evaluate('window.copied') == prompt
+    assert page.evaluate('window.opened') == []
+    blank.click()
+    assert page.evaluate('window.opened') == [['http://127.0.0.1:8080/?new_chat=true#/', '_blank', 'noopener,noreferrer']]
+    for invalid in ('0', '65536', '', '80/path', '8080@evil.test', '1e3'):
+        port.fill(invalid)
+        expect(send).to_be_disabled()
+        expect(blank).to_be_disabled()
+    port.fill('9090')
+    send.click()
+    opened = page.evaluate('window.opened')
+    assert len(opened) == 2
+    url = urlsplit(opened[-1][0])
+    assert (url.scheme, url.netloc, url.path) == ('http', '127.0.0.1:9090', '/')
+    assert parse_qs(url.query) == {'q': [prompt]}
+    assert opened[-1][1:] == ['_blank', 'noopener,noreferrer']
+    scope.select_option('all')
+    expect(send).to_be_hidden()
+    expect(page.locator('#local-warning')).to_be_visible()
+    expect(blank).to_be_enabled()
+    page.locator('#ai-copy').click()
+    complete = page.evaluate('window.copied')
+    assert complete == preview.input_value() and 'private-' not in complete
+    assert 'test_slot_budget.py' in complete
+    scope.select_option('exercise')
+    page.evaluate('window.deny = true')
+    page.locator('#ai-copy').click()
+    assert preview.evaluate('el => el.selectionEnd === el.value.length && el.selectionStart === 0')
+    assert len(page.evaluate('window.opened')) == 2
+    page.keyboard.press('Escape')
+    page.goto(root + 'zh-CN/#api-2')
+    page.locator('#open-ai').click()
+    expect(scope).to_have_value('api-2')
+    assert 'urllib.request' in preview.input_value() and 'get("usage")' in preview.input_value()
+    assert preview.input_value().count('```') == 2
+    page.keyboard.press('Escape')
+    for lang in ('en', 'zh-CN', 'ja', 'fr', 'ko'):
+        page.goto(root + lang + '/#c04-source')
+        page.reload()
+        page.locator('#open-ai').click()
+        prompt = preview.input_value()
+        assert '376832' in prompt and '125611' not in prompt and 'private-' not in prompt
+        assert prompt.splitlines()[0].endswith(' · ' + lang)
+        assert page.locator('#handoff').evaluate('el => el.scrollWidth <= el.clientWidth + 1'), lang
+        send.click()
+        assert parse_qs(urlsplit(page.evaluate('window.opened.at(-1)[0]')).query) == {'q': [prompt]}
+        page.keyboard.press('Escape')
+    page.close()
+    assert not errors, errors
+    print('Local study, explicit send, port validation, materials and copy fallback OK')
+
+
 def check_guides(browser, root):
     base = root + 'zh-CN/'
     reader = browser.new_page(viewport={'width': 360, 'height': 780})
@@ -211,6 +291,10 @@ def check_guides(browser, root):
     expect(reader.locator('#handoff')).to_be_visible()
     expect(reader.locator('[data-intent="practice"]')).to_have_attribute('aria-pressed', 'true')
     preview = reader.locator('#ai-preview')
+    local_prompt = preview.input_value()
+    assert '376832' in local_prompt and '125611' not in local_prompt and 'private-' not in local_prompt
+    expect(reader.locator('#external-connect')).to_be_hidden()
+    reader.locator('#ai-external').click()
     prompt = preview.input_value()
     assert 'private-' not in prompt and 'md/c04-source.md' in prompt and '125611' not in prompt
     reader.locator('#ai-copy').click()
@@ -232,6 +316,9 @@ def check_guides(browser, root):
     reader.keyboard.press('Escape')
     reader.goto(base + '#c04-kernel')
     reader.locator('#open-ai').click()
+    expect(reader.locator('#ai-scope')).to_have_value('c04-kernel')
+    assert 'SwiGLU' in preview.input_value() and '第 8 毫秒算完' not in preview.input_value()
+    reader.locator('#ai-external').click()
     expect(reader.locator('#ai-scope')).to_have_value('all')
     assert 'md/c04.md' in preview.input_value() and '缓存没命中' in preview.input_value()
     reader.keyboard.press('Escape')
@@ -242,12 +329,14 @@ def check_guides(browser, root):
         reader.goto(root + suffix + '#agent-hermes')
         reader.reload()
         reader.locator('#open-ai').click()
+        reader.locator('#ai-external').click()
         reader.locator('#ai-copy').click()
         assert 'agent-hermes.md' in reader.evaluate('window.copied')
         reader.keyboard.press('Escape')
         reader.goto(root + suffix + '#api')
         expect(reader.locator('#api')).to_be_visible()
         reader.locator('#open-ai').click()
+        reader.locator('#ai-external').click()
         assert '/tech_blog/' + suffix + 'md/api.md' in preview.input_value()
         reader.locator('[data-intent="debug"]').click()
         prompt = preview.input_value()
@@ -282,6 +371,7 @@ def check_guides(browser, root):
         reader.keyboard.press('Escape')
         reader.goto(root + suffix + '#agent-hermes')
         reader.locator('#open-ai').click()
+        reader.locator('#ai-external').click()
         assert '/tech_blog/' + suffix + 'md/agent-hermes.md' in preview.input_value()
         reader.keyboard.press('Escape')
     reader.close()
@@ -298,6 +388,9 @@ def check_language_priority(browser, root):
     expect(menu).to_have_value('en')
     expect(menu.locator('option')).to_have_text(['English', '简体中文', '日本語', 'Français', '한국어'])
     page.locator('#open-ai').click()
+    expect(page.locator('#ai-local')).to_have_attribute('aria-pressed', 'true')
+    assert '220' in page.locator('#ai-preview').input_value()
+    page.locator('#ai-external').click()
     assert '/tech_blog/en/md/scheduling.md' in page.locator('#ai-preview').input_value()
     page.keyboard.press('Escape')
     menu.select_option('zh-CN')
@@ -435,6 +528,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
     try:
         base = f'http://127.0.0.1:{server.server_port}/tech_blog/'
         check_language_priority(browser, base)
+        check_local_study(browser, base)
         check_guides(browser, base)
         check_coach(browser, base)
         check(browser, base + 'zh-CN/')

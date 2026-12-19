@@ -112,21 +112,48 @@ COACH_DIALOG
   </div>
   <div class="ai-context">
     <p id="ai-subject"></p>
-    <select id="ai-scope" aria-label="资料范围">
-      <option value="exercise">本节练习</option>
-      <option value="all">整章内容</option>
-    </select>
+    <select id="ai-scope" aria-label="资料范围"></select>
+  </div>
+  <div id="ai-destination" role="group" aria-label="选择助手">
+    <button id="ai-local" aria-pressed="true">
+      <svg class="icon" aria-hidden="true"><use href="#layers"/></svg>
+      <span>WiCi Infer <b>· InferSSD</b></span><small>推荐</small>
+    </button>
+    <button id="ai-external" aria-pressed="false">其他助手</button>
+  </div>
+  <div id="local-intro">
+    <p>先在 WiCi Infer 加载本机模型，或启动 InferSSD CLI。</p>
+    <a href="#agent-local-assistant" target="_blank" rel="noopener noreferrer">安装与加载 ↗</a>
   </div>
   <div id="ai-intents" role="group" aria-label="学习目标">
     <button data-intent="explain">讲解本页</button>
     <button data-intent="practice">带我实操</button>
     <button data-intent="debug">帮我排错</button>
   </div>
-  <textarea id="ai-preview" rows="5" readonly spellcheck="false" aria-label="提问预览"></textarea>
-  <div class="ai-row">
-    <button class="primary" id="ai-copy">复制提问</button>
-    <output id="ai-status" aria-live="polite"></output>
+  <textarea id="ai-preview" rows="6" readonly spellcheck="false" aria-label="提问预览"></textarea>
+  <div id="local-connect">
+    <div class="local-endpoint">
+      <label><span>本机端口</span><code>127.0.0.1:</code><input id="local-port" type="text" inputmode="numeric" pattern="[0-9]{1,5}" value="8080" autocomplete="off" spellcheck="false" aria-label="本机端口"></label>
+      <button id="local-blank">打开空白对话 ↗</button>
+    </div>
+    <p id="local-warning" role="status" hidden></p>
+    <p id="local-notice">确认上方端口运行的是 InferSSD。发送会在本机聊天页立即提问，链接可能保留在浏览器历史中。</p>
   </div>
+  <div class="ai-row">
+    <button type="button" class="primary" id="local-send" aria-describedby="local-notice">发送到本机模型 ↗</button>
+    <button class="primary" id="ai-copy">复制提问</button>
+  </div>
+  <output id="ai-status" aria-live="polite"></output>
+  <details id="local-help">
+    <summary>如何使用桌面助手或排查连接问题？</summary>
+    <p>在 macOS 或 Windows 上，选择 This Mac 或 This PC。复制学习任务，粘贴到 Local Assistant 新对话。已安装学习 Skill 时，可在开头加上 /learn-inferssd 和一个空格。</p>
+    <p>Linux 请启动 InferSSD CLI。若网页打不开，检查模型是否已加载、服务端口是否一致。若未自动提问，手动粘贴任务即可。</p>
+    <p>本机指浏览器所在的设备。在手机上阅读时，请到运行模型的电脑上打开本节或粘贴任务。</p>
+    <a href="https://wici.ai/wici-infer" target="_blank" rel="noopener noreferrer">下载 WiCi Infer ↗</a>
+    <a href="#install" target="_blank" rel="noopener noreferrer">启动 CLI ↗</a>
+    <a href="#troubleshooting" target="_blank" rel="noopener noreferrer">排查指南 ↗</a>
+  </details>
+  <div id="external-connect" hidden>
   <p>外部链接只带上方的公开提问，不含笔记、进度或报告。发送前请核对首行。若显示旧草稿，先保存草稿，再粘贴当前提问。</p>
   <div id="providers">
     <button id="chatgpt-copy">复制并打开 ChatGPT ↗</button>
@@ -134,6 +161,7 @@ COACH_DIALOG
     <a data-service="claude" target="_blank" rel="noopener noreferrer">Claude ↗</a>
     <a data-service="cursor" target="_blank" rel="noopener noreferrer">Cursor ↗</a>
     <a data-service="scira" target="_blank" rel="noopener noreferrer">Scira ↗</a>
+  </div>
   </div>
   <div class="md-tools">
     <button id="md-copy">复制 Markdown</button>

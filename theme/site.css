@@ -574,3 +574,55 @@ body:has(#coach[open]) {overflow:hidden}
   .guide-shortcuts {display:grid; grid-template-columns:repeat(2,minmax(0,1fr))}
   .guide-shortcuts a {height:100%; text-align:center}
 }
+
+/* Local tutoring uses the reader's static course material. */
+#handoff {width:min(592px,94vw)}
+#handoff .ai-context {margin:5px 0 15px}
+#handoff .ai-context #ai-subject {flex:1 1 170px; overflow-wrap:anywhere}
+#ai-scope {max-width:min(100%,292px); text-overflow:ellipsis; height:32px}
+#ai-destination {display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:9px; margin-bottom:12px}
+#ai-destination button {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:7px; min-height:46px; padding:7px; font-size:14px; font-weight:600; border-radius:10px; border:1px solid var(--line); line-height:1.3; color:var(--subtle)}
+#ai-destination button:hover {border-color:#aaa3c7}
+#ai-destination [aria-pressed="true"] {background:#f5f3fc; border-color:#796eab; box-shadow:inset 0 0 0 .5px #796eab; color:var(--link)}
+#ai-destination small {border-radius:5px; padding:3px 6px; font-size:11px; line-height:1.2; color:#116647; background:#dbf2e8}
+#ai-destination b {font-weight:500}
+#local-intro, .local-endpoint, .local-endpoint label {display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px}
+#local-intro, .local-endpoint {justify-content:space-between; font-size:13px}
+#local-intro {margin-bottom:14px}
+#handoff #local-intro p {margin:0; flex:1 1 270px}
+#local-intro a, #local-blank, #local-help a {color:var(--link); font-weight:550; text-decoration:none}
+#local-intro a:hover, #local-blank:hover, #local-help a:hover {text-decoration:underline}
+.local-endpoint label {gap:4px}
+.local-endpoint label span {margin-right:4px; color:var(--subtle)}
+.local-endpoint code, #local-port {font:13px var(--mono); background:transparent; padding:0}
+#local-port {width:62px; height:30px; text-align:center; border-radius:6px; border:1px solid var(--line)}
+#local-port[aria-invalid="true"] {border-color:#b03038}
+#handoff #local-warning {color:#9b4928}
+#handoff #local-notice, #handoff #local-warning {margin:9px 0 14px; line-height:1.55}
+#local-blank:disabled, #local-send:disabled {opacity:.5; cursor:not-allowed}
+#handoff .ai-row button {padding:9px 15px; border-radius:8px; font-size:14px; line-height:1.5; font-weight:550}
+#local-send {flex:1 1 auto}
+#local-send:hover:not(:disabled) {background:#4d4677}
+#ai-copy:not(.primary) {border:1px solid var(--line); color:var(--link); background:white}
+#ai-copy:hover:not(.primary) {background:var(--soft)}
+#ai-status:not(:empty) {display:block; margin-top:8px; overflow-wrap:anywhere}
+#local-help {font-size:13px; margin-top:14px}
+#local-help summary {display:flex; align-items:center; gap:9px; color:var(--link); font-weight:550; cursor:pointer}
+#local-help summary::before {content:''; width:6px; height:6px; border-right:1.5px solid; border-bottom:1.5px solid; transform:rotate(-45deg); flex:none}
+#local-help[open] summary::before {transform:rotate(45deg)}
+#local-help a {display:inline-block; margin:0 13px 6px 0}
+#handoff textarea {font-size:13px; line-height:1.5}
+@media (max-width:545px) {
+  #ai-destination b {display:none}
+  #ai-scope {max-width:100%; width:100%}
+  #ai-destination button {font-size:13px; padding:6px; gap:4px}
+  #ai-destination .icon {width:16px; height:16px}
+  #local-intro {margin-bottom:10px}
+  #handoff .ai-row button {flex:1 1 auto; padding:9px 11px; font-size:13px}
+  #handoff textarea {height:125px}
+  #handoff {max-height:94dvh}
+  .local-endpoint label {flex-wrap:nowrap}
+}
+@media (max-width:390px) {
+  #ai-destination .icon {display:none}
+}

@@ -82,12 +82,17 @@ def export_docs(doc, folder, base):
     dest.mkdir(exist_ok=True)
     index = ['# InferSSD', '']
     pages = {}
+    kernel_tasks = {}
     full = []
     for article in doc.xpath('//article'):
         slug = article.get('id')
         title = article.find('.//h1').text_content().strip()
         url = base + '#' + slug
         body = markdown(article, base)
+        for section in article.xpath('./div[@class="lesson"]/section[@class="kernel"]'):
+            heading = section.find('h2')
+            # Reading the full chapter is opt-in. The default experiment omits solutions.
+            kernel_tasks[heading.get('id')] = markdown(section, base, exercise=True).strip()
         pages[slug] = body.rstrip() + '\n\n<' + url + '>\n'
         full.append(pages[slug])
         index.append(f'- [{title}]({base}md/{slug}.md)')
@@ -103,3 +108,6 @@ def export_docs(doc, folder, base):
     data = html.Element('script', type='application/json', id='public-docs')
     data.text = json.dumps(pages, ensure_ascii=False).replace('<', r'\u003c')
     doc.find('body').append(data)
+    tasks = html.Element('script', type='application/json', id='kernel-tasks')
+    tasks.text = json.dumps(kernel_tasks, ensure_ascii=False).replace('<', r'\u003c')
+    doc.find('body').append(tasks)

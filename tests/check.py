@@ -82,6 +82,12 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
     articles = set(document.xpath('//article/@id'))
     variants = {f'c{i:02}-{name}' for i in range(8) for name in ('start','source')}
     assert set(editions) == articles | variants
+    tasks = json.loads(document.get_element_by_id('kernel-tasks').text)
+    assert set(tasks) == {f'c{i:02}-kernel' for i in range(8)}
+    assert all('data:' not in value and '<textarea' not in value for value in tasks.values())
+    assert document.get_element_by_id('ai-local').get('aria-pressed') == 'true'
+    assert document.get_element_by_id('external-connect').get('hidden') is not None
+    assert document.get_element_by_id('local-port').get('value') == '8080'
     canonical = document.xpath('//link[@rel="canonical"]/@href')[0]
     assert canonical == site + lang + '/'
     issue = document.xpath('//*[@id="c04"]//a[contains(@href,"/issues/new?")]/@href')[0]

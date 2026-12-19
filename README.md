@@ -35,6 +35,10 @@ The [client directory](https://micheal024-wici.github.io/tech_blog/en/#agents) c
 
 ## Study with AI
 
+**WiCi Infer is the recommended option.** Load a local model in WiCi Infer on macOS or Windows, or start [InferSSD CLI](https://micheal024-wici.github.io/tech_blog/en/#install) on the same computer. In **Open in AI**, choose the exercise or section, review the task and check the loopback port. **Send to local model** opens the local web chat and submits immediately. The task can appear in browser history. Opening a blank chat sends nothing.
+
+For the desktop app, copy the task into a new Local Assistant conversation. For longer material, select one section or paste the complete task. Disable the assistant’s web tools for offline study. The reader never probes ports or switches to an external service automatically. To use ChatGPT, Claude, Cursor or Scira, select **Other assistants**.
+
 Use **Open in AI** to get an explanation, work through a task or troubleshoot a step. Review the prompt before choosing a service. External links include public material only. The guide leaves out notes, reports and progress you type. **Copy and open ChatGPT** copies the prompt before opening the link. Check the first line before sending. If another draft appears, save it first and paste the copied prompt. If the browser blocks copying, copy the selected text manually.
 
 The [course index](https://micheal024-wici.github.io/tech_blog/en/llms.txt) links to individual pages and exercises. [Full text](https://micheal024-wici.github.io/tech_blog/en/llms-full.txt) is also available. Each language has its own exports. Exercise files omit the expandable solutions.
