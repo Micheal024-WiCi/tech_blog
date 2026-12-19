@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright, expect
 
 class Site(SimpleHTTPRequestHandler):
     def do_GET(self):
-        match = re.fullmatch(r'/tech_blog/((?:en|ja|fr|ko)/)?(?:index\.html)?', self.path.split('?')[0])
+        match = re.fullmatch(r'/tech_blog/((?:en|zh-CN|ja|fr|ko)/)?(?:index\.html)?', self.path.split('?')[0])
         if not match:
             return self.send_error(404)
         self.path = '/' + (match[1] or '') + 'index.html'
@@ -125,7 +125,8 @@ def check_comparison(page):
     page.goto(page.url.split('#')[0]+'#home')
 
 
-def check_coach(browser, base):
+def check_coach(browser, root):
+    base = root + 'zh-CN/'
     # Intercept writes so the test never changes the system clipboard.
     reader = browser.new_page(viewport={'width': 375, 'height': 780})
     errors = []
@@ -165,8 +166,8 @@ def check_coach(browser, base):
     assert download.value.path().read_bytes() == (Path(__file__).resolve().parents[1]/'dist/learn-inferssd.zip').read_bytes()
     reader.locator('#coach-visit').click()
     expect(reader.locator('#c04-source')).to_be_visible()
-    for suffix in ('', 'en/', 'fr/', 'ja/', 'ko/'):
-        reader.goto(base + suffix + '#c07-source')
+    for suffix in ('en/', 'zh-CN/', 'ja/', 'fr/', 'ko/'):
+        reader.goto(root + suffix + '#c07-source')
         reader.locator('#c07 [data-coach]').click()
         assert preview.input_value().find('/tech_blog/' + suffix + '#c07-source') >= 0
         assert popup.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
@@ -185,7 +186,8 @@ def check_coach(browser, base):
     print('Tutor navigation, private notes, clipboard fallback and package download OK')
 
 
-def check_guides(browser, base):
+def check_guides(browser, root):
+    base = root + 'zh-CN/'
     reader = browser.new_page(viewport={'width': 360, 'height': 780})
     errors = []
     reader.on('pageerror', lambda error: errors.append(str(error)))
@@ -236,14 +238,14 @@ def check_guides(browser, base):
     # Simulate a destination that restores an unrelated draft. No request goes to ChatGPT.
     reader.context.route('https://chatgpt.com/**', lambda route: route.fulfill(
         content_type='text/html', body='<textarea>Old Hermes installation draft</textarea>'))
-    for suffix in ('', 'en/', 'ja/', 'fr/', 'ko/'):
-        reader.goto(base + suffix + '#agent-hermes')
+    for suffix in ('en/', 'zh-CN/', 'ja/', 'fr/', 'ko/'):
+        reader.goto(root + suffix + '#agent-hermes')
         reader.reload()
         reader.locator('#open-ai').click()
         reader.locator('#ai-copy').click()
         assert 'agent-hermes.md' in reader.evaluate('window.copied')
         reader.keyboard.press('Escape')
-        reader.goto(base + suffix + '#api')
+        reader.goto(root + suffix + '#api')
         expect(reader.locator('#api')).to_be_visible()
         reader.locator('#open-ai').click()
         assert '/tech_blog/' + suffix + 'md/api.md' in preview.input_value()
@@ -252,7 +254,7 @@ def check_guides(browser, base):
         assert 'hermes' not in prompt.lower()
         assert reader.locator('#api h1').inner_text() in prompt.splitlines()[0]
         assert reader.locator('[data-intent="debug"]').inner_text() in prompt.splitlines()[0]
-        if not suffix:
+        if suffix == 'zh-CN/':
             assert prompt.startswith('InferSSD · 调用本地 API · 帮我排错')
         with reader.expect_popup() as tab:
             reader.locator('#chatgpt-copy').click()
@@ -278,13 +280,41 @@ def check_guides(browser, base):
         assert 'urllib.request' in manual.input_value()
         assert manual.evaluate('el => el.selectionStart === 0 && el.selectionEnd === el.value.length')
         reader.keyboard.press('Escape')
-        reader.goto(base + suffix + '#agent-hermes')
+        reader.goto(root + suffix + '#agent-hermes')
         reader.locator('#open-ai').click()
         assert '/tech_blog/' + suffix + 'md/agent-hermes.md' in preview.input_value()
         reader.keyboard.press('Escape')
     reader.close()
     assert not errors, errors
     print('Guide navigation, exercise, public AI links and offline copy OK')
+
+
+def check_language_priority(browser, root):
+    page = browser.new_page(locale='zh-CN')
+    page.goto(root + '#scheduling')
+    expect(page.locator('#scheduling')).to_be_visible()
+    expect(page.locator('html')).to_have_attribute('lang', 'en')
+    menu = page.locator('#language')
+    expect(menu).to_have_value('en')
+    expect(menu.locator('option')).to_have_text(['English', '简体中文', '日本語', 'Français', '한국어'])
+    page.locator('#open-ai').click()
+    assert '/tech_blog/en/md/scheduling.md' in page.locator('#ai-preview').input_value()
+    page.keyboard.press('Escape')
+    menu.select_option('zh-CN')
+    expect(page).to_have_url(root + 'zh-CN/#scheduling')
+    expect(page.locator('#scheduling h1')).to_have_text('专家缓存与设备调度')
+    page.goto(root + '?view=reader#c04-source')
+    expect(page).to_have_url(root + 'zh-CN/?view=reader#c04-source')
+    expect(page.locator('#c04-source')).to_be_visible()
+    page.goto(root + 'en/#api')
+    expect(menu).to_have_value('en')
+    page.goto(root + 'zh-CN/#api')
+    menu.select_option('en')
+    expect(page).to_have_url(root + 'en/#api')
+    page.goto(root + '#api')
+    expect(menu).to_have_value('en')
+    page.close()
+    print('English default, Chinese second, saved preferences and explicit links OK')
 
 
 def check(browser, base):
@@ -404,9 +434,10 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
     browser=driver.chromium.launch()
     try:
         base = f'http://127.0.0.1:{server.server_port}/tech_blog/'
+        check_language_priority(browser, base)
         check_guides(browser, base)
         check_coach(browser, base)
-        check(browser, base)
+        check(browser, base + 'zh-CN/')
     finally:
         browser.close()
         server.shutdown()

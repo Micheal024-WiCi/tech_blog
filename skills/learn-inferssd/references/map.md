@@ -1,6 +1,6 @@
 # 课程路线
 
-课程根地址为 https://micheal024-wici.github.io/tech_blog/ 。中文直接加锚点。英语、日语、法语、韩语在锚点前分别加 en/、ja/、fr/、ko/。例如 https://micheal024-wici.github.io/tech_blog/ja/#c04-source 。内核与笔记用同章号的 -kernel、-journal，网页会沿用最近选择的路线。换设备时先给路线链接，再给笔记链接。
+课程根地址为 https://micheal024-wici.github.io/tech_blog/ 。首次访问默认英语，之后会跟随读者的语言选择。分享指定语言的链接时，英语、简体中文、日语、法语、韩语在锚点前分别加 en/、zh-CN/、ja/、fr/、ko/。例如 https://micheal024-wici.github.io/tech_blog/ja/#c04-source 。内核与笔记用同章号的 -kernel、-journal，网页会沿用最近选择的路线。换设备时先给路线链接，再给笔记链接。
 
 | 章 | 零基础体验 | 源码研究 | 贡献笔记 |
 | --- | --- | --- | --- |

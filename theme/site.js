@@ -181,12 +181,23 @@ function render(){
 all('.lab button').forEach(b=>b.onclick=()=>{if(b.dataset.n)n=+b.dataset.n;else i=+b.dataset.i;render()});
 const language=q('#language');
 const current=document.documentElement.lang;
+const defaultEntry=document.documentElement.hasAttribute('data-default-entry');
+const languageKey='inferssd-tutorial-language';
+function languageUrl(code) {
+ const entry=location.protocol==='file:'?'index.html':'';
+ return (defaultEntry?'./':'../')+code+'/'+entry+location.search+location.hash;
+}
+if(defaultEntry) {
+ let saved;
+ try { saved=localStorage.getItem(languageKey); } catch {}
+ if(saved && saved!==current && [...language.options].some(option=>option.value===saved)) {
+   location.replace(languageUrl(saved));
+ }
+}
 language.value=current;
 language.onchange=()=>{
- const from=current==='zh-CN'?'./':'../';
- const to=language.value==='zh-CN'?'':language.value+'/';
- const entry=location.protocol==='file:'?'index.html':'';
- location.href=from+to+entry+location.hash;
+ try { localStorage.setItem(languageKey,language.value); } catch {}
+ location.href=languageUrl(language.value);
 };
 addEventListener('pageshow',()=>{language.value=current});
 render();
@@ -290,7 +301,7 @@ document.addEventListener('keydown',e=>{
 searchBox.onclick=e=>{if(e.target===searchBox)searchBox.close()};
 all('.share').forEach(button=>button.onclick=async()=>{
  const target=button.closest('article').id;
- const url=location.protocol==='file:'?'https://micheal024-wici.github.io/tech_blog/'+(current==='zh-CN'?'':current+'/')+'#'+target:location.href.split('#')[0].split('?')[0]+'#'+target;
+ const url=q('link[rel="canonical"]').href+'#'+target;
  try{
    await navigator.clipboard.writeText(url);button.textContent='已复制';
    setTimeout(()=>button.textContent='复制本页链接',1600);

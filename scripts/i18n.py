@@ -10,7 +10,9 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from lxml import html
 from ai_docs import export_docs
 
-LANGUAGES = ('zh-CN', 'en', 'ja', 'fr', 'ko')
+LANGUAGES = ('en', 'zh-CN', 'ja', 'fr', 'ko')
+SOURCE_LANGUAGE = 'zh-CN'
+TRANSLATIONS = tuple(lang for lang in LANGUAGES if lang != SOURCE_LANGUAGE)
 SITE = 'https://micheal024-wici.github.io/tech_blog/'
 CHINESE = re.compile(r'[\u3400-\u9fff]')
 TOKEN = re.compile(r'⟦(\d+)⟧')
@@ -55,8 +57,21 @@ def markdown(text, translate):
     return '\n'.join(lines) + ('\n' if text.endswith('\n') else '')
 
 
+def localize_issues(document, lang, translate=None):
+    for link in document.xpath('//a[starts-with(@href, "https://github.com/Micheal024-WiCi/tech_blog/issues/new?")]'):
+        url = urlsplit(link.get('href'))
+        params = []
+        for key, value in parse_qsl(url.query, keep_blank_values=True):
+            if key == 'body':
+                if translate:
+                    value = translate(value)
+                value = value.replace(SITE + '#', SITE + lang + '/#')
+            params.append((key, value))
+        link.set('href', urlunsplit(url._replace(query=urlencode(params))))
+
+
 def translate_reader(document, translate, lang):
-    index = LANGUAGES.index(lang) - 1
+    index = TRANSLATIONS.index(lang)
     exact = {
         'Connect your agent': LABELS['agents'][index],
         '← Connect your agent': '← ' + LABELS['agents'][index],
@@ -106,14 +121,6 @@ def translate_reader(document, translate, lang):
                 element.set(attr, phrase(element.get(attr)))
         if element.tag == 'meta' and element.get('name') == 'description':
             element.set('content', phrase(element.get('content')))
-        if element.get('href', '').startswith('https://github.com/Micheal024-WiCi/tech_blog/issues/new?'):
-            url = urlsplit(element.get('href'))
-            params = []
-            for key, value in parse_qsl(url.query, keep_blank_values=True):
-                if key == 'body':
-                    value = phrase(value).replace(SITE + '#', SITE + lang + '/#')
-                params.append((key, value))
-            element.set('href', urlunsplit(url._replace(query=urlencode(params))))
         if element.get('download') in ('report.md','replay.py','replay-example.json'):
             prefix, encoded = element.get('href').split(',', 1)
             raw = b64decode(encoded).decode('utf-8')
@@ -147,6 +154,7 @@ def translate_reader(document, translate, lang):
         for child in children:
             child.tail = phrase(child.tail)
 
+    localize_issues(document, lang, phrase)
     walk(document)
 
 
@@ -166,19 +174,27 @@ def publish(source, root, out):
     if os.environ.get('INFERSSD_COLLECT_TRANSLATIONS') == '1':
         (out / 'messages.json').write_text(json.dumps(collect(source), ensure_ascii=False, indent=2), encoding='utf-8')
         return
-    for lang in LANGUAGES:
+    # The unqualified entry is a complete English reader even when opened offline.
+    # Explicit language URLs always win over the saved preference.
+    for directory in ('', *LANGUAGES):
+        lang = directory or LANGUAGES[0]
         doc = prepare(source)
         doc.set('lang', lang)
-        folder = out
-        if lang != 'zh-CN':
+        if not directory:
+            doc.set('data-default-entry', '')
+        folder = out / directory
+        folder.mkdir(exist_ok=True)
+        if lang != SOURCE_LANGUAGE:
             catalog = json.loads((root/'locales'/f'{lang}.json').read_text(encoding='utf-8'))
             translate_reader(doc, catalog.__getitem__, lang)
-            folder = out / lang
-            folder.mkdir(exist_ok=True)
+        else:
+            localize_issues(doc, lang)
+        doc.get_element_by_id('language').find(f'option[@value="{lang}"]').set('selected', 'selected')
         head = doc.find('head')
         for available in LANGUAGES:
-            suffix = '' if available == 'zh-CN' else available + '/'
-            head.append(html.Element('link', rel='alternate', hreflang=available, href=SITE+suffix))
-        head.append(html.Element('link', rel='canonical', href=SITE+('' if lang=='zh-CN' else lang+'/')))
-        export_docs(doc, folder, head.find('link[@rel="canonical"]').get('href'))
+            head.append(html.Element('link', rel='alternate', hreflang=available, href=SITE+available+'/'))
+        head.append(html.Element('link', rel='alternate', hreflang='x-default', href=SITE))
+        canonical = SITE + lang + '/'
+        head.append(html.Element('link', rel='canonical', href=canonical))
+        export_docs(doc, folder, canonical)
         (folder/'index.html').write_text(html.tostring(doc, encoding='unicode', doctype='<!doctype html>'), encoding='utf-8')

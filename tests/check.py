@@ -4,6 +4,7 @@ from pathlib import Path
 from io import BytesIO, StringIO
 from unittest.mock import patch
 from contextlib import redirect_stdout
+from urllib.parse import parse_qs, urlsplit
 import base64
 import json
 import re
@@ -13,7 +14,8 @@ from zipfile import ZipFile
 from lxml import html
 
 ROOT = Path(__file__).resolve().parents[1]
-src = (ROOT / 'dist/index.html').read_text('utf-8')
+# Only the source edition embeds the original, untranslated example files.
+src = (ROOT / 'dist/zh-CN/index.html').read_text('utf-8')
 body = src.split('<script>')[0]
 ids = re.findall(r'\bid="([^"]+)"', body)
 assert len(ids)==len(set(ids)), 'duplicate IDs'
@@ -48,11 +50,18 @@ with ZipFile(bundle) as z:
         assert z.read(prefix + name) == (parent/name).read_bytes()
     route_map = z.read(prefix + 'references/map.md').decode()
     assert all(f'#c{i:02}-{path}' in route_map for i in range(8) for path in ('start','source'))
-for lang, path in [('zh-CN', 'index.html'), *[(code, f'{code}/index.html') for code in ('en', 'ja', 'fr', 'ko')]]:
+languages = ['en', 'zh-CN', 'ja', 'fr', 'ko']
+site = 'https://micheal024-wici.github.io/tech_blog/'
+for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code in languages]]:
     page = ROOT/'dist'/path
     rendered = page.read_text('utf-8')
     document = html.document_fromstring(rendered, parser=html.HTMLParser(huge_tree=True))
     assert document.get('lang') == lang
+    assert ('data-default-entry' in document.attrib) == (path == 'index.html')
+    assert document.xpath('//select[@id="language"]/option/@value') == languages
+    assert document.xpath('//select[@id="language"]/option[@selected]/@value') == [lang]
+    assert document.xpath('//link[@rel="alternate"]/@hreflang') == [*languages, 'x-default']
+    assert document.xpath('//link[@rel="alternate"]/@href') == [*(site + code + '/' for code in languages), site]
     assert len(document.xpath('//*[@id="home" or @class="lesson"]//*[@data-coach]')) == 9
     for client in ('deepseek-harness', 'opencode', 'claude-code'):
         assert document.get_element_by_id('agent-'+client).xpath('.//button[@data-coach="install"]')
@@ -74,6 +83,9 @@ for lang, path in [('zh-CN', 'index.html'), *[(code, f'{code}/index.html') for c
     variants = {f'c{i:02}-{name}' for i in range(8) for name in ('start','source')}
     assert set(editions) == articles | variants
     canonical = document.xpath('//link[@rel="canonical"]/@href')[0]
+    assert canonical == site + lang + '/'
+    issue = document.xpath('//*[@id="c04"]//a[contains(@href,"/issues/new?")]/@href')[0]
+    assert canonical + '#c04' in parse_qs(urlsplit(issue).query)['body'][0]
     index = (page.parent/'llms.txt').read_text('utf8')
     full = (page.parent/'llms-full.txt').read_text('utf8')
     for key, content in editions.items():
@@ -119,7 +131,6 @@ for lang, path in [('zh-CN', 'index.html'), *[(code, f'{code}/index.html') for c
     assert document.xpath('//*[@id="c07-journal"]//a[@href="#contribute-4"]')
     assert 'wici-ai/inferssd/blob/main/CONTRIBUTING.md' not in rendered
     assert not document.xpath('//*[@id="platform" or @data-platform]'), lang
-    assert len(document.xpath('//select[@id="language"]/option')) == 5
     assert '⟦' not in rendered and '⟫' not in rendered, lang
     assert 'ANTHROPIC_BASE_URL=http://127.0.0.1:8080' in rendered
     assert "$env:ANTHROPIC_BASE_URL = 'http://127.0.0.1:8080'" in rendered

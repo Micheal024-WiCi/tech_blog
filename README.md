@@ -1,49 +1,59 @@
-# InferSSD 贡献者教程
+# InferSSD Contributor Guide
 
-[在线阅读](https://micheal024-wici.github.io/tech_blog/) · [接入 Agent](https://micheal024-wici.github.io/tech_blog/#agents) · [贡献指南](CONTRIBUTING.md) · [InferSSD 主仓库](https://github.com/wici-ai/inferssd)
+**English** · [简体中文](README.zh-CN.md) · [日本語](https://micheal024-wici.github.io/tech_blog/ja/) · [Français](https://micheal024-wici.github.io/tech_blog/fr/) · [한국어](https://micheal024-wici.github.io/tech_blog/ko/)
 
-用一台普通电脑，怎样运行比内存更大的模型？从同一个缓存问题出发，两条路线都可以从第 00 章开始。每章还能展开完整的 macOS、Windows 和 Linux 实操。
+[Read the guide](https://micheal024-wici.github.io/tech_blog/en/) · [Connect your agent](https://micheal024-wici.github.io/tech_blog/en/#agents) · [Contribute](https://micheal024-wici.github.io/tech_blog/en/#contribute) · [InferSSD on GitHub](https://github.com/wici-ai/inferssd)
 
-初次使用可以先看[入门指南](https://micheal024-wici.github.io/tech_blog/#quickstart)，跟着[安装与启动](docs/guide/install.md)、[模型和客户端](docs/guide/usage.md)、[本地 API](docs/guide/api.md)完成一次对话。了解引擎可读 [SSD 按需读取](docs/guide/features.md)与[专家缓存和设备调度](docs/guide/scheduling.md)。遇到问题可查[命令与接口](docs/guide/reference.md)和[排查步骤](docs/guide/troubleshooting.md)。
+How can a computer run a model larger than its memory? Follow a request from a local chat to the expert weights on the SSD. Each of the eight chapters ends with a contribution exercise, from checking a report to responding to a pull request review.
 
-每章都在贡献笔记前讲解一项内核行为。[八章内核对照索引](https://micheal024-wici.github.io/tech_blog/#compare)可以按问题跳读。试试[第 02 章的权重复用](https://micheal024-wici.github.io/tech_blog/#c02-kernel)、[第 04 章的读取时间轴](https://micheal024-wici.github.io/tech_blog/#c04-kernel)和[第 05 章的 CPU / GPU 调度](https://micheal024-wici.github.io/tech_blog/#c05-kernel)。[C++17 示例](examples/compare_placement.cpp)用 InferSSD 代价模型复核后两项，无需模型和显卡。
+## Get started
 
-- [零基础体验](https://micheal024-wici.github.io/tech_blog/#c00-start)　用四张纸理解按需读取。跟着八个问题拆解一次对话，学会为下一位读者改好一处说明。浏览器即可。
-- [源码研究](https://micheal024-wici.github.io/tech_blog/#c00-source)　从 InferSSD 已合并的缓存 PR 追到真实估算函数，给三层输入写一个回归测试，验证它能发现一字节的误差。仅需 Git 和 Python 3.12。
-- [贡献笔记](https://micheal024-wici.github.io/tech_blog/#c07-journal)　按路线在浏览器里保存和整理八章证据，导出 Markdown 草稿。真实问题先查重，教学样例请留在本地。
+[First steps](https://micheal024-wici.github.io/tech_blog/en/#quickstart) includes a cache experiment you can run in the browser without downloading a model. For your first local chat, [install InferSSD](https://micheal024-wici.github.io/tech_blog/en/#install), [load a model](https://micheal024-wici.github.io/tech_blog/en/#usage) and [call the API](https://micheal024-wici.github.io/tech_blog/en/#api). The guide covers macOS, Windows and Linux.
 
-| 章节 | 实践 | 贡献练习 |
+- [Start from scratch](https://micheal024-wici.github.io/tech_blog/en/#c00-start) with four slips of paper. Use the eight experiments to draft a documentation improvement.
+- [Investigate the code](https://micheal024-wici.github.io/tech_blog/en/#c00-source) by tracing a merged change to the cache budget calculation. With Git and Python 3.12, you can test for a one-byte error without a GPU.
+- [Review your notes](https://micheal024-wici.github.io/tech_blog/en/#c07-journal) and export evidence for a PR as Markdown. Check for an existing issue before submitting a real fix. Keep practice submissions local.
+
+## Chapters
+
+| Chapter | Experiment | Contribution exercise |
 | --- | --- | --- |
-| [00 下载前做判断](docs/chapters/00-readiness.md) | 估算存储空间 | 选题和查重 |
-| [01 第一次对话](docs/chapters/01-first-chat.md) | 启动服务 | 写出可复现的反馈 |
-| [02 可重放的请求](docs/chapters/02-replay.md) | 重放 API 请求 | 最小复现 |
-| [03 从路由到文件](docs/chapters/03-routing.md) | 计算文件偏移 | 限定改动范围 |
-| [04 一次缓存未命中](docs/chapters/04-cache-miss.md) | 比较两种容量 | 补充失败用例 |
-| [05 权重在哪里计算](docs/chapters/05-placement.md) | 核对运行后端 | 列出验证边界 |
-| [06 读懂请求耗时](docs/chapters/06-timing.md) | 统计不同阶段吞吐 | 审核性能证据 |
-| [07 结课实验与 PR](docs/chapters/07-contribution.md) | 完成对照实验 | 提交补丁并回应评审 |
+| [00 Plan your download](https://micheal024-wici.github.io/tech_blog/en/#c00) | Estimate the storage needed | Choose a topic and check for duplicates |
+| [01 Your first local chat](https://micheal024-wici.github.io/tech_blog/en/#c01) | Start the server | Write a reproducible report |
+| [02 Replay a request](https://micheal024-wici.github.io/tech_blog/en/#c02) | Replay one API call | Isolate a minimal example |
+| [03 From routing to file offsets](https://micheal024-wici.github.io/tech_blog/en/#c03) | Locate expert weights | Define the scope of a change |
+| [04 Walk through a cache miss](https://micheal024-wici.github.io/tech_blog/en/#c04) | Compare two cache sizes | Add a failing test |
+| [05 Where expert weights are used](https://micheal024-wici.github.io/tech_blog/en/#c05) | Identify the execution backend | Document what you tested |
+| [06 Measure request latency](https://micheal024-wici.github.io/tech_blog/en/#c06) | Separate the stages of a request | Review performance claims |
+| [07 Final experiment and PR](https://micheal024-wici.github.io/tech_blog/en/#c07) | Run a controlled comparison | Submit a patch and respond to review |
 
-[客户端部署目录](docs/agents/index.md)收录 16 个入口。Gemini CLI、Antigravity 和 Cursor 的面板连接仍标记为即将支持。具体实测范围见[验证记录](docs/verification.md)。
+## Explore the engine
 
-## 用 AI 陪我学
+Read about [on-demand SSD reads](https://micheal024-wici.github.io/tech_blog/en/#features) and [expert caching and placement](https://micheal024-wici.github.io/tech_blog/en/#scheduling). The [chapter index](https://micheal024-wici.github.io/tech_blog/en/#compare) links each question to source code and an experiment. Try [weight reuse](https://micheal024-wici.github.io/tech_blog/en/#c02-kernel), [the read timeline](https://micheal024-wici.github.io/tech_blog/en/#c04-kernel) and [CPU/GPU placement](https://micheal024-wici.github.io/tech_blog/en/#c05-kernel). The [C++17 example](examples/compare_placement.cpp) reproduces the cost calculations for the last two without a GPU or a model.
 
-每页顶栏的「在 AI 中打开」支持讲解、实操和排错。选助手前可检查将放入外部链接的提问。内容取自公开教材，不读取笔记、实验报告或自填进度。「复制并打开 ChatGPT」先备份当前提问到剪贴板，再打开预填链接。发送前请核对首行的页面和任务。若出现其他草稿，先保存草稿，再粘贴刚复制的提问。浏览器禁止复制时可手动复制选中文字，再点「打开 ChatGPT」。可从[课程索引](https://micheal024-wici.github.io/tech_blog/llms.txt)读取单页或分路线的材料，也可查阅[完整文本](https://micheal024-wici.github.io/tech_blog/llms-full.txt)。每种语言分别生成，练习分支文件省去折叠的参考答案。
+The [client directory](https://micheal024-wici.github.io/tech_blog/en/#agents) covers 16 entries. The app panel lists Gemini CLI, Antigravity and Cursor as coming soon. See the [verification notes](https://micheal024-wici.github.io/tech_blog/en/#check), [CLI and API reference](https://micheal024-wici.github.io/tech_blog/en/#reference) and [troubleshooting guide](https://micheal024-wici.github.io/tech_blog/en/#troubleshooting).
 
-在首页或任一章点「用 AI 陪我学」，选择章节和路线，预览任务后复制给常用助手。可手填一行脱敏进度，网站不会读取笔记来拼接提示。第 00、04、07 章有入门和源码两套专门题卡，其余五章按小节导读。只用聊天框就可以试。
+## Study with AI
 
-想持续用同一套提示规则，可在弹窗展开「安装学习 Skill」，或者从仓库复制 [learn-inferssd](skills/learn-inferssd/SKILL.md) 所在的整个目录。构建产物为 `dist/learn-inferssd.zip`。先查看内容，在独立练习项目中解压，避免覆盖已有文件。
+Use **Open in AI** to get an explanation, work through a task or troubleshoot a step. Review the prompt before choosing a service. External links include public material only. The guide leaves out notes, reports and progress you type. **Copy and open ChatGPT** copies the prompt before opening the link. Check the first line before sending. If another draft appears, save it first and paste the copied prompt. If the browser blocks copying, copy the selected text manually.
 
-| 客户端 | 项目内的入口文件 |
+The [course index](https://micheal024-wici.github.io/tech_blog/en/llms.txt) links to individual pages and exercises. [Full text](https://micheal024-wici.github.io/tech_blog/en/llms-full.txt) is also available. Each language has its own exports. Exercise files omit the expandable solutions.
+
+The tutor on the home page and in each chapter lets you choose a track and copy a task. Optionally add a short progress note with private details removed. Chapters 00, 04 and 07 have dedicated task cards for both tracks. The other chapters offer guided reading.
+
+For repeated sessions, download `learn-inferssd.zip` from the tutor or copy the entire folder containing [SKILL.md](skills/learn-inferssd/SKILL.md). Inspect the files before unpacking them in a separate practice project. Avoid overwriting existing files.
+
+| Client | Entry point in the practice project |
 | --- | --- |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) | `.agents/skills/learn-inferssd/SKILL.md` |
 | [OpenCode](https://opencode.ai/docs/skills/) | `.agents/skills/learn-inferssd/SKILL.md` |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/learn-inferssd/SKILL.md` |
 
-启用客户端的本地技能支持，在练习项目新开会话，输入「请用 learn-inferssd 带我做第 04 章零基础体验，只问第一步」。如果直接拿到答案，检查是否载入技能和题卡。客户端负责权限控制，建议限制在练习目录内并关闭写入和执行。发给云模型前请删除私人内容。要卸载时移走本次加入的 `learn-inferssd` 目录并重开会话。
+Enable local skills in your client and start a new conversation. Try “Use learn-inferssd to guide me through chapter 04 from scratch. Ask only the first question.” If the assistant gives away the answer, check that it loaded the Skill and the task card. Limit access to the practice folder, disable writes and command execution, and remove personal information before using cloud services. To uninstall, remove the directory you added and start a new conversation.
 
-## 在本地阅读
+## Preview locally
 
-使用 Python 3.12，在仓库根目录的虚拟环境中运行以下命令。使用 macOS 或 Linux 时可将 `python` 换成 `python3`。
+Run these commands in a Python 3.12 virtual environment at the repository root. Use `python3` if needed on macOS or Linux.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -52,14 +62,14 @@ python tests/check.py
 python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-打开 [本地预览](http://127.0.0.1:8000/)，也可以直接打开 `dist/index.html`。静态页面不需要运行推理服务。模型、练习记录与报告保留在读者设备上。清除浏览器数据会清掉勾选和笔记，请先导出草稿。
+Open the [local preview](http://127.0.0.1:8000/) or `dist/index.html`. The reader starts in English and remembers your choice in the language menu. Direct links to [English](http://127.0.0.1:8000/en/) and [简体中文](http://127.0.0.1:8000/zh-CN/) always open that edition. Reading requires no inference server. Export notes before clearing browser data, which removes saved notes and exercise progress.
 
-## 贡献与发布
+## Contribute and publish
 
-教程文档、示例和阅读器的修改请向本仓库提交。引擎问题请按 [InferSSD 贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)处理。
+Submit tutorial, example and reader changes to this repository. See the [contribution instructions](CONTRIBUTING.md) for local checks and the [InferSSD contribution guide](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md) for engine changes.
 
-[Pages 工作流](.github/workflows/pages.yml)在 PR 上执行构建和测试，合入 main 并通过检查后才部署。发布目录只含生成的阅读页。
+The [Pages workflow](.github/workflows/pages.yml) builds and tests pull requests. After checks pass on `main`, it publishes the generated site.
 
-## 授权
+## License
 
-教程文字与代码沿用 [Apache-2.0](LICENSE)。引擎资料及相关许可见 [NOTICE](NOTICE)。[应用面板截图](docs/assets/agent-panel.png)来自 WiCi Infer，用于说明操作与识别客户端，图中商标、图标和产品名称归各自权利人所有。仓库不分发模型、客户端或完整的引擎源码。
+The guide and its code are licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) for engine references and related licenses. The [WiCi Infer panel screenshot](docs/assets/agent-panel.png) illustrates the interface and helps readers identify clients. Trademarks, icons and product names belong to their respective owners. This repository does not distribute models, clients or the full engine source.
