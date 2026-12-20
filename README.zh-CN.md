@@ -27,6 +27,12 @@
 
 [客户端部署目录](docs/agents/index.md)收录 16 个入口。Gemini CLI、Antigravity 和 Cursor 的面板连接仍标记为即将支持。具体实测范围见[验证记录](docs/verification.md)。
 
+## 图片与视频
+
+[准备环境](docs/guide/media.md) · [图片识别](docs/guide/image-read.md) · [视频理解](docs/guide/video-read.md) · [图片生成](docs/guide/image-gen.md) · [视频生成](docs/guide/video-gen.md)
+
+InferSSD 加载 Qwen3-VL 识别图片和按顺序提取的视频帧。图片生成通过 InferSSD 转发到本机 SD-Turbo，视频生成用 stable-diffusion.cpp 单独运行 Wan。每次只准备一条路线所需的模型。
+
 ## 用 AI 陪我学
 
 默认推荐 **WiCi Infer**。在 macOS 或 Windows 上加载模型，也可以在同一台电脑上[启动 InferSSD CLI](https://micheal024-wici.github.io/tech_blog/zh-CN/#install)。点击「在 AI 中打开」，选好练习或小节后核对任务和本机端口。「发送到本机模型」会打开本机聊天页并立即提问，任务可能保留在浏览器历史中。「打开空白对话」不会发送任务。

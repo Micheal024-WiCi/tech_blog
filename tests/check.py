@@ -19,7 +19,7 @@ src = (ROOT / 'dist/zh-CN/index.html').read_text('utf-8')
 body = src.split('<script>')[0]
 ids = re.findall(r'\bid="([^"]+)"', body)
 assert len(ids)==len(set(ids)), 'duplicate IDs'
-assert src.count('<article ')==37
+assert src.count('<article ')==42
 assert src.count('class="task"')==8 and src.count('type="checkbox"')==24
 assert src.count('class="assignment"')==8 and src.count('class="model-setup"')==10
 assert not re.search(r'(?i)(?:[A-Z]:[\\/](Users|Windows|home|运营)|file:///|ghp_\w{12,}|github_pat_\w{12,}|sk-\w{18,})',src)
@@ -27,7 +27,7 @@ assert not re.search(r'<!-- (?:os:|endos|service|setup)|EXTRAJS|EXTRACSS',src)
 for target in re.findall(r'href="#([^"]+)"', body):
     assert target in ids, target
 pages = re.findall(r'/tech_blog/edit/main/([^"]+)"',body)
-assert len(set(pages))==37
+assert len(set(pages))==42
 for p in pages:
     assert (ROOT/p).is_file(), p
 downloads = re.findall(r'download="([^"]+)" href="data:text/plain;base64,([^"]+)"',body)
@@ -76,9 +76,27 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
             assert prompt == (skill/f'references/tasks/{key}.md').read_text('utf8').strip()
         else:
             assert prompt != (skill/f'references/tasks/{key}.md').read_text('utf8').strip()
-    assert len(document.xpath('//article')) == 37
+    assert len(document.xpath('//article')) == 42
     editions = json.loads(document.get_element_by_id('public-docs').text)
-    assert len(document.xpath('//details[@class="guide-group"]//a')) == 8
+    assert len(document.xpath('//details[@class="guide-group"]//a')) == 13
+    media = {
+        'media': ['imageio-ffmpeg', 'media.py --help'],
+        'image-read': ['--mmproj models/mmproj-F16.gguf', 'media.py image', 'modalities.vision'],
+        'video-read': ['media.py video --reverse', 'video_url', '#image-read-2'],
+        'image-gen': ['--image-gen-url http://127.0.0.1:18962', 'media.py generate', 'SD-Turbo'],
+        'video-gen': ['-M vid_gen', '--video-frames 13', 'frames/frame_%03d.png', 'media.py pack'],
+    }
+    assert document.xpath('//div[@class="guide-shortcuts"]/a[@href="#media"]')
+    assert document.xpath('//details[.//a[@href="#media"]]//a/@href') == ['#'+key for key in media]
+    for key, markers in media.items():
+        assert all(token in editions[key] for token in markers), (lang, key)
+        assert 'examples/media.py)' in editions[key]
+        article = document.get_element_by_id(key)
+        download, = article.xpath('.//a[@download="media.py"]/@href')
+        assert base64.b64decode(download.split(',',1)[1]) == (ROOT/'examples/media.py').read_bytes()
+        code = re.findall(r'```\w+\n(.*?)\n```', (ROOT/f'docs/guide/{key}.md').read_text('utf8'), re.S)
+        assert article.xpath('.//pre/code/text()') == [c+'\n' for c in code], (lang, key)
+    assert all(f'#{key})' in editions['media'] for key in list(media)[1:])
     articles = set(document.xpath('//article/@id'))
     variants = {f'c{i:02}-{name}' for i in range(8) for name in ('start','source')}
     assert set(editions) == articles | variants
@@ -168,4 +186,4 @@ for slots in (2,3):
 summary = subprocess.check_output([sys.executable,'examples/summarize.py','examples/timing-example.csv'],cwd=ROOT,text=True)
 assert summary.count('last128_tok_s: 8.00')==2
 json.loads((ROOT/'examples/replay-example.json').read_text('utf-8'))
-print('Five languages, 37 pages, engine comparison, 8 dual-path lessons, links, downloads and fixtures OK')
+print('Five languages, 42 pages, media guides, engine comparison, 8 dual-path lessons, links, downloads and fixtures OK')

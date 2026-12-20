@@ -215,6 +215,13 @@ td {border-top: 1px solid #eaeaec}
 .bar button:hover, .lab button:hover {border-color: #aca4cf; color: var(--link)}
 pre {padding: 15px 16px; line-height: 1.65; tab-size: 4; font-size: 13.5px}
 pre code {font-size: inherit}
+:is(#media, #image-read, #video-read, #image-gen, #video-gen) pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#media tbody td:first-child {font-weight: 600}
+#media tbody td:nth-child(3) {font-variant-numeric: tabular-nums}
+#media a[download], :is(#image-read, #video-read, #image-gen, #video-gen) a[download] {font-weight: 600}
 .platform-note {margin: 18px 0 16px}
 .os-tag {margin: 0; display: flex; width: fit-content; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 5px; background: var(--lilac); font-size: 12px; font-weight: 600; color: var(--link)}
 .os-tag + .code, .os-tag + p {margin-top: 9px}
@@ -573,6 +580,7 @@ body:has(#coach[open]) {overflow:hidden}
 @media (max-width:540px) {
   .guide-shortcuts {display:grid; grid-template-columns:repeat(2,minmax(0,1fr))}
   .guide-shortcuts a {height:100%; text-align:center}
+  .guide-shortcuts a:last-child:nth-child(odd) {grid-column:1 / -1}
 }
 
 /* Local tutoring uses the reader's static course material. */

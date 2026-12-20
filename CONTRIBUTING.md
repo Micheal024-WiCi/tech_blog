@@ -10,6 +10,7 @@
 - `docs/agents/` 每个客户端一份文档。公共的服务准备说明来自 `index.md`。保留系统标记和共享说明占位符。
 - `skills/learn-inferssd/` 是学习助教的源文件。维护者将章节练习改写为独立题面放在 `references/tasks/`，把提示与核对依据单独放入 `references/review/` 的同名文件。网页和 ZIP 共用题面。修改时同步复核对应章节及四种译文，避免复制选项序号、折叠答案和读者笔记。`scripts/coach.py` 只打包列出的文本文件。安装包和提示带有相同的内容指纹，便于核对版本。
 - `examples/` 放练习与脱敏示例。`theme/` 控制样式和交互，`scripts/` 负责构建。不要手动提交 `dist/`。
+- 修改图片与视频实验时，在[示例环境](docs/guide/media.md)中运行 `python tests/media_lab.py`。它模拟本机 API，实际编码并解码 PNG 和 MP4，检查帧序和输出文件保护。模型效果需要另外实测。
 - `locales/` 保存英语、日语、法语和韩语。以中文原文为键，更新受影响的译文，并保留 `⟦0⟧` 等内联元素占位符。可设置 `INFERSSD_COLLECT_TRANSLATIONS=1` 后执行构建，在 `dist/messages.json` 查找当前需要翻译的文案。查看译文时取消该环境变量，再重新构建。
 - 运行时、模型和设备兼容性问题请查阅 [InferSSD 的流程](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)。
 

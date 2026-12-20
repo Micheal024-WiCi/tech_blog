@@ -27,3 +27,5 @@ macOS 和 Windows 用户可以安装 WiCi Infer，选择并下载一个适合设
 先重放一次请求，记录预期和实际，再用源码测试复核一个边界。最后用同一份证据写草稿，已解决的问题留作学习笔记。
 
 [重放请求](../chapters/02-replay.md#c02-2) · [源码研究](../chapters/00-readiness.md#c00-source) · [整理 PR 草稿](../chapters/07-contribution.md#c07-journal)
+
+[图片与视频](media.md) · [图片识别](image-read.md) · [视频理解](video-read.md) · [图片生成](image-gen.md) · [视频生成](video-gen.md)

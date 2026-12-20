@@ -48,3 +48,5 @@ print(result.get("usage"))
 预期看到 5 和用量记录。一个可见数字可能对应多个 token。若列表为空或有多个条目，先确认要用的服务与模型。保留模型 ID、时间、请求和脱敏后的结果。
 
 [保存复现记录](../chapters/02-replay.md#c02-2) · [常见问题](troubleshooting.md)
+
+[图片与视频](media.md) · [图片识别](image-read.md) · [视频理解](video-read.md) · [图片生成](image-gen.md) · [视频生成](video-gen.md)

@@ -8,6 +8,10 @@ How can a computer run a model larger than its memory? Follow a request from a l
 
 ## Get started
 
+[Images and video](https://micheal024-wici.github.io/tech_blog/en/#media) · [Read an image](https://micheal024-wici.github.io/tech_blog/en/#image-read) · [Read video frames](https://micheal024-wici.github.io/tech_blog/en/#video-read) · [Generate an image](https://micheal024-wici.github.io/tech_blog/en/#image-gen) · [Generate a video](https://micheal024-wici.github.io/tech_blog/en/#video-gen)
+
+The media lab uses InferSSD with Qwen3-VL for images and ordered frames. For image generation InferSSD forwards requests to a local SD-Turbo server. The Wan video exercise runs separately in stable-diffusion.cpp.
+
 [First steps](https://micheal024-wici.github.io/tech_blog/en/#quickstart) includes a cache experiment you can run in the browser without downloading a model. For your first local chat, [install InferSSD](https://micheal024-wici.github.io/tech_blog/en/#install), [load a model](https://micheal024-wici.github.io/tech_blog/en/#usage) and [call the API](https://micheal024-wici.github.io/tech_blog/en/#api). The guide covers macOS, Windows and Linux.
 
 - [Start from scratch](https://micheal024-wici.github.io/tech_blog/en/#c00-start) with four slips of paper. Use the eight experiments to draft a documentation improvement.

@@ -32,6 +32,7 @@ ids.update({f'agents/{slug}.md': f'agent-{slug}' for slug,*_ in CLIENTS})
 guide_groups = [
     ('入门指南', 'start-icon', ('quickstart', 'install')),
     ('使用 InferSSD', 'terminal', ('usage', 'api')),
+    ('图片与视频', 'media-icon', ('media', 'image-read', 'video-read', 'image-gen', 'video-gen')),
     ('核心功能', 'layers', ('features', 'scheduling')),
     ('参考资料', 'lookup', ('reference', 'troubleshooting')),
 ]
@@ -125,6 +126,7 @@ def page(f,id,title,subtitle,kicker):
         hero += '''<div class="guide-shortcuts">
           <a href="#quickstart">快速开始 →</a>
           <a href="#api">调用本地 API</a>
+          <a href="#media">图片与视频</a>
           <a href="#features">内核功能</a>
           <a href="#reference">命令速查</a>
         </div>'''

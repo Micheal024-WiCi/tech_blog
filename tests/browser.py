@@ -266,6 +266,46 @@ def check_local_study(browser, root):
     print('Local study, explicit send, port validation, materials and copy fallback OK')
 
 
+def check_media(browser, root):
+    page = browser.new_page(viewport={'width': 360, 'height': 780})
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.add_init_script("""Object.defineProperty(navigator, 'clipboard', {value: {
+        writeText: async text => window.copied = text
+    }})""")
+    for lang in ('en', 'zh-CN', 'ja', 'fr', 'ko'):
+        base = root + lang + '/'
+        page.goto(base + '#home')
+        page.locator('.guide-shortcuts a[href="#media"]').click()
+        expect(page.locator('#media')).to_be_visible()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), lang
+        with page.expect_download() as capture:
+            page.locator('#media a[download="media.py"]').click()
+        assert capture.value.path().read_bytes() == (Path(__file__).parents[1]/'examples/media.py').read_bytes()
+        for key, marker in (('image-read', '--mmproj'), ('video-read', '--reverse'),
+                            ('image-gen', '--image-gen-url'), ('video-gen', '-M vid_gen')):
+            page.goto(base + '#media')
+            page.locator(f'#media td:first-child a[href="#{key}"]').click()
+            page.reload()
+            expect(page.locator(f'#{key}')).to_be_visible()
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), (lang,key)
+            block = page.locator(f'#{key} .code').filter(has_text=marker)
+            block.locator('button').click()
+            assert page.evaluate('window.copied') == block.locator('code').text_content()
+            page.goto(base + '#' + key + ('-3' if key == 'image-gen' else '-2'))
+            page.locator('#open-ai').click()
+            preview = page.locator('#ai-preview').input_value()
+            assert marker in preview and 'data:text/' not in preview, (lang,key)
+            page.keyboard.press('Escape')
+    page.locator('#find').click()
+    page.locator('#keyword').fill('sd_turbo_q4_0')
+    page.locator('#keyword').press('Enter')
+    expect(page.locator('#image-gen')).to_be_visible()
+    page.close()
+    assert not errors, errors
+    print('Media links, script downloads, command copy, local AI prompts and mobile layout OK')
+
+
 def check_guides(browser, root):
     base = root + 'zh-CN/'
     reader = browser.new_page(viewport={'width': 360, 'height': 780})
@@ -437,7 +477,7 @@ def check(browser, base):
     page.locator('#app-query').fill('')
     expect(page.locator('#app-count')).to_have_text('16 / 16')
     ids = page.locator('article').evaluate_all('items => items.map(el => el.id)')
-    assert len(ids)==37
+    assert len(ids)==42
     for key in ids:
         page.goto(base+'#'+key)
         page.reload()
@@ -528,6 +568,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
     try:
         base = f'http://127.0.0.1:{server.server_port}/tech_blog/'
         check_language_priority(browser, base)
+        check_media(browser, base)
         check_local_study(browser, base)
         check_guides(browser, base)
         check_coach(browser, base)
