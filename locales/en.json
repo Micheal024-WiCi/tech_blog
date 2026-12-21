@@ -1889,5 +1889,7 @@
   "先写下你的预测。下一步要观察哪个结果，才能判断预测是否成立？": "Write down your prediction. What result would let you check it?",
   "B 轮需要保留哪位已有专家？三槽比两槽多出的空位会改变什么？": "Which resident expert must stay in round B? What changes if the third slot is empty?",
   "分别写下 C 轮结束时两组缓存的成员。下一次请求 4 时，哪组需要重新读取？": "List the experts left in each cache after round C. Which cache must reload expert 4 on its next request?",
-  "教材提示": "Course hint"
+  "教材提示": "Course hint",
+  "正在加载教材…": "Loading lesson…",
+  "教材未加载完整，请刷新后重试。": "The lesson did not finish loading. Refresh and try again."
 }

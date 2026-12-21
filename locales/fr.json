@@ -1889,5 +1889,7 @@
   "先写下你的预测。下一步要观察哪个结果，才能判断预测是否成立？": "Notez votre prédiction. Quel résultat vous permettrait de la vérifier ?",
   "B 轮需要保留哪位已有专家？三槽比两槽多出的空位会改变什么？": "Quel expert déjà présent faut-il garder au tour B ? Que change le troisième emplacement libre ?",
   "分别写下 C 轮结束时两组缓存的成员。下一次请求 4 时，哪组需要重新读取？": "Notez les experts restants dans chaque cache après le tour C. Lequel devra relire l’expert 4 à sa prochaine utilisation ?",
-  "教材提示": "Indice du cours"
+  "教材提示": "Indice du cours",
+  "正在加载教材…": "Chargement du cours…",
+  "教材未加载完整，请刷新后重试。": "Le cours ne s’est pas chargé entièrement. Actualisez la page et réessayez."
 }

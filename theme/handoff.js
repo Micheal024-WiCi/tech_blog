@@ -273,9 +273,29 @@ scope.onchange = () => {
 destination.onclick = () => selectDestination(true, selectedIntent());
 external.onclick = () => selectDestination(false, selectedIntent());
 
-function openHandoff(article, path, intent, useExercise = true, heading = null) {
-  publicDocs ??= JSON.parse(q('#public-docs').textContent);
-  localTasks ??= JSON.parse(q('#kernel-tasks').textContent);
+const aiTrigger = q('#open-ai');
+aiTrigger.disabled = false;
+async function openHandoff(article, path, intent, useExercise = true, heading = null) {
+  // The reader runs before the embedded course materials finish streaming.
+  // Preserve an early click, but never open a stale task after navigation.
+  if (document.readyState === 'loading') {
+    const hash = location.hash;
+    aiTrigger.disabled = q('#coach-ai').disabled = true;
+    aiTrigger.setAttribute('aria-busy', 'true');
+    aiTrigger.querySelector('span').textContent = '正在加载教材…';
+    await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true}));
+    aiTrigger.disabled = q('#coach-ai').disabled = false;
+    aiTrigger.removeAttribute('aria-busy');
+    aiTrigger.querySelector('span').textContent = aiTrigger.getAttribute('aria-label');
+    if (location.hash !== hash || q('dialog[open]')) return;
+  }
+  try {
+    publicDocs ??= JSON.parse(q('#public-docs').textContent);
+    localTasks ??= JSON.parse(q('#kernel-tasks').textContent);
+  } catch {
+    alert('教材未加载完整，请刷新后重试。');
+    return;
+  }
   const slug = article.id;
   const section = path ? article.querySelector('[data-path="' + path + '"]') : null;
   const [intro, ...sections] = readingSections(publicDocs[slug]);
@@ -342,7 +362,7 @@ chatGPTCopy.onclick = async () => {
   chatGPTCopy.hidden = true;
   if (copied) chatGPTLink.click();
 };
-q('#open-ai').onclick = () => {
+aiTrigger.onclick = () => {
   const active = page.querySelector('.path:not([hidden])');
   // Explicit section links take priority even while the browser is still scrolling.
   const dest = document.getElementById(location.hash.slice(1));

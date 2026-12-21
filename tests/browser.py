@@ -4,7 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
 import re
-from threading import Thread
+from threading import Event, Thread
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright, expect
@@ -12,6 +12,17 @@ from playwright.sync_api import sync_playwright, expect
 
 class Site(SimpleHTTPRequestHandler):
     def do_GET(self):
+        if self.path == '/tech_blog/zh-CN/?slow':
+            data = (Path(self.directory)/'zh-CN/index.html').read_bytes()
+            split = data.index(b'id="public-docs"') + 512
+            self.send_response(200)
+            self.send_header('Content-Type','text/html; charset=utf-8')
+            self.send_header('Content-Length',str(len(data)))
+            self.end_headers()
+            self.wfile.write(data[:split])
+            self.server.finish_materials.wait(12)
+            self.wfile.write(data[split:])
+            return
         asset = re.fullmatch(r'/tech_blog/(assets/media/[a-z0-9-]+\.(?:png|mp4)|learn-inferssd\.zip|(?:(?:en|zh-CN|ja|fr|ko)/)?exercises/[\w-]+\.\w+)', urlsplit(self.path).path)
         if asset:
             self.path = '/' + asset[1]
@@ -274,6 +285,24 @@ def check_local_study(browser, root):
     page.close()
     assert not errors, errors
     print('Local study, explicit send, port validation, materials and copy fallback OK')
+
+
+def check_early_click(browser, root, server):
+    server.finish_materials = Event()
+    page = browser.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    try:
+        page.goto(root+'zh-CN/?slow#c04-start', wait_until='commit')
+        page.locator('#open-ai').click(timeout=6000)
+        expect(page.locator('#open-ai')).to_have_attribute('aria-busy','true',timeout=2500)
+    finally:
+        server.finish_materials.set()
+    expect(page.locator('#handoff')).to_be_visible()
+    expect(page.locator('#ai-preview')).to_have_value(re.compile('先让我比较 C 轮'))
+    assert not errors, errors
+    page.close()
+    print('One click during partial lesson delivery opens the correct prompt OK')
 
 
 def check_first_visit(browser, root):
@@ -677,6 +706,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
     try:
         base = f'http://127.0.0.1:{server.server_port}/tech_blog/'
         check_language_priority(browser, base)
+        check_early_click(browser, base, server)
         check_first_visit(browser, base)
         check_media(browser, base)
         check_local_study(browser, base)
