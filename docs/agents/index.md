@@ -51,10 +51,10 @@ irm https://github.com/wici-ai/inferssd/releases/latest/download/install.ps1 | i
 
 <!-- endos -->
 
-重新打开终端 A。以下为课程示例，首次运行会下载约 35 GB 的模型。已有模型可用第 01 章的 `-m` 命令指定文件。服务启动后保持终端 A 开启。
+在终端 A 按[版本检查](../guide/install.md#install-2)设置当前窗口的命令路径。首次运行下方命令会下载约 35.2 GB。已有模型可用第 01 章的 `-m` 命令指定文件。服务启动后保持终端 A 开启。
 
 ```console
-inferssd serve -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M --port 8080
+inferssd serve -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M --port 8080 --context 8192
 ```
 
 另开终端 B。等健康检查通过后，记录要用的模型 ID。

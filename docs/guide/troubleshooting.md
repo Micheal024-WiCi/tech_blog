@@ -5,19 +5,19 @@
 
 ## 找不到命令或磁盘空间不足
 
-重开终端，按安装器提示核对 PATH。下载中断先看模型目录所在的盘。空间不足时用 --model-dir 指向有余量的 SSD，确认分片都在同一目录。
+安装后新窗口找不到命令时，先在当前窗口恢复路径。下载中断时核对目标盘的可用空间，换盘可以用 --model-dir 指向另一块 SSD。
 
 [检查设备](../chapters/01-first-chat.md#c01-1) · [模型目录与分片检查](../chapters/01-first-chat.md#c01-2)
 
 **Windows · PowerShell**
 
-官方安装器提示成功，但重开终端后仍找不到命令，或路径含中文时启动器报找不到路径，可以让当前窗口直接使用已安装的程序。自定义安装时把第一行指向安装目录。先确认版本再继续，关闭窗口后需要重新设置。
+看到 Installed 却找不到命令或路径，请先执行下方整段。只修改当前窗口。自定义安装时核对第一行的安装目录。
 
 ```powershell
 $root = if ($env:INFERSSD_HOME) { $env:INFERSSD_HOME } else { Join-Path $env:LOCALAPPDATA 'inferssd' }
 $bin = Join-Path $root 'current\bin'
 $resources = Join-Path $root 'current\engine-resources.json'
-if (!(Test-Path (Join-Path $bin 'inferssd.exe')) -or !(Test-Path $resources)) {
+if (!(Test-Path -LiteralPath "$bin\inferssd.exe") -or !(Test-Path -LiteralPath $resources)) {
     throw 'Check the installation directory.'
 }
 $env:INFERSSD_RESOURCES = $resources
@@ -26,7 +26,16 @@ Get-Command inferssd
 inferssd --version
 ```
 
+**macOS / Linux · 终端**
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+inferssd --version
+```
+
 ## 服务连不上或启动失败
+
+下载时看到 0/2，表示两片都还没下完。检查窗口 A 的下载目录、网络和可用空间，保留临时文件。网络恢复后在原目录重试相同的命令。若只想先验证安装，停止当前下载后可改用[小模型试用](install.md#install-2)。
 
 先看启动终端。若端口已占用，核实已有进程或换到 8081，并同步修改客户端。若资源预算未通过，先释放其他负载或选择更小的兼容模型。健康检查成功后再测试对话。
 

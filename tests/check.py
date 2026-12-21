@@ -99,6 +99,30 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
             assert prompt != (skill/f'references/tasks/{key}.md').read_text('utf8').strip()
     assert len(document.xpath('//article')) == 42
     editions = json.loads(document.get_element_by_id('public-docs').text)
+    # New learners copy these blocks separately, in the same PowerShell window.
+    def commands(key):
+        return document.get_element_by_id(key).xpath('.//pre/code/text()')
+
+    install = commands('install')
+    activation, = [c for c in install if 'Get-Command inferssd' in c]
+    assert all(s in activation for s in ('current\\bin', 'INFERSSD_RESOURCES',
+                                         '$env:Path', 'inferssd --version')), lang
+    assert activation in commands('troubleshooting')
+    assert any(c.startswith(activation) for c in commands('c01'))
+    steps = ['install.ps1', 'Get-Command inferssd', 'SmolLM2-135M-Instruct-GGUF',
+             'Qwen4-35B-A3B-GGUF', 'Invoke-RestMethod', 'Reply with the word hello.']
+    positions = [next(i for i, c in enumerate(install) if token in c) for token in steps]
+    assert positions == sorted(positions), lang
+    agent_ids = document.xpath('//article[starts-with(@id, "agent-")]/@id')
+    assert len(agent_ids) == 16
+    for key in ('install', 'c01', *agent_ids):
+        assert any('serve -hf unsloth/Qwen4-' in c and '--context 8192' in c
+                   for c in commands(key)), (lang, key)
+    local = [c for c in commands('c01') if 'serve -m ' in c and '23664328800' in c]
+    assert len(local) == 2 and all('GGUF--UD-Q4_K_M' in c and '11520258240' in c
+                                   and 'GGUF/UD-Q4_K_M' in c.replace('\\', '/') for c in local)
+    for token in ('Get-Command inferssd', 'SmolLM2-135M-Instruct-GGUF', 'Invoke-RestMethod'):
+        assert token in editions['install'], (lang, token)
     prefix = ('../' if page.parent != ROOT/'dist' else '') + 'assets/media/'
     for key, names in samples.items():
         article = document.get_element_by_id(key)

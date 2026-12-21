@@ -56,6 +56,8 @@ paths = {slug: 'docs/'+path for path,slug in ids.items()}
 
 def link(m):
     f=m[1]
+    if f.startswith('http://127.0.0.1:'):
+        return f'{m[0]} target="_blank" rel="noopener noreferrer"'
     if f.startswith(('http://','https://','#')):
         return m[0]
     if f.startswith('../assets/media/'):

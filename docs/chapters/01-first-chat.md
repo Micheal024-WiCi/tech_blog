@@ -166,6 +166,7 @@ curl -fsSL https://github.com/wici-ai/inferssd/releases/latest/download/install.
 ```
 
 ```sh
+export PATH="$HOME/.local/bin:$PATH"
 inferssd --version
 lsof -nP -iTCP:8080 -sTCP:LISTEN
 ```
@@ -176,7 +177,7 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN
 
 **Windows · PowerShell**
 
-安装后按提示重新打开 PowerShell。若版本命令找不到程序或路径，先按下方指南恢复当前窗口的命令入口。
+安装完成后留在同一个 PowerShell 窗口。出现 Installed 后执行第二段，确认命令指向安装包内的 inferssd.exe。换窗口时只需再运行第二段。
 
 [Windows 命令行排障](../guide/troubleshooting.md#troubleshooting-1)
 
@@ -185,6 +186,15 @@ irm https://github.com/wici-ai/inferssd/releases/latest/download/install.ps1 | i
 ```
 
 ```powershell
+$root = if ($env:INFERSSD_HOME) { $env:INFERSSD_HOME } else { Join-Path $env:LOCALAPPDATA 'inferssd' }
+$bin = Join-Path $root 'current\bin'
+$resources = Join-Path $root 'current\engine-resources.json'
+if (!(Test-Path -LiteralPath "$bin\inferssd.exe") -or !(Test-Path -LiteralPath $resources)) {
+    throw 'Check the installation directory.'
+}
+$env:INFERSSD_RESOURCES = $resources
+$env:Path = "$bin;$env:Path"
+Get-Command inferssd
 inferssd --version
 Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
 ```
@@ -202,6 +212,7 @@ curl -fsSL https://github.com/wici-ai/inferssd/releases/latest/download/install.
 ```
 
 ```sh
+export PATH="$HOME/.local/bin:$PATH"
 inferssd --version
 ss -ltnH 'sport = :8080'
 ```
@@ -237,23 +248,32 @@ ss -ltnH 'sport = :8080'
 <!-- endos -->
 
 ```console
-inferssd serve -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M --port 8080
+inferssd serve -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M --port 8080 --context 8192
 ```
 
-**B．已在本地放好两片。** 把第一行改成实际存放两片 GGUF 的文件夹。下面的检查针对本章这份模型，文件大小可帮助发现下载不完整，不能替代校验和。
+<p id="c01-local"><strong>B．已在本地放好两片。</strong> 下方命令依次检查命令行下载目录、桌面端目录和模型根目录。自定义位置时把 models 变量改成放有两片文件的文件夹。下面的检查针对本章这份模型，文件大小可帮助发现下载不完整，不能替代校验和。</p>
 
 <!-- os:win -->
 
 **Windows · PowerShell**
 
 ```powershell
-$dir = Join-Path $env:LOCALAPPDATA 'inferssd\models\unsloth--Qwen4-35B-A3B-GGUF--UD-Q4_K_M\UD-Q4_K_M'
-$first = Join-Path $dir 'Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'
-$second = Join-Path $dir 'Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf'
-if ((Get-Item -LiteralPath $first -ErrorAction Stop).Length -ne 23664328800 -or
-    (Get-Item -LiteralPath $second -ErrorAction Stop).Length -ne 11520258240) {
-    throw '文件大小与课程版本不符，请核对模型版本和下载状态。'
-}
+$root = if ($env:INFERSSD_HOME) { $env:INFERSSD_HOME } else { Join-Path $env:LOCALAPPDATA 'inferssd' }
+$models = Join-Path $root 'models'
+$firstName = 'Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'
+$secondName = 'Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf'
+$dirs = @(
+    (Join-Path $models 'unsloth--Qwen4-35B-A3B-GGUF\UD-Q4_K_M')
+    (Join-Path $models 'unsloth--Qwen4-35B-A3B-GGUF--UD-Q4_K_M\UD-Q4_K_M')
+    $models
+)
+$dir = $dirs | Where-Object {
+    (Get-Item -LiteralPath (Join-Path $_ $firstName) -ErrorAction SilentlyContinue).Length -eq 23664328800 -and
+    (Get-Item -LiteralPath (Join-Path $_ $secondName) -ErrorAction SilentlyContinue).Length -eq 11520258240
+} | Select-Object -First 1
+if (!$dir) { throw 'Check the model folder and both GGUF file sizes.' }
+$first = Join-Path $dir $firstName
+$first
 inferssd serve -m "$first" --port 8080 --context 8192
 ```
 
@@ -264,15 +284,25 @@ inferssd serve -m "$first" --port 8080 --context 8192
 **macOS / Linux · 终端**
 
 ```sh
-dir="$HOME/.local/share/inferssd/models/unsloth--Qwen4-35B-A3B-GGUF--UD-Q4_K_M/UD-Q4_K_M"
-first="$dir/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf"
-second="$dir/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
-if [ -f "$first" ] && [ -f "$second" ] &&
-   [ "$(wc -c < "$first")" -eq 23664328800 ] &&
-   [ "$(wc -c < "$second")" -eq 11520258240 ]; then
-    inferssd serve -m "$first" --port 8080 --context 8192
-else
-    echo "请核对模型目录、分片版本和文件大小"
+models="$HOME/.local/share/inferssd/models"
+first_name="Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf"
+second_name="Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
+found=no
+for dir in "$models/unsloth--Qwen4-35B-A3B-GGUF/UD-Q4_K_M" \
+           "$models/unsloth--Qwen4-35B-A3B-GGUF--UD-Q4_K_M/UD-Q4_K_M" "$models"; do
+    first="$dir/$first_name"
+    second="$dir/$second_name"
+    if [ -f "$first" ] && [ -f "$second" ] &&
+       [ "$(wc -c < "$first")" -eq 23664328800 ] &&
+       [ "$(wc -c < "$second")" -eq 11520258240 ]; then
+        found=yes
+        printf '%s\n' "$first"
+        inferssd serve -m "$first" --port 8080 --context 8192
+        break
+    fi
+done
+if [ "$found" = no ]; then
+    echo "Check the model folder and both GGUF file sizes."
 fi
 ```
 

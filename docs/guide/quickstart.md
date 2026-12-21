@@ -17,6 +17,8 @@ macOS 和 Windows 用户可以安装 WiCi Infer，选择并下载一个适合设
 
 [WiCi Infer](https://wici.ai/wici-infer) · [Local Assistant](../agents/local-assistant.md) · [安装与首次启动](install.md)
 
+只想试通命令行时，可在安装页选约 105 MB 的 SmolLM2，按那里的英文测试句验证。下方加法题使用课程模型 Qwen4。
+
 ```text
 只回答数字，2 加 3 等于几？
 ```

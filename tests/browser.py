@@ -488,6 +488,13 @@ def check_guides(browser, root):
     expect(reader.locator('#expert-slots .read')).to_have_text('3')
     reader.locator('#quickstart p a[href="#install"]').click()
     expect(reader.locator('#install')).to_be_visible()
+    chat = reader.locator('#install a[href="http://127.0.0.1:8080/"]').first
+    expect(chat).to_have_attribute('target', '_blank')
+    expect(chat).to_have_attribute('rel', 'noopener noreferrer')
+    reader.locator('#install a[href="#c01-local"]').click()
+    expect(reader.locator('#c01-local')).to_be_in_viewport()
+    reader.reload()
+    expect(reader.locator('#c01-local')).to_be_in_viewport()
     reader.goto(base + '?private-query#c04-source')
     reader.locator('#c04-journal textarea').fill('private-journal')
     reader.locator('#c04 [data-coach]').click()
