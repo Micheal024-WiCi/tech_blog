@@ -1958,5 +1958,9 @@
   "⟦0⟧　发送下面的英文测试句，收到非空回复即可。要换成课程模型，先在窗口 A 按 Ctrl+C，等命令提示符回来，再启动 Qwen4。": "⟦0⟧ Envoyez la phrase anglaise ci-dessous. Une réponse non vide confirme la connexion. Pour changer de modèle, appuyez sur Ctrl+C dans A, attendez le retour de l’invite puis lancez Qwen4.",
   "⟦0⟧　发送下面的问题。": "⟦0⟧ Envoyez la question suivante.",
   "小模型试用": "test du petit modèle",
-  "下载时看到 0/2，表示两片都还没下完。检查窗口 A 的下载目录、网络和可用空间，保留临时文件。网络恢复后在原目录重试相同的命令。若只想先验证安装，停止当前下载后可改用⟦0⟧。": "À 0/2, aucun fichier n’est terminé. Vérifiez le dossier indiqué dans A, le réseau et l’espace libre. Conservez les fichiers temporaires. Une fois reconnecté, relancez la même commande dans le même dossier. Pour vérifier l’installation, arrêtez le téléchargement courant avant le ⟦0⟧."
+  "下载时看到 0/2，表示两片都还没下完。检查窗口 A 的下载目录、网络和可用空间，保留临时文件。网络恢复后在原目录重试相同的命令。若只想先验证安装，停止当前下载后可改用⟦0⟧。": "À 0/2, aucun fichier n’est terminé. Vérifiez le dossier indiqué dans A, le réseau et l’espace libre. Conservez les fichiers temporaires. Une fois reconnecté, relancez la même commande dans le même dossier. Pour vérifier l’installation, arrêtez le téléchargement courant avant le ⟦0⟧.",
+  "窗口 A 或 B 的提示": "Message dans le terminal A ou B",
+  "Windows Vulkan 包可能缺少这项内存测量。若日志仍在继续，保留窗口 A，用健康检查和实际回复确认能否使用。": "Cette mesure de mémoire peut manquer dans le paquet Vulkan pour Windows. Si le journal continue de défiler, gardez A ouvert et vérifiez l’état du serveur puis une réponse réelle.",
+  "首次运行正在测量模型。此时端口可能还没开放。等测量结束后重试检查，不要重复启动。": "Le premier lancement mesure le modèle. Le port peut être encore fermé. Attendez la fin de la mesure et refaites la vérification sans lancer un deuxième serveur.",
+  "已经连到服务。若窗口 A 还在加载，稍后在 B 重试。若 A 已退出，先查看退出前的报错。": "Le serveur répond. Si A indique un chargement, réessayez dans B un peu plus tard. Si le processus s’est arrêté, vérifiez la dernière erreur dans A."
 }
