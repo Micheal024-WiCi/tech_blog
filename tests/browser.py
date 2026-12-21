@@ -287,7 +287,7 @@ def check_first_visit(browser, root):
         if (window.stall) return new Promise((resolve, reject) =>
             options.signal.addEventListener('abort', () => { window.aborted = true; reject(Error()) }));
         if (url.endsWith('models')) return Response.json({data: [{id:'local'}]});
-        return Response.json({choices: [{message:{content:'先看哪一轮？'},finish_reason:window.reason || 'stop'}]});
+        return Response.json({choices: [{message:{content:window.answer || '先看哪一轮？'},finish_reason:window.reason || 'stop'}]});
     }""")
     base = root + 'zh-CN/'
     page.goto(base + '#c04-start')
@@ -319,9 +319,16 @@ def check_first_visit(browser, root):
     body = json.loads(calls[1][1])
     assert body['messages'] == [{'role':'user','content':preview}] and body['model'] == 'local'
     assert body['max_tokens'] == 96 and body['chat_template_kwargs']['enable_thinking'] is False
+    assert body['temperature'] == 0
     page.evaluate("window.reason='length'")
     ask.click()
     expect(result).to_contain_text('未取得完整')
+    expect(result).to_contain_text('教材提示')
+    expect(result).to_contain_text('B 轮需要保留')
+    page.evaluate("window.reason='stop'; window.answer='试一试？\\n答案在这里。'")
+    ask.click()
+    expect(result).to_contain_text('教材提示')
+    expect(result).not_to_contain_text('答案在这里')
     page.evaluate('window.stall=true')
     ask.click()
     page.locator('#cancel-hint').click()
@@ -330,7 +337,14 @@ def check_first_visit(browser, root):
     page.evaluate('window.faster=true; window.aborted=false')
     ask.click()
     expect(result).to_contain_text('等待超时')
+    expect(result).to_contain_text('教材提示')
     assert page.evaluate('window.aborted')
+    page.keyboard.press('Escape')
+    page.goto(base + '#c04-start')
+    page.locator('#open-ai').click()
+    expect(page.locator('#ai-preview')).to_have_value(re.compile('先让我比较 C 轮'))
+    ask.click()
+    expect(result).to_contain_text('分别写下 C 轮')
     page.keyboard.press('Escape')
     page.goto(base + '#c07-2')
     for name in ('InferSSD-exercises.zip','cache_walk.py','timing-example.csv'):

@@ -87,7 +87,9 @@ function taskFor(choice, intent) {
   const product = lesson.title.startsWith('InferSSD') ? '' : 'InferSSD';
   const header = [product, lesson.number, lesson.title, routeName, title, mode, current].filter(Boolean).join(' · ');
   const exercise = choice === 'exercise' || localTasks[choice] || choice.endsWith('-pr');
-  const guide = exercise
+  const guide = choice === 'exercise' && lesson.exercise === 'c04-start' && intent === 'practice'
+    ? '先让我比较 C 轮结束后两组各自留下了谁。只问这一步，用一个简短问句，不给答案、代码或结论。'
+    : exercise
     ? '先让我预测。只用一句简短的问句提示下一步，然后等我回答。不复述题目，不给答案、代码或 PR 草稿。'
     : '只依据下方教材回答。资料不足时请向我确认。';
   const instructions = exercise && intent === 'practice' ? guide : intentions[intent] + ' ' + guide;
@@ -138,6 +140,15 @@ function resetHint(message = '') {
   hintResult.textContent = message;
 }
 cancelHint.onclick = () => resetHint('已停止。可以先做上面的问题。');
+function offlineHint(reason) {
+  let question = '先写下你的预测。下一步要观察哪个结果，才能判断预测是否成立？';
+  if (scope.value === 'c04-pr') {
+    question = 'B 轮需要保留哪位已有专家？三槽比两槽多出的空位会改变什么？';
+  } else if (scope.value === 'exercise' && lesson.exercise === 'c04-start') {
+    question = '分别写下 C 轮结束时两组缓存的成员。下一次请求 4 时，哪组需要重新读取？';
+  }
+  resetHint(reason + '\n' + '教材提示' + ' · ' + question);
+}
 hintButton.onclick = async () => {
   const url = localURL('');
   if (!useLocal || !handoff.open || quickStudy.hidden || !url || hintButton.disabled || pendingHint) return;
@@ -149,7 +160,7 @@ hintButton.onclick = async () => {
   cancelHint.hidden = false;
   hintResult.textContent = '正在请本机模型给一句提示…';
   const timeout = setTimeout(() => {
-    if (pendingHint === request) resetHint('等待超时。请检查模型和端口，或复制学习任务。');
+    if (pendingHint === request) offlineHint('等待超时。请检查模型和端口，或复制学习任务。');
   }, 45000);
   const options = {signal: request.signal, referrerPolicy: 'no-referrer', credentials: 'omit',
     redirect: 'error', cache: 'no-store'};
@@ -164,16 +175,17 @@ hintButton.onclick = async () => {
     const reply = await fetch(endpoint + 'chat/completions', {
       ...options, method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({model: data[0].id, messages: [{role:'user', content:task}],
-        chat_template_kwargs:{enable_thinking:false}, max_tokens:96, stream:false})
+        chat_template_kwargs:{enable_thinking:false}, temperature:0, max_tokens:96, stream:false})
     });
     if (!reply.ok) throw new Error();
     const choice = (await reply.json()).choices?.[0];
     const text = choice?.message?.content;
-    if (typeof text !== 'string' || !text.trim() || choice.finish_reason === 'length' ||
-        /<think>|<analysis>/i.test(text)) throw new Error();
+    // A hint must be one complete question. Never render partial output or a code block.
+    if (typeof text !== 'string' || choice.finish_reason === 'length' ||
+        !/^[^?？\r\n<>]{1,240}[?？]$/u.test(text.trim()) || text.includes('\x60\x60\x60')) throw new Error();
     if (pendingHint === request) resetHint(text.trim());
   } catch {
-    if (pendingHint === request) resetHint('未取得完整提示。请确认只加载了一个模型，或复制任务到本机聊天页。');
+    if (pendingHint === request) offlineHint('未取得完整提示。请确认只加载了一个模型，或复制任务到本机聊天页。');
   } finally {
     clearTimeout(timeout);
   }
