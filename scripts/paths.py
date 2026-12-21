@@ -43,6 +43,14 @@ def structure(raw, slug, md):
     buttons = ''.join(f'<button type="button" aria-pressed="false">{text}</button>' for text in choices)
     tabs = ''.join(f'<a href="#{slug}-{key}" data-route="{key}">{label}</a>' for key, label in ROUTES)
     number = int(slug[1:])
+    if number == 3:
+        # Replace the plain-text diagram in the reader only. Markdown keeps
+        # its accessible text equivalent for readers without styling.
+        cells = ''.join(f'<span class="{"edge" if i in (9,16) else "within" if 9<i<16 else ""}">{i}</span>'
+                        for i in range(24))
+        diagram = ('<figure class="page-cells"><figcaption>每行一页。深色标出起点和终点，浅色是中间要取的格子。</figcaption>'
+                   + '<div>' + cells + '</div></figure>')
+        lead = re.sub(r'<pre><code[^>]*>.*?</code></pre>', diagram, lead, count=1, flags=re.S)
     context = '<p>先选一个你真想解决的困惑。后面七章都可以围绕它写，框里的例子只供参考。</p>' if number == 0 else ''
     next_link = (f'<a class="next-path" href="#c{number+1:02}-start">下一章体验 →</a>'
                  if number < 7 else '<a href="#contribute-4">从笔记到真实 PR →</a>')
@@ -53,6 +61,12 @@ def structure(raw, slug, md):
         draft = '''<div class="draft">
           <p class="journal-done" hidden>八条笔记已集齐。整理后即可导出草稿，进阶 PR 自检可另行完成。</p>
           <label>PR 标题<input class="draft-title" autocomplete="off" placeholder="area: summary"></label>
+          <label for="draft-repo">改动交到哪里？</label>
+          <select id="draft-repo">
+            <option value="tutorial">教程、示例和阅读器 · tech_blog</option>
+            <option value="engine">推理内核与引擎测试 · inferssd</option>
+          </select>
+          <a id="draft-template" target="_blank" rel="noopener noreferrer">查看对应 PR 模板 ↗</a>
           <p>通读笔记，只留下同一个问题的证据。对照目标仓库的模板补充实测和未覆盖项。导出不会提交到 GitHub。</p>
           <div class="review-notes"></div></div>'''
     quick = f'''<div class="lesson">
@@ -91,5 +105,5 @@ def entrances():
       <a href="#c00-start"><strong>零基础体验 →</strong><span>用四张纸模拟缓存。只需浏览器，跟着八道小实验写出第一份文档建议。</span></a>
       <a href="#c00-source"><strong>源码研究 →</strong><span>从已合并的 PR 追到真实函数。用 Python 抓住一字节的误差，无需显卡。</span></a>
       <a class="entry-compare" href="#compare"><strong>八章内核对照索引</strong><span>从模型能否运行到如何验证优化。任选一个问题，直接进入对应章节的实验和源码。</span></a>
-      <button type="button" data-coach aria-haspopup="dialog"><strong>用 AI 陪我学</strong><span>复制当前任务到常用助手，或安装学习 Skill。先尝试，再看提示。</span></button>
+      <button type="button" data-coach aria-haspopup="dialog"><strong>用 AI 陪我学</strong><span>从当前进度开始。先读首问，再用 WiCi Infer 获取提示，也可选章或安装 Skill。</span></button>
     </div>'''

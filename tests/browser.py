@@ -56,6 +56,11 @@ def check_paths(page, base):
                 choices = quiz.locator('button')
                 choices.nth(1-answer).click()
                 expect(quiz.locator('output')).to_contain_text('再试一次')
+                assert '？' in quiz.locator('output').inner_text()
+                if i == 0:
+                    expect(quiz.locator('output')).to_contain_text('收起 1')
+                if i == 3:
+                    assert path.locator('.page-cells .edge').all_text_contents() == ['9','16']
                 choices.nth(answer).click()
                 expect(quiz).to_have_class(re.compile('correct'))
                 expect(path.locator('details').first).to_have_attribute('open','')
@@ -70,7 +75,14 @@ def check_paths(page, base):
             if i < 7:
                 journal.locator('.next-path').click()
         page.locator('.draft-title').fill('docs: test ' + route)
+        repo = page.locator('#draft-repo')
+        expect(repo).to_have_value('tutorial')
+        target = 'Micheal024-WiCi/tech_blog/blob/main/.github/PULL_REQUEST_TEMPLATE.md'
+        if route == 'source':
+            repo.select_option('engine')
+            target = 'wici-ai/inferssd/blob/main/.github/pull_request_template.md'
         page.reload()
+        expect(page.locator('#draft-template')).to_have_attribute('href','https://github.com/'+target)
         expect(page.locator('#reading progress')).to_have_attribute('value','8')
         expect(page.locator('#resume')).to_have_attribute('href','#c07-journal')
         expect(page.locator('.journal-done')).to_be_visible()
@@ -83,6 +95,7 @@ def check_paths(page, base):
             page.locator('.export').click()
         text = download.value.path().read_text(encoding='utf-8')
         assert text.startswith('# docs: test ' + route) and 'revised' in text
+        assert text.strip().endswith(target)
         assert text.count(route + '-note-') == 7 and text.count('-note-') == 7
         assert notes.first.get_attribute('placeholder') not in text
         page.locator('#c07-journal a[href="#contribute-4"]').click()
@@ -157,6 +170,9 @@ def check_coach(browser, root):
     }})""")
     reader.goto(base)
     reader.locator('#home [data-coach]').click()
+    expect(reader.locator('#ai-local')).to_have_attribute('aria-pressed','true')
+    expect(reader.locator('#first-question')).to_be_visible()
+    reader.locator('[data-study-tools="choose"]').click()
     popup = reader.locator('#coach')
     expect(popup).to_be_visible()
     expect(reader.locator('#coach-chapter option')).to_have_count(8)
@@ -166,6 +182,11 @@ def check_coach(browser, root):
     reader.locator('#c04-journal textarea').fill('private-note')
     reader.reload()
     reader.locator('#c04 [data-coach]').click()
+    from_body = reader.locator('#ai-preview').input_value()
+    reader.keyboard.press('Escape')
+    reader.locator('#open-ai').click()
+    expect(reader.locator('#ai-preview')).to_have_value(from_body)
+    reader.locator('[data-study-tools="choose"]').click()
     preview = reader.locator('#coach-preview')
     assert 'private-note' not in preview.input_value()
     assert '#c04-start' in preview.input_value() and '探测 4' in preview.input_value()
@@ -190,6 +211,7 @@ def check_coach(browser, root):
     for suffix in ('en/', 'zh-CN/', 'ja/', 'fr/', 'ko/'):
         reader.goto(root + suffix + '#c07-source')
         reader.locator('#c07 [data-coach]').click()
+        reader.locator('[data-study-tools="choose"]').click()
         assert preview.input_value().find('/tech_blog/' + suffix + '#c07-source') >= 0
         assert popup.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
         reader.locator('#coach-chapter').select_option('c02')
@@ -469,6 +491,7 @@ def check_guides(browser, root):
     reader.goto(base + '?private-query#c04-source')
     reader.locator('#c04-journal textarea').fill('private-journal')
     reader.locator('#c04 [data-coach]').click()
+    reader.locator('[data-study-tools="choose"]').click()
     reader.locator('#coach-step').fill('private-step')
     reader.locator('#coach-ai').click()
     expect(reader.locator('#handoff')).to_be_visible()
@@ -560,6 +583,41 @@ def check_guides(browser, root):
     reader.close()
     assert not errors, errors
     print('Guide navigation, exercise, public AI links and offline copy OK')
+
+
+def check_beginner(browser, root):
+    page = browser.new_page(viewport={'width': 375, 'height': 820})
+    for lang, question in [('zh-CN','内存不够怎么办'),('en','not enough memory for this model'),
+                           ('fr','manque de mémoire'),('ja','メモリが足りない'),('ko','메모리가 부족해요')]:
+        page.goto(root+lang+'/#home')
+        page.locator('#find').click()
+        search = page.locator('#keyword')
+        search.fill(question)
+        expect(page.locator('#found a').first).to_have_attribute('href','#c00-2')
+        assert not page.locator('#found a').first.inner_text().startswith('02')
+        search.press('Enter')
+        expect(page.locator('#c00-2')).to_be_in_viewport()
+        page.locator('#find').click()
+        search.fill('xyzzy012345')
+        expect(page.locator('#found .search-chips button')).to_have_count(5)
+        page.locator('#found .search-chips button').first.click()
+        expect(page.locator('#found a').first).to_be_visible()
+        page.keyboard.press('Escape')
+        expect(page.locator('#search')).to_be_hidden()
+        page.goto(root+lang+'/#c01-start')
+        page.locator('#c01 [data-coach]').click()
+        expect(page.locator('#ai-preview')).to_have_value(re.compile('01'))
+        expect(page.locator('#first-question')).to_be_visible()
+        expect(page.locator('#local-intro')).to_contain_text('llama.cpp')
+        page.locator('[data-study-tools="install"]').click()
+        expect(page.locator('#coach-download')).to_be_visible()
+        prompt = page.locator('#coach-preview').input_value()
+        assert '5' in prompt and '#c01-start' in prompt,lang
+        page.keyboard.press('Escape')
+        page.goto(root+lang+'/#c07-journal')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), lang
+    page.close()
+    print('Beginner search, hints, lesson tools and narrow screen OK',flush=True)
 
 
 def check_language_priority(browser, root):
@@ -714,6 +772,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
         check_language_priority(browser, base)
         check_early_click(browser, base, server)
         check_first_visit(browser, base)
+        check_beginner(browser, base)
         check_media(browser, base)
         check_local_study(browser, base)
         check_guides(browser, base)

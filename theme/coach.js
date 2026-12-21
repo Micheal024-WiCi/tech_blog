@@ -23,7 +23,7 @@ function prepareTask() {
   const base = q('link[rel="canonical"]').href;
   const lines = [
     'InferSSD · ' + title + ' · ' + label + ' · ' + current,
-    card ? card.textContent : q('#' + key + ' h3').textContent + ' ' + '请先让我贴出这一节的题面，再带我做练习。',
+    card ? card.textContent : readingSections(publicDocs[key])[0].text,
     '按我的语言逐步引导，每次只问一个问题，等我尝试后再提示。不要代写作业或执行命令。最后请我自己写一条贡献笔记。'
   ];
   if (step.value.trim()) lines.splice(1, 0, '我的进度 · ' + step.value.trim());
@@ -40,11 +40,10 @@ function resetTask() {
 }
 chapterPick.onchange = routePick.onchange = resetTask;
 step.oninput = prepareTask;
-for (const trigger of all('[data-coach]')) {
-  trigger.onclick = () => {
-    const install = trigger.dataset.coach === 'install';
-    chapterPick.value = page.querySelector('.lesson') ? page.id : 'c00';
-    routePick.value = route;
+async function showStudyTools(install, chapter, path) {
+    if (!await loadMaterials()) return;
+    chapterPick.value = chapter;
+    routePick.value = path;
     resetTask();
     const details = q('#coach-install');
     details.open = install;
@@ -54,6 +53,13 @@ for (const trigger of all('[data-coach]')) {
       details.querySelector('summary').focus({preventScroll:true});
       details.scrollIntoView({block:'nearest'});
     }
+}
+for (const trigger of all('[data-coach]')) {
+  trigger.onclick = () => {
+    if (trigger.dataset.coach === 'install') return showStudyTools(true, 'c00', route);
+    if (page.id !== 'home') return aiTrigger.click();
+    const chapter = q('#resume').hash.slice(1,4);
+    openHandoff(document.getElementById(chapter), route, 'practice');
   };
 }
 q('#coach-close').onclick = () => coach.close();

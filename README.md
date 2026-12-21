@@ -51,7 +51,7 @@ Use **Open in AI** to get an explanation, work through a task or troubleshoot a 
 
 The [course index](https://micheal024-wici.github.io/tech_blog/en/llms.txt) links to individual pages and exercises. [Full text](https://micheal024-wici.github.io/tech_blog/en/llms-full.txt) is also available. Each language has its own exports. Exercise files omit the expandable solutions.
 
-The tutor on the home page and in each chapter lets you choose a track and copy a task. Optionally add a short progress note with private details removed. Chapters 00, 04 and 07 have dedicated task cards for both tracks. The other chapters offer guided reading.
+Study with AI opens the same panel as Open in AI. Choose a chapter and track to copy a task with an optional progress note. Only add details you want to share. When exporting your draft, choose the tutorial or the engine to get the matching PR template.
 
 For repeated sessions, download `learn-inferssd.zip` from the tutor or copy the entire folder containing [SKILL.md](skills/learn-inferssd/SKILL.md). Inspect the files before unpacking them in a separate practice project. Avoid overwriting existing files.
 

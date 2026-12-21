@@ -288,7 +288,7 @@ external.onclick = () => selectDestination(false, selectedIntent());
 
 const aiTrigger = q('#open-ai');
 aiTrigger.disabled = false;
-async function openHandoff(article, path, intent, useExercise = true, heading = null) {
+async function loadMaterials() {
   // The reader runs before the embedded course materials finish streaming.
   // Preserve an early click, but never open a stale task after navigation.
   if (document.readyState === 'loading') {
@@ -300,15 +300,19 @@ async function openHandoff(article, path, intent, useExercise = true, heading = 
     aiTrigger.disabled = q('#coach-ai').disabled = false;
     aiTrigger.removeAttribute('aria-busy');
     aiTrigger.querySelector('span').textContent = aiTrigger.getAttribute('aria-label');
-    if (location.hash !== hash || q('dialog[open]')) return;
+    if (location.hash !== hash || q('dialog[open]')) return false;
   }
   try {
     publicDocs ??= JSON.parse(q('#public-docs').textContent);
     localTasks ??= JSON.parse(q('#kernel-tasks').textContent);
+    return true;
   } catch {
     alert('教材未加载完整，请刷新后重试。');
-    return;
+    return false;
   }
+}
+async function openHandoff(article, path, intent, useExercise = true, heading = null) {
+  if (!await loadMaterials()) return;
   const slug = article.id;
   const section = path ? article.querySelector('[data-path="' + path + '"]') : null;
   const [intro, ...sections] = readingSections(publicDocs[slug]);
@@ -391,6 +395,14 @@ q('#coach-ai').onclick = () => {
   coach.close();
   openHandoff(document.getElementById(chapterPick.value), routePick.value, 'practice');
 };
+for (const button of all('[data-study-tools]')) {
+  button.onclick = () => {
+    const chapter = lesson.exercise ? lesson.slug : 'c00';
+    const path = lesson.exercise?.endsWith('-source') ? 'source' : lesson.exercise ? 'start' : route;
+    handoff.close();
+    showStudyTools(button.dataset.studyTools === 'install', chapter, path);
+  };
+}
 for (const b of all('#ai-intents button')) b.onclick = () => setIntent(b.dataset.intent);
 q('#ai-copy').onclick = async () => {
   const text = aiPreview.value;

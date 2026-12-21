@@ -49,6 +49,10 @@ def markdown(element, base, exercise=False):
             return '  \n'
         if 'predict' in classes:
             return '\n' + ''.join('- ' + b.text_content().strip() + '\n' for b in node.findall('button'))
+        if 'page-cells' in classes:
+            values = [s.text_content() for s in node.findall('div/span')]
+            rows = [' '.join(values[i:i+8]) for i in range(0, len(values), 8)]
+            return '\n\n' + '\n'.join('    ' + row for row in rows) + '\n\n'
         value = inline(node.text) + ''.join(render(c) + inline(c.tail) for c in node)
         text = value.strip()
         if not text:

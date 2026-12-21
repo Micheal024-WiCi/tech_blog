@@ -357,6 +357,19 @@ main details[open] > summary {border-bottom: 1px solid var(--line); margin-botto
 #found small {display: block; font-size: 13px; font-weight: 400; color: var(--subtle)}
 #found mark {background: #dfdaf4; color: var(--ink)}
 #found a:is(:hover,:focus) {background: var(--soft); outline-offset: -2px}
+.search-chips,.study-tools {display:flex;gap:8px;flex-wrap:wrap}
+.search-chips {padding:0 14px 10px}
+#search .search-chips button,.study-tools button {background:var(--lilac);font-size:13px;color:var(--link);padding:6px 10px;border-radius:8px}
+.search-chips button:hover,.study-tools button:hover {text-decoration:underline}
+.study-tools {margin:6px 0 12px}
+.page-cells {max-width:420px;margin:14px 0}
+.page-cells figcaption {font-size:13px;color:var(--subtle);margin-bottom:8px}
+.page-cells div {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px 3px}
+.page-cells span {text-align:center;font:14px/2.2 var(--mono);background:var(--soft);color:var(--subtle);border-radius:5px}
+.page-cells .within {background:#e3dff8;color:#413971}
+.page-cells .edge {font-weight:700;background:var(--purple);color:white;text-decoration:underline}
+#draft-repo {display:block;width:100%;font:inherit;color:var(--ink);border:1px solid #d9d6e5;border-radius:8px;background:white;padding:9px;margin:5px 0}
+#draft-template {font-size:13px}
 
 @media(max-width:1040px) {
   .app-name {gap: 9px; padding: 12px; font-size: 14px}

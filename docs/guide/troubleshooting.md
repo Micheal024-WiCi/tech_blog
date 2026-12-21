@@ -9,6 +9,23 @@
 
 [检查设备](../chapters/01-first-chat.md#c01-1) · [模型目录与分片检查](../chapters/01-first-chat.md#c01-2)
 
+**Windows · PowerShell**
+
+官方安装器提示成功，但重开终端后仍找不到命令，或路径含中文时启动器报找不到路径，可以让当前窗口直接使用已安装的程序。自定义安装时把第一行指向安装目录。先确认版本再继续，关闭窗口后需要重新设置。
+
+```powershell
+$root = if ($env:INFERSSD_HOME) { $env:INFERSSD_HOME } else { Join-Path $env:LOCALAPPDATA 'inferssd' }
+$bin = Join-Path $root 'current\bin'
+$resources = Join-Path $root 'current\engine-resources.json'
+if (!(Test-Path (Join-Path $bin 'inferssd.exe')) -or !(Test-Path $resources)) {
+    throw 'Check the installation directory.'
+}
+$env:INFERSSD_RESOURCES = $resources
+$env:Path = "$bin;$env:Path"
+Get-Command inferssd
+inferssd --version
+```
+
 ## 服务连不上或启动失败
 
 先看启动终端。若端口已占用，核实已有进程或换到 8081，并同步修改客户端。若资源预算未通过，先释放其他负载或选择更小的兼容模型。健康检查成功后再测试对话。

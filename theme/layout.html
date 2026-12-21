@@ -123,7 +123,7 @@ COACH_DIALOG
     <button id="ai-external" aria-pressed="false">其他助手</button>
   </div>
   <div id="local-intro">
-    <p>先在 WiCi Infer 加载本机模型，或启动 InferSSD CLI。</p>
+    <p>先加载模型。桌面端点 Local Assistant 的 Open；本机网页可能显示 llama.cpp，请核对端口和模型名。</p>
     <a href="#agent-local-assistant" target="_blank" rel="noopener noreferrer">安装与加载 ↗</a>
   </div>
   <div id="ai-intents" role="group" aria-label="学习目标">
@@ -155,6 +155,10 @@ COACH_DIALOG
     <button class="primary" id="ai-copy">复制提问</button>
   </div>
   <output id="ai-status" aria-live="polite"></output>
+  <div class="study-tools">
+    <button type="button" data-study-tools="choose">选章与补充进度</button>
+    <button type="button" data-study-tools="install">安装学习 Skill</button>
+  </div>
   <details id="local-help">
     <summary>如何使用桌面助手或排查连接问题？</summary>
     <p>在 macOS 或 Windows 上，选择 This Mac 或 This PC。复制学习任务，粘贴到 Local Assistant 新对话。已安装学习 Skill 时，可在开头加上 /learn-inferssd 和一个空格。</p>

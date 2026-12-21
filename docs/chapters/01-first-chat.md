@@ -176,7 +176,9 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN
 
 **Windows · PowerShell**
 
-安装后按提示重新打开 PowerShell。
+安装后按提示重新打开 PowerShell。若版本命令找不到程序或路径，先按下方指南恢复当前窗口的命令入口。
+
+[Windows 命令行排障](../guide/troubleshooting.md#troubleshooting-1)
 
 ```powershell
 irm https://github.com/wici-ai/inferssd/releases/latest/download/install.ps1 | iex
@@ -245,14 +247,14 @@ inferssd serve -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M --port 8080
 **Windows · PowerShell**
 
 ```powershell
-$dir = 'D:\AI\models\unsloth--Qwen4-35B-A3B-GGUF\UD-Q4_K_M'
+$dir = Join-Path $env:LOCALAPPDATA 'inferssd\models\unsloth--Qwen4-35B-A3B-GGUF--UD-Q4_K_M\UD-Q4_K_M'
 $first = Join-Path $dir 'Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'
 $second = Join-Path $dir 'Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf'
 if ((Get-Item -LiteralPath $first -ErrorAction Stop).Length -ne 23664328800 -or
     (Get-Item -LiteralPath $second -ErrorAction Stop).Length -ne 11520258240) {
     throw '文件大小与课程版本不符，请核对模型版本和下载状态。'
 }
-inferssd serve -m "$first" --port 8080
+inferssd serve -m "$first" --port 8080 --context 8192
 ```
 
 <!-- endos -->
@@ -262,13 +264,13 @@ inferssd serve -m "$first" --port 8080
 **macOS / Linux · 终端**
 
 ```sh
-dir="$HOME/.local/share/inferssd/models/unsloth--Qwen4-35B-A3B-GGUF/UD-Q4_K_M"
+dir="$HOME/.local/share/inferssd/models/unsloth--Qwen4-35B-A3B-GGUF--UD-Q4_K_M/UD-Q4_K_M"
 first="$dir/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf"
 second="$dir/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
 if [ -f "$first" ] && [ -f "$second" ] &&
    [ "$(wc -c < "$first")" -eq 23664328800 ] &&
    [ "$(wc -c < "$second")" -eq 11520258240 ]; then
-    inferssd serve -m "$first" --port 8080
+    inferssd serve -m "$first" --port 8080 --context 8192
 else
     echo "请核对模型目录、分片版本和文件大小"
 fi
@@ -277,6 +279,8 @@ fi
 <!-- endos -->
 
 为什么只传第一片？第一片是加载入口，第二片保存 n-gram 嵌入表。两片要留在同一目录，保留原文件名。**浏览器只显示第一片的名字是正常现象。**
+
+本地示例把上下文设为 8192。两片都在，但目录名与示例不同时，以本机实际目录为准。版本确认、文件检查和启动应在同一个窗口 A 完成。
 
 ## 3　判断什么时候可以发消息
 

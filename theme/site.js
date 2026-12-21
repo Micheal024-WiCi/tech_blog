@@ -225,6 +225,54 @@ all('.model-setup').forEach(panel=>{
  };
 });
 const searchBox=q('#search'), keyword=q('#keyword'), results=q('#found');
+// Keep exact matches for code, paths and error messages. For a question that
+// doesn't occur verbatim, suggest the relevant steps in the current edition.
+const searchTopics = [
+  [/内存|显存|\bv?ram\b|mem(oire|ory)|mémoire|メモリ|메모리/i, ['c00-2','troubleshooting-2','c00']],
+  [/空间|磁盘|容量|disk|storage|disque|espace|ストレージ|용량|공간/i, ['c00-2','troubleshooting-1','c01-2']],
+  [/端口|连不上|连接|port|connect|connexion|接続|ポート|연결|포트/i, ['c01-3','troubleshooting-2','api']],
+  [/下载|安装|命令|启动|install|download|command|télécharg|起動|ダウンロード|インストール|설치|다운로드|실행/i, ['install','c01-2','troubleshooting-1']],
+  [/缓存|读盘|cache|キャッシュ|캐시/i, ['c04-start','c04-pr','c04']],
+  [/\bpr\b|贡献|提交|contrib|提出|貢献|기여/i, ['contribute','c07-journal','c07-pr']]
+];
+function searchText(el) {
+  // The leading badge is a section number, not part of the heading.
+  const badge = el.matches('h2') && el.querySelector(':scope > span:first-child');
+  const text = badge ? el.textContent.slice(badge.textContent.length) : el.textContent;
+  return text.replace(/\s+/g,' ').trim();
+}
+function suggestSearch(term) {
+  const topic = searchTopics.find(([pattern]) => pattern.test(term));
+  const message = document.createElement('p');
+  message.textContent = topic ? '可以从这些步骤开始' : '没有完全匹配的内容。试试下面的关键词，或直接打开常用页面。';
+  results.append(message);
+  const chips = document.createElement('div');
+  chips.className = 'search-chips';
+  for (const word of ['内存','容量','端口','GGUF','PR']) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.textContent = word;
+    chip.onclick = () => { keyword.value = word; search(); keyword.focus(); };
+    chips.append(chip);
+  }
+  results.append(chips);
+  for (const id of topic?.[1] || ['c00','install','troubleshooting']) {
+    const target = document.getElementById(id);
+    if (!target) continue;
+    const article = target.closest('article');
+    const link = document.createElement('a');
+    link.href = '#' + id;
+    const title = article.querySelector('h1').textContent;
+    link.textContent = target === article ? title : searchText(target.querySelector('h3') || target);
+    if (target !== article) {
+      const label = document.createElement('small');
+      label.textContent = /^c\d\d$/.test(article.id) ? article.id.slice(1) + ' · ' + title : title;
+      link.append(label);
+    }
+    link.onclick = () => searchBox.close();
+    results.append(link);
+  }
+}
 function search(){
  const term=keyword.value.trim().toLowerCase();
  results.replaceChildren();
@@ -234,8 +282,8 @@ function search(){
    const matchTitle=title.toLowerCase().includes(term);
    let best=null;
    for(const el of article.querySelectorAll('h2,h3,p,pre,li,tr,summary')){
-     if(el.closest('.journal'))continue;
-     const text=el.textContent.replace(/\s+/g,' ').trim();
+     if(el.closest('.journal,.path[data-path="start"] details'))continue;
+     const text=searchText(el);
      const at=text.toLowerCase().indexOf(term);
      if(at<0)continue;
      const score=el.matches('h2,h3')?2:1;
@@ -270,11 +318,10 @@ function search(){
    });
    hits.push({a,score:matchTitle?3:best.score});
  }
- if(!hits.length){
-   const p=document.createElement('p');
-   p.textContent='没有匹配结果，请尝试其他关键词。';
-   results.append(p);
- }
+ // A passing mention of low memory in a client error table shouldn't
+ // obscure the capacity check for someone asking about their hardware.
+ const lowMemory = /内存不够|内存不足|显存不足|not enough memory|out of memory|manque de mémoire|メモリが足りない|메모리가 부족/.test(term);
+ if(!hits.length || (lowMemory && !hits.some(hit => hit.score > 1))) suggestSearch(term);
  hits.sort((a,b)=>b.score-a.score).forEach(hit=>results.append(hit.a));
  results.scrollTop=0;
 }
@@ -296,6 +343,11 @@ searchForm.querySelectorAll('button[type=button]').forEach(button => {
 keyword.oninput=search;
 keyword.onkeydown=e=>{
  if(e.isComposing)return;
+ if(e.key==='Escape'){
+   e.preventDefault();
+   searchBox.close();
+   return;
+ }
  if(e.key==='Enter'||e.key==='ArrowDown'){
    e.preventDefault();
    const first=results.querySelector('a');

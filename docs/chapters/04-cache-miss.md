@@ -162,15 +162,15 @@ B、C 的读取请求数相同，但只有 B 留下了新权重。这就是为�
 
 ## 3　运行一次，再改一个条件
 
-有 Python 3 的读者可以在终端中进入仓库根目录，运行[离线练习](../../examples/cache_walk.py)。脚本只用标准库，不联网、不加载权重。没有 Python 时，用上表手算即可。
+下载[离线练习](../../examples/cache_walk.py)或解压练习包，在能直接看到 `cache_walk.py` 的文件夹打开终端。克隆了教程仓库的读者先从仓库根目录运行 `cd examples`。脚本只用 Python 3 标准库，不联网、不加载权重。没有 Python 时，用上表手算即可。
 
 <!-- os:win -->
 
 **Windows · PowerShell**
 
 ```powershell
-python examples/cache_walk.py
-python examples/cache_walk.py --slots 3
+python cache_walk.py --slots 2
+python cache_walk.py --slots 3
 ```
 
 <!-- endos -->
@@ -180,8 +180,8 @@ python examples/cache_walk.py --slots 3
 **macOS / Linux · 终端**
 
 ```sh
-python3 examples/cache_walk.py
-python3 examples/cache_walk.py --slots 3
+python3 cache_walk.py --slots 2
+python3 cache_walk.py --slots 3
 ```
 
 <!-- endos -->
@@ -233,11 +233,13 @@ C 轮开始时两组缓存都没有 4，所以本轮均未命中。多出的容�
 
 ## 贡献练习　让测试抓住一次错误替换
 
+刚才用 C 轮和再次探测 4 找到省读取的时机。这里回到 B 轮，因为两种容量的命中和读取次数相同，留下的成员却不同。这样才能检验只查计数会漏掉什么。
+
 第 01 章练习把现象写清楚。现在要让代码也能辨认错误。假设有人改了教学脚本，B 轮结束时错误地保留了专家 2 和 3，却仍打印一次命中、一次准入。只核对这轮的计数，能及时发现吗？
 
 **交付一个本地补丁和一份 PR 草稿。** 在自己的干净练习副本中操作。只改 [cache_walk.py](../../examples/cache_walk.py) 的自检，不改引擎。当前脚本核对每轮计数，练习要额外核对 B 轮结束时的成员。
 
-1. 从仓库根目录运行第 3 节的两条命令，保留基线。若使用单独下载的脚本，在脚本所在目录运行 `python cache_walk.py` 和 `python cache_walk.py --slots 3`，（macOS / Linux 使用 `python3`），并先另存一份原稿为 `before.py`。找到 `main` 中已经排好序的 `slots`。先写下两种容量下的预期列表。
+1. 在脚本所在目录运行第 3 节的两条命令，保留基线。使用下载文件的读者先把原稿复制为 `before.py`，保留 `cache_walk.py` 用于练习。找到 `main` 中已经排好序的 `slots`。先写下两种容量下的预期列表。
 2. 在循环中加一条仅限 B 轮的检查。错误信息应包含轮次、预期值和实际值。临时在检查前插入 `if name == "B" and n == 2: slots = [2, 3]`，验证新检查能报错。这个模拟只更改本轮显示的副本，原计数检查仍会通过。
 3. 移除临时错误，保留新检查。重新运行两条命令。如果脚本已受 Git 跟踪，在仓库根目录执行下面的命令，确认改动只包含这项自检。若单独下载或文件尚未被跟踪，用 `git diff --no-index -- before.py cache_walk.py` 比较原稿和练习稿（有差异时退出码为 1）。标题检查需在完整的 InferSSD 引擎仓库根目录执行。
 

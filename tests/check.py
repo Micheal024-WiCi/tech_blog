@@ -83,6 +83,12 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
         assert sorted(kit.namelist()) == sorted(examples | {'LICENSE','NOTICE'})
         for name in examples:
             assert kit.read(name) == (page.parent/'exercises'/name).read_bytes()
+        # A learner running chapter 04 inside the extracted ZIP has no examples/ subfolder.
+        blocks = document.xpath('//article[@id="c04"]//pre/code/text()')
+        for python in ('python', 'python3'):
+            commands = [f'{python} cache_walk.py --slots {n}' for n in (2, 3)]
+            assert any(block.splitlines() == commands for block in blocks), lang
+        assert 'cache_walk.py' in kit.namelist()
     prompts = {el.get('data-card')[1:]: el.text_content() for el in document.xpath('//*[@data-card]')}
     assert set(prompts) == cards
     for key, prompt in prompts.items():

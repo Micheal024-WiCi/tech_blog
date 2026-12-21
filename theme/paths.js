@@ -1,6 +1,17 @@
 // Track notes are separate from the original 24 self-checks. No data leaves the reader.
 const journals = all('.journal');
 const draftTitle = q('.draft-title');
+const draftRepo = q('#draft-repo');
+const draftTemplate = q('#draft-template');
+function updateDraftTarget() {
+  draftTemplate.href = draftRepo.value === 'engine'
+    ? 'https://github.com/wici-ai/inferssd/blob/main/.github/pull_request_template.md'
+    : 'https://github.com/Micheal024-WiCi/tech_blog/blob/main/.github/PULL_REQUEST_TEMPLATE.md';
+}
+draftRepo.onchange = () => {
+  remember(keyFor('repo'), draftRepo.value, finalJournal);
+  updateDraftTarget();
+};
 const memory = new Map();
 function recall(key) {
   if (memory.has(key)) return memory.get(key);
@@ -60,7 +71,7 @@ function addField(input, index, journal) {
 const finalJournal = journals[journals.length - 1];
 addField(draftTitle, 'title', finalJournal);
 journals.forEach((journal, index) => {
-  const label = journal.querySelector('label');
+  const label = journal.querySelector('.field-name').closest('label');
   addField(label.querySelector('textarea'), index, journal);
   if (journal === finalJournal) return;
   const copy = label.cloneNode(true);
@@ -93,8 +104,20 @@ function choosePath(name) {
     }
   }
   page.querySelector('.journal output').textContent = '';
+  draftRepo.value = recall(keyFor('repo')) === 'engine' ? 'engine' : 'tutorial';
+  updateDraftTarget();
 }
 
+const retryQuestions = [
+  '收起 1 后，这一轮还要用 1，得从哪里再取一次？',
+  '服务就绪能说明加法答对了吗？再找找最后一行回复。',
+  '把请求里的模型名和服务列出的名字逐字对照，哪两个字段应该相同？',
+  '先找第 9 格和第 16 格。它们在同一行吗？',
+  '第一次拿到 4 和下一次用到 4，哪一次有机会直接复用？',
+  '这行记录指明了哪一层、哪个阶段？还能推出其他层也一样吗？',
+  '复制全文要等第一个字，还是最后一个字？',
+  '如果你是评审，只知道链接坏了，能定位并验证修复吗？'
+];
 for (const quiz of all('.predict')) {
   const choices = [...quiz.querySelectorAll('button')];
   const answer = Number(quiz.dataset.answer) - 1;
@@ -104,7 +127,8 @@ for (const quiz of all('.predict')) {
       const correct = i === answer;
       remember('infer-quiz-' + quiz.closest('article').id, String(i));
       quiz.classList.toggle('correct', correct);
-      quiz.querySelector('output').textContent = correct ? '答对了。看看理由和你的想法是否一样。' : '再试一次，或展开下方解释。';
+      quiz.querySelector('output').textContent = correct ? '答对了。看看理由和你的想法是否一样。'
+        : retryQuestions[Number(quiz.closest('article').id.slice(1))] + ' ' + '再试一次，或展开下方解释。';
       if (correct) quiz.nextElementSibling.open = true;
     };
   });
@@ -124,7 +148,7 @@ q('.export').onclick = () => {
   const label = finalJournal.closest('article').querySelector('[aria-current="true"]').textContent;
   const sections = ['# ' + note('title'), 'InferSSD · ' + label, '本地草稿，请先查重和脱敏。'];
   journals.forEach((journal,i) => sections.push('## ' + headingFor(journal), note(i)));
-  sections.push('https://github.com/wici-ai/inferssd/blob/main/.github/pull_request_template.md');
+  sections.push(draftRepo.selectedOptions[0].text, draftTemplate.href);
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([sections.join('\n\n') + '\n'],{type:'text/markdown;charset=utf-8'}));
   link.download = 'InferSSD-' + route + '-draft.md';
