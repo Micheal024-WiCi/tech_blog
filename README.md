@@ -74,7 +74,7 @@ Open the [local preview](http://127.0.0.1:8000/) or `dist/index.html`. The reade
 
 ### Media from the test runs
 
-The [sample files](docs/assets/media) include the original SD-Turbo PNGs generated through InferSSD and the Wan 2.1 MP4 produced with the standalone backend and FFmpeg. The numbered cards and red-ball videos are synthetic inputs created for the Qwen3-VL exercises. Keep `dist/assets/media/` alongside the language directories when copying the site for offline use.
+The [original apple PNG](docs/assets/media/apple-4.png) came from SD-Turbo via InferSSD. The [Wan 2.1 video](docs/assets/media/wan-duck.mp4) was produced with the standalone backend and FFmpeg. The numbered cards and red-ball videos are synthetic inputs created for the Qwen3-VL exercises. Keep `dist/assets/media/` alongside the language directories when copying the site for offline use.
 
 ## Contribute and publish
 

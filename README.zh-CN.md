@@ -68,7 +68,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 ### 实测素材
 
-[样例目录](docs/assets/media)保留了通过 InferSSD 调用 SD-Turbo 生成的原始 PNG，以及独立运行 Wan 2.1 后用 FFmpeg 合成的 MP4。编号图卡和红球视频是为 Qwen3-VL 实验制作的输入素材。离线复制网站时，请同时保留各语言目录和 `dist/assets/media/`。
+[苹果原图](docs/assets/media/apple-4.png)由 InferSSD 调用 SD-Turbo 生成。[黄鸭短片](docs/assets/media/wan-duck.mp4)由独立运行的 Wan 2.1 生成，再用 FFmpeg 合成。编号图卡和红球视频是为 Qwen3-VL 实验制作的输入素材。离线复制网站时，请同时保留各语言目录和 `dist/assets/media/`。
 
 ## 贡献与发布
 
