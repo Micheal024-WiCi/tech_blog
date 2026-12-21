@@ -3,10 +3,17 @@ const journals = all('.journal');
 const draftTitle = q('.draft-title');
 const draftRepo = q('#draft-repo');
 const draftTemplate = q('#draft-template');
+const courseRepo = 'COURSE_REPO';
+const engineRepo = 'ENGINE_REPO';
+const repoName = url => url.split('/').slice(-2).join('/');
 function updateDraftTarget() {
-  draftTemplate.href = draftRepo.value === 'engine'
-    ? 'https://github.com/wici-ai/inferssd/blob/main/.github/pull_request_template.md'
-    : 'https://github.com/Micheal024-WiCi/tech_blog/blob/main/.github/PULL_REQUEST_TEMPLATE.md';
+  const engine = draftRepo.value === 'engine';
+  draftTemplate.href = engine
+    ? engineRepo + '/blob/main/.github/pull_request_template.md'
+    : courseRepo + '/blob/main/.github/PULL_REQUEST_TEMPLATE.md';
+  q('#draft-guidance').textContent = repoName(engine ? engineRepo : courseRepo) + ' · ' +
+    (engine ? '先在最新上游复现并查重。只保留真实问题的证据，移除课堂模拟和私人信息。'
+            : '结课作业请标明章节和希望得到的反馈。提交前核对教程首页的 GitHub 地址。');
 }
 draftRepo.onchange = () => {
   remember(keyFor('repo'), draftRepo.value, finalJournal);
@@ -148,7 +155,7 @@ q('.export').onclick = () => {
   const label = finalJournal.closest('article').querySelector('[aria-current="true"]').textContent;
   const sections = ['# ' + note('title'), 'InferSSD · ' + label, '本地草稿，请先查重和脱敏。'];
   journals.forEach((journal,i) => sections.push('## ' + headingFor(journal), note(i)));
-  sections.push(draftRepo.selectedOptions[0].text, draftTemplate.href);
+  sections.push(draftRepo.selectedOptions[0].text, q('#draft-guidance').textContent, draftTemplate.href);
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([sections.join('\n\n') + '\n'],{type:'text/markdown;charset=utf-8'}));
   link.download = 'InferSSD-' + route + '-draft.md';

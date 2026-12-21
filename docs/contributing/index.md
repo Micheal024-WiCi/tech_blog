@@ -7,12 +7,13 @@
 
 | 你要改什么 | 在哪里改 | 如何验证 |
 | --- | --- | --- |
+| 结课作业 PR（可选） | 当前教程仓库 | 标明章节、自己的改动、真实或模拟证据以及希望评审的问题 |
 | 章节、Agent 步骤、练习和站点 | [tech_blog](https://github.com/Micheal024-WiCi/tech_blog) | 构建教程，检查受影响的平台和页面 |
 | 引擎、运行时、模型支持和官方文档 | [InferSSD](https://github.com/wici-ai/inferssd) | 按[引擎贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)复现并测试 |
 
 ## 2　从页面进入修改
 
-1. 在对应仓库的 Issues 和 PR 中搜索关键词，确认问题仍然存在。只有练习结果时保留本地记录。
+1. 结课作业见[第 07 章](../chapters/07-contribution.md)。若要修复真实问题，先在对应仓库的 Issues 和 PR 中查重。
 2. 在教程页底部点「编辑此页」，用自己的分支或 fork 修改 Markdown。共享的本地服务准备步骤在 [Agent 总览](../agents/index.md)。
 3. 按[教程贡献指南](https://github.com/Micheal024-WiCi/tech_blog/blob/main/CONTRIBUTING.md)在本机构建。检查各系统的命令能复制、链接能打开、刷新后正文仍在。
 4. 提交 PR，用[模板](https://github.com/Micheal024-WiCi/tech_blog/blob/main/.github/PULL_REQUEST_TEMPLATE.md)写明读者在哪一步卡住、修改后能看到什么、验证了哪些环境。
@@ -20,6 +21,10 @@
 ## 3　把引擎问题交给上游
 
 如果教程操作无误，且最小请求仍能触发引擎异常，按[第 02 章](../chapters/02-replay.md)准备脱敏记录。在 [InferSSD Issues](https://github.com/wici-ai/inferssd/issues) 查重。提交引擎修复时在引擎仓库运行相关测试，按[引擎 PR 模板](https://github.com/wici-ai/inferssd/blob/main/.github/pull_request_template.md)逐项填写。
+
+在任意页面点「在 AI 中打开」→「准备 PR」。先告诉助手哪一步出现偏差。助手会按课程指南逐步帮你判断问题归属。无法联网时，可以复制指南，并自行核对已有讨论。
+
+例如，Windows 安装成功后，新终端从中文目录启动失败。直接运行同一份程序却成功，排查范围就缩小到了启动器。对照终端编码，在原版复现、修复后复测，最终形成了 [InferSSD PR #844](https://github.com/wici-ai/inferssd/pull/844)。遇到相同现象先看已有进展，避免重复提交。
 
 不要公开个人路径、机器标识、密钥、模型文件或未获许可的会话。特别留意截图里的终端提示符和历史记录。
 

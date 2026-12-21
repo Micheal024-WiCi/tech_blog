@@ -245,19 +245,21 @@ git diff HEAD -- examples/cache_walk.py
 
 <!-- endos -->
 
-练习标题留在本地。准备真实贡献时，按[引擎自检清单](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md#pre-pr-self-check)检查你的标题和改动范围。
+引擎 PR 才需要按[引擎自检清单](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md#pre-pr-self-check)检查标题和改动范围。
 
 只有独立文件时，进入练习目录，用 `git diff --no-index -- before.py cache_walk.py` 查看两份文件。若第 04 章忘了备份，可把未改的原始脚本另存为 `before.py`。差异返回码 1 属于正常情况。将差异交给评审时注明这是两文件对比。没有 Git 时，可用编辑器的文件比较导出差异。
 
 ### 如何判断是否应该真的提交
 
-模拟题只做本地评审。真实改动先确认问题仍存在、没有重复工作，按[贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)处理。新模态、运行策略或大范围接口改动先开 Issue。用简短的分支名，保留第三方许可和来源。
+你可以在本地结课。想请人评审时，在[教程仓库](https://github.com/Micheal024-WiCi/tech_blog)的个人分支或 fork 中加入自己的脱敏报告和补丁，按[教程模板](https://github.com/Micheal024-WiCi/tech_blog/blob/main/.github/PULL_REQUEST_TEMPLATE.md)发起作业 PR。标明第 07 章、模拟数据和希望评审的问题。仓库迁移后，以教程首页的 GitHub 链接为准。
+
+如果离开教学脚本仍能在最新引擎复现问题，点「在 AI 中打开」里的「准备 PR」，从预期和实际的差异开始。按[贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)查重并准备独立修复。下方规则只适用于上游 PR。
 
 标题采用 `area: summary`，英文祈使句，普通单词小写开头，不加句号，使用可打印 ASCII，最多 72 字符。测试按被测模块命名。提交前检查所有改动和适用测试，按 [PR 模板](https://github.com/wici-ai/inferssd/blob/main/.github/pull_request_template.md) 如实填写未覆盖项。如果用过 AI 辅助，需要能逐行解释并维护这份改动。
 
 ## 5　从本地练习走到真实 PR
 
-只有找到尚未解决的真实问题时才走这一步。本课的模拟反例到本地草稿为止。第一次贡献可以从你亲自验证过的文档缺口开始。
+只有找到尚未解决的真实问题时才走这一步。不要把课堂模拟投给上游。第一次贡献可以从你亲自验证过的官方文档缺口开始。
 
 1. **准备独立分支。** 在 GitHub 上 fork InferSSD，克隆自己的副本。在干净的副本根目录执行 `git remote -v`，确认 origin 指向自己的 fork。先从最新的主分支创建一个简短分支，例如 `git switch -c reader-note`，再做实际修改。
 2. **只暂存相关差异。** 在终端运行 `git status --short`，用 `git add -p` 逐段选择已跟踪文件的改动。新文件需要按文件名明确添加。运行 `git diff --cached --check` 和 `git diff --cached`，核对没有私人路径、无关文件或临时错误。

@@ -63,9 +63,10 @@ def structure(raw, slug, md):
           <label>PR 标题<input class="draft-title" autocomplete="off" placeholder="area: summary"></label>
           <label for="draft-repo">改动交到哪里？</label>
           <select id="draft-repo">
-            <option value="tutorial">教程、示例和阅读器 · tech_blog</option>
-            <option value="engine">推理内核与引擎测试 · inferssd</option>
+            <option value="tutorial">结课作业、教程及示例</option>
+            <option value="engine">已复现的引擎问题 · InferSSD</option>
           </select>
+          <p id="draft-guidance" aria-live="polite"></p>
           <a id="draft-template" target="_blank" rel="noopener noreferrer">查看对应 PR 模板 ↗</a>
           <p>通读笔记，只留下同一个问题的证据。对照目标仓库的模板补充实测和未覆盖项。导出不会提交到 GitHub。</p>
           <div class="review-notes"></div></div>'''

@@ -16,6 +16,10 @@ def coach(root: Path, out: Path):
     skill = root / 'skills' / NAME
     files = {name: (skill / name).read_bytes() for name in
              ('SKILL.md', 'references/map.md', 'agents/openai.yaml')}
+    # The standalone Skill has no parent checkout. Keep the guide inside the
+    # package and include it in the same revision as the cards.
+    files['references/agent.md'] = (root / 'agent.md').read_bytes()
+    files['SKILL.md'] = files['SKILL.md'].replace(b'(../../agent.md)', b'(references/agent.md)')
     cards = []
     for chapter in PILOTS:
         for route in ROUTES:

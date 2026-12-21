@@ -265,7 +265,7 @@ git diff -- examples/cache_walk.py
 
 <!-- endos -->
 
-练习标题留在本地。准备真实贡献时，按[引擎自检清单](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md#pre-pr-self-check)检查你的标题和改动范围。
+引擎 PR 才需要按[引擎自检清单](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md#pre-pr-self-check)检查标题和改动范围。
 
 <details><summary>先动手，再看参考补丁与 PR 草稿</summary>
 

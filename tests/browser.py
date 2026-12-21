@@ -23,7 +23,7 @@ class Site(SimpleHTTPRequestHandler):
             self.server.finish_materials.wait(12)
             self.wfile.write(data[split:])
             return
-        asset = re.fullmatch(r'/tech_blog/(assets/media/[a-z0-9-]+\.(?:png|mp4)|learn-inferssd\.zip|(?:(?:en|zh-CN|ja|fr|ko)/)?exercises/[\w-]+\.\w+)', urlsplit(self.path).path)
+        asset = re.fullmatch(r'/tech_blog/(agent\.md|assets/media/[a-z0-9-]+\.(?:png|mp4)|learn-inferssd\.zip|(?:(?:en|zh-CN|ja|fr|ko)/)?exercises/[\w-]+\.\w+)', urlsplit(self.path).path)
         if asset:
             self.path = '/' + asset[1]
             return super().do_GET()
@@ -96,6 +96,7 @@ def check_paths(page, base):
         text = download.value.path().read_text(encoding='utf-8')
         assert text.startswith('# docs: test ' + route) and 'revised' in text
         assert text.strip().endswith(target)
+        assert target.split('/blob/')[0] in page.locator('#draft-guidance').inner_text()
         assert text.count(route + '-note-') == 7 and text.count('-note-') == 7
         assert notes.first.get_attribute('placeholder') not in text
         page.locator('#c07-journal a[href="#contribute-4"]').click()
@@ -194,6 +195,7 @@ def check_coach(browser, root):
     reader.locator('#coach-copy').click()
     assert reader.evaluate('window.copied') == preview.input_value()
     assert 'my-step' in preview.input_value()
+    assert preview.input_value().index('/agent.md') < preview.input_value().index('my-step')
     reader.locator('#coach-route').select_option('source')
     assert 'my-step' not in preview.input_value() and '376832' in preview.input_value()
     assert '125611' not in preview.input_value()
@@ -256,6 +258,7 @@ def check_local_study(browser, root):
     page.locator('[data-intent="practice"]').click()
     prompt = preview.input_value()
     assert '带我实操' in prompt and 'private-' not in prompt and 'https://' not in prompt
+    assert 'agent.md' in prompt.splitlines()[1] and prompt.index('agent.md') < prompt.index('探测 4')
     page.locator('#ai-copy').click()
     assert page.evaluate('window.copied') == prompt
     assert page.evaluate('window.opened') == []
@@ -369,6 +372,7 @@ def check_first_visit(browser, root):
     assert all(c[2:] == ['omit','no-referrer','error'] for c in calls)
     body = json.loads(calls[1][1])
     assert body['messages'] == [{'role':'user','content':preview}] and body['model'] == 'local'
+    assert 'agent.md' in preview.splitlines()[1]
     assert body['max_tokens'] == 96 and body['chat_template_kwargs']['enable_thinking'] is False
     assert body['temperature'] == 0
     page.evaluate("window.reason='length'")
@@ -510,6 +514,7 @@ def check_guides(browser, root):
     reader.locator('#ai-external').click()
     prompt = preview.input_value()
     assert 'private-' not in prompt and 'md/c04-source.md' in prompt and '125611' not in prompt
+    assert prompt.index('/agent.md') < prompt.index('md/c04-source.md')
     reader.locator('#ai-copy').click()
     assert reader.evaluate('window.copied') == prompt
     reader.locator('#md-copy').click()
@@ -590,6 +595,59 @@ def check_guides(browser, root):
     reader.close()
     assert not errors, errors
     print('Guide navigation, exercise, public AI links and offline copy OK')
+
+
+def check_contribution_guide(browser, root):
+    guide = (Path(__file__).resolve().parents[1]/'agent.md').read_text('utf8')
+    page = browser.new_page(viewport={'width': 350, 'height': 780})
+    errors, outgoing = [], []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.on('request', lambda req: outgoing.append(req.url) if not req.url.startswith(root) else None)
+    page.add_init_script("""Object.defineProperty(navigator, 'clipboard', {value: {
+        writeText: async text => {if (window.deny) throw Error('blocked'); window.copied = text}
+    }})""")
+    preview = page.locator('#ai-preview')
+    for lang in ('en', 'zh-CN', 'ja', 'fr', 'ko'):
+        page.goto(root + lang + '/?private-query#c07-pr')
+        page.locator('#c07-journal textarea').first.fill('private-note')
+        page.locator('#c07 [data-prepare-pr]').click()
+        expect(page.locator('#ai-scope')).to_have_value('c07-pr')
+        expect(page.locator('#pr-help')).to_be_visible()
+        expect(page.locator('#local-send')).to_be_visible()
+        expect(page.locator('#guide-open')).to_have_attribute('href','../agent.md')
+        assert page.request.get(page.locator('#guide-open').evaluate('a=>a.href')).text() == guide
+        local = preview.input_value()
+        assert 'agent.md' in local.splitlines()[1] and 'AGENTS.md' in local
+        assert 'https://' not in local and 'private-' not in local
+        assert page.locator('#handoff').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        page.locator('#guide-copy').click()
+        assert page.evaluate('window.copied') == guide and preview.input_value() == local
+        page.locator('#ai-external').click()
+        for mode in ('contribute', 'practice', 'explain', 'debug'):
+            page.locator(f'[data-intent="{mode}"]').click()
+            prompt = preview.input_value()
+            assert prompt.splitlines()[2] == 'https://micheal024-wici.github.io/tech_blog/agent.md'
+            assert prompt.index('/agent.md') < prompt.index('/md/c07-pr.md')
+            assert 'private-' not in prompt
+            for repo in ('Micheal024-WiCi/tech_blog', 'wici-ai/inferssd'):
+                assert repo in local and repo in prompt
+            for link in page.locator('#providers a').all():
+                assert list(parse_qs(urlsplit(link.get_attribute('href')).query).values()) == [[prompt]]
+        page.locator('#ai-local').click()
+        expect(page.locator('#pr-help')).to_be_hidden()
+        page.evaluate('window.deny = true')
+        page.locator('#guide-copy').click()
+        assert page.locator('#md-manual').input_value() == guide
+        page.keyboard.press('Escape')
+        page.goto(root + lang + '/#install')
+        page.locator('#open-ai').click()
+        page.locator('[data-intent="contribute"]').click()
+        expect(page.locator('#local-send')).to_be_visible()
+        assert 'wici-ai/inferssd' in preview.input_value()
+        page.keyboard.press('Escape')
+    page.close()
+    assert not errors and not outgoing, (errors, outgoing)
+    print('Guide priority, assignment and engine handoff, copy, five languages and no external requests OK')
 
 
 def check_beginner(browser, root):
@@ -778,6 +836,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
         base = f'http://127.0.0.1:{server.server_port}/tech_blog/'
         check_language_priority(browser, base)
         check_early_click(browser, base, server)
+        check_contribution_guide(browser, base)
         check_first_visit(browser, base)
         check_beginner(browser, base)
         check_media(browser, base)

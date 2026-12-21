@@ -10,11 +10,11 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from lxml import html
 from ai_docs import export_docs
+from community import REPO, SITE
 
 LANGUAGES = ('en', 'zh-CN', 'ja', 'fr', 'ko')
 SOURCE_LANGUAGE = 'zh-CN'
 TRANSLATIONS = tuple(lang for lang in LANGUAGES if lang != SOURCE_LANGUAGE)
-SITE = 'https://micheal024-wici.github.io/tech_blog/'
 CHINESE = re.compile(r'[\u3400-\u9fff]')
 TOKEN = re.compile(r'⟦(\d+)⟧')
 JS_STRING = re.compile(r"'([^'\\\n]*[\u3400-\u9fff][^'\\\n]*)'")
@@ -59,7 +59,7 @@ def markdown(text, translate):
 
 
 def localize_issues(document, lang, translate=None):
-    for link in document.xpath('//a[starts-with(@href, "https://github.com/Micheal024-WiCi/tech_blog/issues/new?")]'):
+    for link in document.xpath(f'//a[starts-with(@href, "{REPO}/issues/new?")]'):
         url = urlsplit(link.get('href'))
         params = []
         for key, value in parse_qsl(url.query, keep_blank_values=True):
@@ -181,7 +181,7 @@ def write_exercises(document, root, folder, phrase):
         for name, data in exercise_files(document, root, phrase):
             (dest/name).write_bytes(data)
             kit.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
-        for name in ('LICENSE', 'NOTICE'):
+        for name in ('LICENSE', 'NOTICE', 'AGENTS.md', 'agent.md'):
             kit.writestr(ZipInfo(name), (root/name).read_bytes(), compress_type=ZIP_DEFLATED)
 
 
@@ -200,6 +200,9 @@ def publish(source, root, out):
     # The unqualified entry is a complete English reader even when opened offline.
     # Only publish explicitly referenced samples. Keep the media outside the HTML.
     published_media = set()
+    guide = (root / 'agent.md').read_text('utf8')
+    for name in ('agent.md', 'AGENTS.md'):
+        shutil.copyfile(root / name, out / name)
     # Explicit language URLs always win over the saved preference.
     for directory in ('', *LANGUAGES):
         lang = directory or LANGUAGES[0]
@@ -224,7 +227,8 @@ def publish(source, root, out):
         head.append(html.Element('link', rel='alternate', hreflang='x-default', href=SITE))
         canonical = SITE + lang + '/'
         head.append(html.Element('link', rel='canonical', href=canonical))
-        export_docs(doc, folder, canonical)
+        doc.get_element_by_id('guide-open').set('href', ('../' if directory else '') + 'agent.md')
+        export_docs(doc, folder, canonical, guide)
         # Source guides, localized readers and the canonical Markdown URLs all
         # resolve ../assets from a subdirectory. Only the root reader differs.
         for node in doc.xpath('//article//img | //article//video | //article//a'):

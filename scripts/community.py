@@ -36,8 +36,9 @@ def chapter_links(index):
         <span class="pr-question" hidden>{PR_QUESTIONS[index]}</span>
         <p>练习文件　<a href="{REPO}/blob/main/{path}"><code>{path}</code></a></p>
         <p>验收标准　{check}</p>
-        <p>练习可在本地完成。发现真实问题后先查重，再向对应仓库提 PR。</p>
-        <div class="links"><a href="{REPO}/issues">教程 Issues ↗</a>
+        <p>可在本地完成，也可向当前教程仓库提交结课作业 PR。若发现引擎异常，先单独复现、查重，再准备上游修复。</p>
+        <div class="links"><button type="button" data-prepare-pr aria-haspopup="dialog">用 AI 准备 PR</button>
+        <a href="{REPO}/issues">教程 Issues ↗</a>
         <a href="{REPO}/blob/main/.github/PULL_REQUEST_TEMPLATE.md">教程 PR 模板 ↗</a>
         <a href="{ENGINE}/issues">引擎 Issues ↗</a>
         <a href="{ENGINE}/blob/main/AGENTS.md">引擎贡献指南 ↗</a></div></div>"""

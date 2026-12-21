@@ -13,6 +13,12 @@ from zipfile import ZipFile
 from lxml import html
 
 ROOT = Path(__file__).resolve().parents[1]
+guide_text = (ROOT/'agent.md').read_text('utf8')
+assert '](agent.md)' in (ROOT/'AGENTS.md').read_text('utf8')
+for name in ('agent.md', 'AGENTS.md'):
+    assert (ROOT/'dist'/name).read_bytes() == (ROOT/name).read_bytes()
+for repo in ('Micheal024-WiCi/tech_blog', 'wici-ai/inferssd'):
+    assert f'https://github.com/{repo}' in guide_text
 # The source edition must ship the original, untranslated example files.
 src = (ROOT / 'dist/zh-CN/index.html').read_text('utf-8')
 body = src.split('<script>')[0]
@@ -37,13 +43,15 @@ skill = ROOT/'skills/learn-inferssd'
 cards = {f'{n}-{route}' for n in ('00', '04', '07') for route in ('start', 'source')}
 with ZipFile(bundle) as z:
     prefix = 'learn-inferssd/'
-    expected = {'SKILL.md', 'agents/openai.yaml', 'references/map.md', 'LICENSE', 'NOTICE'}
+    expected = {'SKILL.md', 'agents/openai.yaml', 'references/map.md', 'references/agent.md', 'LICENSE', 'NOTICE'}
     expected.update(f'references/{kind}/{key}.md' for kind in ('tasks','review') for key in cards)
     assert sorted(z.namelist()) == sorted(prefix + path for path in expected)
     body_md = z.read(prefix + 'SKILL.md').decode()
     assert body_md.startswith('---\nname: learn-inferssd\ndescription: ')
     revision = re.search(r'course: "([0-9a-f]{12})"', body_md)[1]
-    for name in expected - {'SKILL.md'}:
+    assert '](references/agent.md)' in body_md and '../../agent.md' not in body_md
+    assert z.read(prefix+'references/agent.md').decode() == guide_text
+    for name in expected - {'SKILL.md', 'references/agent.md'}:
         parent = ROOT if name in ('LICENSE', 'NOTICE') else skill
         assert z.read(prefix + name) == (parent/name).read_bytes()
     route_map = z.read(prefix + 'references/map.md').decode()
@@ -80,7 +88,9 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
     for a in files:
         assert a.get('href') == 'exercises/' + a.get('download')
     with ZipFile(page.parent/'exercises/InferSSD-exercises.zip') as kit:
-        assert sorted(kit.namelist()) == sorted(examples | {'LICENSE','NOTICE'})
+        assert sorted(kit.namelist()) == sorted(examples | {'LICENSE','NOTICE','agent.md','AGENTS.md'})
+        for name in ('agent.md', 'AGENTS.md'):
+            assert kit.read(name) == (ROOT/name).read_bytes()
         for name in examples:
             assert kit.read(name) == (page.parent/'exercises'/name).read_bytes()
         # A learner running chapter 04 inside the extracted ZIP has no examples/ subfolder.
@@ -167,6 +177,12 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
     assert canonical + '#c04' in parse_qs(urlsplit(issue).query)['body'][0]
     index = (page.parent/'llms.txt').read_text('utf8')
     full = (page.parent/'llms-full.txt').read_text('utf8')
+    assert index.index(f'({site}agent.md)') < index.index(f'({canonical}md/home.md)')
+    assert full.startswith(guide_text.strip() + '\n\n')
+    assert json.loads(document.get_element_by_id('agent-guide').text) == guide_text
+    assert (page.parent/document.get_element_by_id('guide-open').get('href')).resolve() == ROOT/'dist/agent.md'
+    assert len(document.xpath('//section[@class="task"]//button[@data-prepare-pr]')) == 8
+    assert not any(token in rendered for token in ('COURSE_REPO', 'ENGINE_REPO'))
     for key, content in editions.items():
         assert (page.parent/'md'/f'{key}.md').read_text('utf8') == content
         assert f'({canonical}md/{key}.md)' in index

@@ -1,8 +1,12 @@
 # 参与 InferSSD 贡献者教程
 
-先在[已有问题](https://github.com/Micheal024-WiCi/tech_blog/issues)和[拉取请求](https://github.com/Micheal024-WiCi/tech_blog/pulls)中查重。课堂作业可以在本地完成。只在发现可验证的问题时提交改动，并将一个 PR 限定在一个主题。
+课堂作业可以在本地完成。若希望得到评审，可从教程首页的 GitHub 链接进入当前教程仓库，基于默认分支新建分支或使用 fork。将个人脱敏报告与补丁放在独立目录，例如 `submissions/<alias>/chapter-07.md`，避免覆盖公共示例。选择教程仓库为 PR 目标，标明作业、章节、证据性质和需要反馈的一点。公开前请检查差异。站点不自动收录作业。
+
+教程改进先在[已有问题](https://github.com/Micheal024-WiCi/tech_blog/issues)和[拉取请求](https://github.com/Micheal024-WiCi/tech_blog/pulls)中查重。一个 PR 解决一个问题。课堂模拟不要投给上游。真实引擎问题请参考[课程 agent.md](agent.md)，单独在上游复现、查重和验证。
 
 ## 修改什么
+
+- `agent.md` 是课程的贡献指南，`AGENTS.md` 是自动发现入口。修改后检查五语提问摘要、站点、练习包和学习 Skill 的内置副本。迁移时更新 `scripts/community.py` 中的仓库和站点地址，复核文档及指南中的固定链接。
 
 - `docs/chapters/` 对应 00–07 章。每章开头用 `<!-- lesson answer=2 -->` 标出入门题的正确选项序号，保留两个选项和可展开的解释。调整答案时同步更新 `tests/browser.py`。
 - `<!-- investigate -->` 后写源码实验。紧接着用对应的 `<a id="c00-kernel"></a>` 和三级标题引出两条路线共用的内核对照。修改标题时同步更新 `docs/compare.md` 和译文。保留源码版本，区分示例、函数预测与真机测量。

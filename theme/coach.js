@@ -23,10 +23,11 @@ function prepareTask() {
   const base = q('link[rel="canonical"]').href;
   const lines = [
     'InferSSD · ' + title + ' · ' + label + ' · ' + current,
+    readGuide, guideURL, routing,
     card ? card.textContent : readingSections(publicDocs[key])[0].text,
     '按我的语言逐步引导，每次只问一个问题，等我尝试后再提示。不要代写作业或执行命令。最后请我自己写一条贡献笔记。'
   ];
-  if (step.value.trim()) lines.splice(1, 0, '我的进度 · ' + step.value.trim());
+  if (step.value.trim()) lines.splice(4, 0, '我的进度 · ' + step.value.trim());
   lines.push(base + '#' + key, 'learn-inferssd ' + q('#coach-version').textContent);
   preview.value = lines.join('\n');
   preview.scrollTop = 0;

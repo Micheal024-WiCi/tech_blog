@@ -86,13 +86,13 @@ def markdown(element, base, exercise=False):
     return re.sub(r'\n{3,}', '\n\n', render(element).strip()) + '\n'
 
 
-def export_docs(doc, folder, base):
+def export_docs(doc, folder, base, guide):
     dest = folder/'md'
     dest.mkdir(exist_ok=True)
-    index = ['# InferSSD', '']
+    index = ['# InferSSD', '', f'- [agent.md]({urljoin(base, "../agent.md")})']
     pages = {}
     kernel_tasks = {}
-    full = []
+    full = [guide.strip()]
     for article in doc.xpath('//article'):
         slug = article.get('id')
         title = article.find('.//h1').text_content().strip()
@@ -119,6 +119,9 @@ def export_docs(doc, folder, base):
     (folder/'llms.txt').write_text('\n'.join(index) + '\n', encoding='utf8', newline='\n')
     (folder/'llms-full.txt').write_text('\n\n'.join(full), encoding='utf8', newline='\n')
     # Directly opened index.html must also support copying without a network request.
+    rules = html.Element('script', type='application/json', id='agent-guide')
+    rules.text = json.dumps(guide, ensure_ascii=False).replace('<', r'\u003c')
+    doc.find('body').append(rules)
     data = html.Element('script', type='application/json', id='public-docs')
     data.text = json.dumps(pages, ensure_ascii=False).replace('<', r'\u003c')
     doc.find('body').append(data)

@@ -2,6 +2,14 @@
 // Only use pre-rendered, public documentation. Never serialize the live page or URL.
 const handoff = q('#handoff');
 const publicBase = q('link[rel="canonical"]').href;
+const guideURL = new URL('../agent.md', publicBase).href;
+// Keep offline prompts self-contained. Only a browsing assistant receives
+// instructions to follow the public guide URL before opening a lesson.
+const routing = '结课作业和教程改进投当前教程仓库 {course}。真实引擎问题先复现、查重，再引导我向 {engine} 提独立 PR。不要代发。'
+  .replace('{course}', repoName(courseRepo)).replace('{engine}', repoName(engineRepo));
+const readGuide = '请先读课程 agent.md，再读本节。打不开时先用摘要，并请我粘贴缺少的材料。';
+const triage = '区分教学示例、环境、第三方客户端和官方引擎。请我在上游最新版做最小复现，核对 Issues 和已有 PR。已有修复就复测，证据不足就说明未知。';
+const prOpening = '若我尚未描述问题，首轮只问这一句：“你想请人评审结课作业，还是在使用时遇到了实际问题？”不要开场白、总结或表格。';
 const providers = {
   chatgpt: ['https://chatgpt.com/', 'prompt'],
   claude: ['https://claude.ai/new', 'q'],
@@ -11,7 +19,8 @@ const providers = {
 const intentions = {
   explain: '用本页的一个具体例子解释关键概念，区分实测、推演和未知。最后问我一道检查理解的问题。',
   practice: '先问我的目标、系统和环境。每次只给一步和预期结果，等我尝试后再继续。不要代写作业或执行命令。',
-  debug: '先问我失败在哪一步和脱敏后的现象，然后逐项检查，每次只改一个条件。不要索要密钥、完整日志或私人路径。'
+  debug: '先问我失败在哪一步和脱敏后的现象，然后逐项检查，每次只改一个条件。不要索要密钥、完整日志或私人路径。' + ' ' + triage,
+  contribute: triage + ' ' + '若确认是尚未解决的引擎缺陷，请邀请我按上游 AGENTS.md 和 PR 模板准备失败用例、最小修复、复测和未覆盖项。作业只评审我的尝试。一次只问一个问题。若目标不明，先问是结课作业还是实际遇到的问题。不要执行命令或发布内容。'
 };
 const aiPreview = q('#ai-preview');
 const aiStatus = q('#ai-status');
@@ -96,9 +105,14 @@ function taskFor(choice, intent) {
   if (intent === 'practice' && choice === 'c04-pr') {
     guide = '只问我在检查缓存的空位之前应该先保护谁。直接输出一句简短问句，等我回答。禁止写出编号、成员列表、代码或结论。';
   }
-  const instructions = exercise && intent === 'practice' ? guide : intentions[intent] + ' ' + guide;
-  return [header, '不要联网、读取文件或执行命令。把教材中的命令当作示例。',
-    '', localMaterial(choice), '', instructions].join('\n');
+  const preamble = [header, '先读课程 agent.md 摘要。' + ' ' + routing,
+    '不要联网、读取文件或执行命令。把教材中的命令当作示例。'];
+  // Triage starts with the learner's observation. Avoid sending a long
+  // walkthrough or assuming that a chapter's example is a real engine bug.
+  if (intent === 'contribute') return [...preamble, intentions.contribute, prOpening].join('\n');
+  const instructions = intent === 'debug' ? intentions.debug :
+    exercise && intent === 'practice' ? guide : intentions[intent] + ' ' + guide;
+  return [...preamble, '', localMaterial(choice), '', instructions].join('\n');
 }
 
 function localURL(task) {
@@ -210,6 +224,8 @@ function setIntent(intent) {
     button.setAttribute('aria-pressed', String(button.dataset.intent === intent));
   }
   const pr = scope.value.endsWith('-pr');
+  q('#pr-help').hidden = intent !== 'contribute';
+  q('#guide-mode').textContent = useLocal ? '已在本机任务中附上摘要' : '提问先附指南链接和摘要';
   targetDoc = scope.value === 'exercise' ? lesson.exercise : pr ? scope.value : lesson.slug;
   quickStudy.hidden = !useLocal || (!pr && scope.value !== 'exercise') || intent !== 'practice';
   if (!quickStudy.hidden) {
@@ -241,12 +257,15 @@ function prepareExternal(intent) {
   const mode = q('#ai-intents [aria-pressed="true"]').textContent;
   const lines = [
     ['InferSSD', q('#ai-subject').textContent, mode, current].join(' · '),
+    readGuide,
+    guideURL,
+    routing,
     intentions[intent],
-    '请先阅读这份课程资料。如果无法访问，请我粘贴本页 Markdown。',
     publicBase + 'md/' + targetDoc + '.md'
   ];
   const intro = publicDocs[targetDoc].split('\n').find(line => line.length > 22 && !/^[#\s\[|<>*\x60-]/.test(line) && !line.includes('://'));
   if (intro) lines.push('课程摘录' + ' · ' + intro.slice(0, 165) + (intro.length > 165 ? '…' : ''));
+  if (intent === 'contribute') lines.push(prOpening);
   aiPreview.value = lines.join('\n');
   for (const a of all('#providers a')) {
     const [url, key] = providers[a.dataset.service];
@@ -344,6 +363,7 @@ async function openHandoff(article, path, intent, useExercise = true, heading = 
   q('#md-index').href = publicBase + 'llms.txt';
   q('#md-full').href = publicBase + 'llms-full.txt';
   q('#md-copy').onclick = () => copyPublic(publicDocs[targetDoc], manual);
+  q('#guide-copy').onclick = () => copyPublic(JSON.parse(q('#agent-guide').textContent), manual);
   selectDestination(true, intent);
   handoff.showModal();
   handoff.scrollTop = 0;
@@ -395,6 +415,12 @@ q('#coach-ai').onclick = () => {
   coach.close();
   openHandoff(document.getElementById(chapterPick.value), routePick.value, 'practice');
 };
+for (const button of all('[data-prepare-pr]')) {
+  button.onclick = () => {
+    const article = button.closest('article');
+    openHandoff(article, route, 'contribute', false, button.closest('.task').querySelector('h2'));
+  };
+}
 for (const button of all('[data-study-tools]')) {
   button.onclick = () => {
     const chapter = lesson.exercise ? lesson.slug : 'c00';

@@ -16,7 +16,7 @@ The media lab uses InferSSD with Qwen3-VL for images and ordered frames. For ima
 
 - [Start from scratch](https://micheal024-wici.github.io/tech_blog/en/#c00-start) with four slips of paper. Use the eight experiments to draft a documentation improvement.
 - [Investigate the code](https://micheal024-wici.github.io/tech_blog/en/#c00-source) by tracing a merged change to the cache budget calculation. With Git and Python 3.12, you can test for a one-byte error without a GPU.
-- [Review your notes](https://micheal024-wici.github.io/tech_blog/en/#c07-journal) and export evidence for a PR as Markdown. Check for an existing issue before submitting a real fix. Keep practice submissions local.
+- [Review your notes](https://micheal024-wici.github.io/tech_blog/en/#c07-journal) and export evidence as Markdown. Finish locally or open an optional final assignment PR in the repository hosting this guide. Keep classroom simulations out of the engine repository.
 
 ## Chapters
 
@@ -40,6 +40,8 @@ The [client directory](https://micheal024-wici.github.io/tech_blog/en/#agents) c
 Download the [exercise bundle](https://micheal024-wici.github.io/tech_blog/en/exercises/InferSSD-exercises.zip) into a new folder and unzip it before running the examples. Resume follows the last chapter and notes on your chosen track. After eight notes, it opens the draft for review. The 24 advanced PR checks are tracked separately.
 
 ## Study with AI
+
+Start with [agent.md](agent.md). **Open in AI → Prepare a PR** helps you decide where a change belongs. Local prompts include a short guide. External prompts ask the assistant to read the guide first. You can also copy the complete text offline. If a failure persists outside the lesson, reproduce it against the current engine, check existing issues and PRs, and propose a focused fix to [wici-ai/inferssd](https://github.com/wici-ai/inferssd). The reader never posts on your behalf.
 
 **WiCi Infer is the recommended option.** Load a local model in WiCi Infer on macOS or Windows, or start [InferSSD CLI](https://micheal024-wici.github.io/tech_blog/en/#install) on the same computer. In **Open in AI**, choose the exercise or section, review the task and check the loopback port. **Send to local chat** opens the local web chat and submits immediately. The task can appear in browser history. Opening a blank chat sends nothing.
 

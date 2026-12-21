@@ -1,6 +1,6 @@
 from pathlib import Path
 import re, html, json, runpy
-from community import page_links, chapter_links
+from community import REPO, ENGINE, page_links, chapter_links
 from agents import CLIENTS, build_agents
 from paths import entrances, structure
 from coach import coach
@@ -106,7 +106,7 @@ def page(f,id,title,subtitle,kicker):
     if id in ('home', 'c04', 'c07'):
         kit = '''<div class="exercise-kit">
           <a download="InferSSD-exercises.zip" href="exercises/InferSSD-exercises.zip">下载完整练习包 ↓</a>
-          <a href="https://github.com/Micheal024-WiCi/tech_blog/tree/main/examples" target="_blank" rel="noopener noreferrer">在 GitHub 查看文件 ↗</a>
+          <a href="COURSE_REPO/tree/main/examples" target="_blank" rel="noopener noreferrer">在 GitHub 查看文件 ↗</a>
           <small>解压到新文件夹，在包含 cache_walk.py 的目录打开终端。已有练习请另存，避免覆盖。</small>
         </div>'''
         for section in {'home': ['4'], 'c04': ['3', 'pr'], 'c07': ['2']}[id]:
@@ -183,7 +183,8 @@ result=(template.replace('AGENTMENU',agent_menu).replace('SIDEBAR',side)
                  .replace('/* HANDOFF */',(theme/'handoff.js').read_text('utf8'))
                  .replace('/* COACH */',(theme/'coach.js').read_text('utf8')))
         .replace('STATES',states).replace('PAGES',pages)
-        .replace('COACH_DIALOG', coach(root, out)))
+        .replace('COACH_DIALOG', coach(root, out))
+        .replace('COURSE_REPO', REPO).replace('ENGINE_REPO', ENGINE))
 from i18n import publish
 publish(result,root,out)
 print(f'Built {len(paths)} pages in {out.name}/index.html')

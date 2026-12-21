@@ -12,7 +12,7 @@
 
 - [零基础体验](https://micheal024-wici.github.io/tech_blog/zh-CN/#c00-start)　用四张纸理解按需读取。跟着八个问题拆解一次对话，学会为下一位读者改好一处说明。浏览器即可。
 - [源码研究](https://micheal024-wici.github.io/tech_blog/zh-CN/#c00-source)　从 InferSSD 已合并的缓存 PR 追到真实估算函数，给三层输入写一个回归测试，验证它能发现一字节的误差。仅需 Git 和 Python 3.12。
-- [贡献笔记](https://micheal024-wici.github.io/tech_blog/zh-CN/#c07-journal)　按路线在浏览器里保存和整理八章证据，导出 Markdown 草稿。真实问题先查重，教学样例请留在本地。
+- [贡献笔记](https://micheal024-wici.github.io/tech_blog/zh-CN/#c07-journal)　按路线导出八章证据。可在本地结课，也可向当前托管教程的仓库提交结课作业 PR。课堂模拟请勿投给内核仓库。
 
 | 章节 | 实践 | 贡献练习 |
 | --- | --- | --- |
@@ -38,6 +38,8 @@ InferSSD 加载 Qwen3-VL 识别图片和按顺序提取的视频帧。图片生�
 默认推荐 **WiCi Infer**。在 macOS 或 Windows 上加载模型，也可以在同一台电脑上[启动 InferSSD CLI](https://micheal024-wici.github.io/tech_blog/zh-CN/#install)。点击「在 AI 中打开」，选好练习或小节后核对任务和本机端口。「发送到本机完整对话」会打开本机聊天页并立即提问，任务可能保留在浏览器历史中。「打开空白对话」不会发送任务。
 
 进入实操时，第一道问题可离线查看。点「获取本机提示」后，教程才会查询指定的本机端口。只有加载了一个模型时才会把预览里的任务发送给它。可随时停止，等候超过 45 秒可重试或复制任务。章节与 PR 材料均省去折叠的参考解答。
+
+遇到问题时，选择「在 AI 中打开」→「准备 PR」。本机任务直接附上[课程 agent.md](agent.md) 摘要，外部提问优先引导助手阅读完整指南，离线也能复制全文。若脱离教学示例仍能在最新引擎复现，先核对已有 Issue 和 PR，再向 [wici-ai/inferssd](https://github.com/wici-ai/inferssd) 提独立修复。页面不会代发。
 
 想在桌面端学习，可把任务复制到 Local Assistant 新对话。长材料可选择一个小节，或复制全文后粘贴。离线练习请关闭助手的联网工具。教程不会扫描端口，也不会自动切换到外部服务。要使用 ChatGPT、Claude、Cursor 或 Scira，请选择「其他助手」。
 

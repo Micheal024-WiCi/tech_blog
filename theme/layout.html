@@ -65,7 +65,7 @@
         <a href="#contribute">如何贡献教程</a>
         <a href="https://github.com/wici-ai/inferssd/blob/main/AGENTS.md">如何贡献 InferSSD ↗</a>
         <a href="https://github.com/wici-ai/inferssd/blob/main/.github/pull_request_template.md">引擎 PR 模板 ↗</a>
-        <a href="https://github.com/Micheal024-WiCi/tech_blog/issues">教程问题反馈 ↗</a>
+        <a href="COURSE_REPO/issues">教程问题反馈 ↗</a>
       </div>
     </details>
   </div>
@@ -95,7 +95,7 @@
           <option value="ko" lang="ko">한국어</option>
         </select>
       </label>
-      <a class="repo" href="https://github.com/Micheal024-WiCi/tech_blog">GitHub ↗</a>
+      <a class="repo" href="COURSE_REPO">GitHub ↗</a>
       <button id="outline" class="tool" popovertarget="contents" aria-label="本章目录"><svg class="icon" aria-hidden="true"><use href="#list"/></svg></button>
     </div>
     <div id="progress"></div>
@@ -130,6 +130,23 @@ COACH_DIALOG
     <button data-intent="explain">讲解本页</button>
     <button data-intent="practice">带我实操</button>
     <button data-intent="debug">帮我排错</button>
+    <button data-intent="contribute">准备 PR</button>
+  </div>
+  <div class="guide-tools">
+    <a id="guide-open" target="_blank" rel="noopener noreferrer">先读 agent.md ↗</a>
+    <span id="guide-mode"></span>
+    <button id="guide-copy" type="button">复制完整指南</button>
+  </div>
+  <div id="pr-help" hidden>
+    <strong>这次想改什么？</strong>
+    <p>结课作业可交到教程仓库。遇到真实异常，先复现并查重，再决定是否给 InferSSD 提 PR。</p>
+    <div class="links">
+      <a href="#contribute-1" target="_blank" rel="noopener noreferrer">选择仓库 ↗</a>
+      <a href="COURSE_REPO/blob/main/.github/PULL_REQUEST_TEMPLATE.md" target="_blank" rel="noopener noreferrer">教程 PR 模板 ↗</a>
+      <a href="ENGINE_REPO/issues" target="_blank" rel="noopener noreferrer">引擎 Issues ↗</a>
+      <a href="ENGINE_REPO/pulls?q=is%3Apr" target="_blank" rel="noopener noreferrer">查找已有 PR ↗</a>
+      <a href="ENGINE_REPO/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer">引擎贡献指南 ↗</a>
+    </div>
   </div>
   <section id="quick-study" hidden>
     <strong>先想一想</strong>
