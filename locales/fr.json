@@ -1891,5 +1891,7 @@
   "分别写下 C 轮结束时两组缓存的成员。下一次请求 4 时，哪组需要重新读取？": "Notez les experts restants dans chaque cache après le tour C. Lequel devra relire l’expert 4 à sa prochaine utilisation ?",
   "教材提示": "Indice du cours",
   "正在加载教材…": "Chargement du cours…",
-  "教材未加载完整，请刷新后重试。": "Le cours ne s’est pas chargé entièrement. Actualisez la page et réessayez."
+  "教材未加载完整，请刷新后重试。": "Le cours ne s’est pas chargé entièrement. Actualisez la page et réessayez.",
+  "只问我在检查缓存的空位之前应该先保护谁。直接输出一句简短问句，等我回答。禁止写出编号、成员列表、代码或结论。": "Demandez uniquement qui protéger avant de chercher une place libre dans le cache. Posez une seule question courte, puis attendez ma réponse. Ne donnez ni numéro, ni liste, ni code, ni conclusion.",
+  "为保留练习机会，已改用教材提示。": "Voici un indice du cours pour vous laisser chercher la réponse."
 }

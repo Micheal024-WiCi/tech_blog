@@ -358,6 +358,12 @@ def check_first_visit(browser, root):
     ask.click()
     expect(result).to_contain_text('教材提示')
     expect(result).not_to_contain_text('答案在这里')
+    for reply in ('两槽缓存留下的是 {1, 3}，三槽缓存留下的是 {1, 2, 3}——这两份成员列表，你能预测出来吗？',
+                  '留下 1 和 3，对吗？', 'Did you get [1, 3] and [1, 2, 3]?'):
+        page.evaluate('s => { window.answer = s }', reply)
+        ask.click()
+        expect(result).to_contain_text('为保留练习机会')
+        expect(result).not_to_contain_text(reply)
     page.evaluate('window.stall=true')
     ask.click()
     page.locator('#cancel-hint').click()

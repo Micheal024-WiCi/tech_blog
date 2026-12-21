@@ -1891,5 +1891,7 @@
   "分别写下 C 轮结束时两组缓存的成员。下一次请求 4 时，哪组需要重新读取？": "List the experts left in each cache after round C. Which cache must reload expert 4 on its next request?",
   "教材提示": "Course hint",
   "正在加载教材…": "Loading lesson…",
-  "教材未加载完整，请刷新后重试。": "The lesson did not finish loading. Refresh and try again."
+  "教材未加载完整，请刷新后重试。": "The lesson did not finish loading. Refresh and try again.",
+  "只问我在检查缓存的空位之前应该先保护谁。直接输出一句简短问句，等我回答。禁止写出编号、成员列表、代码或结论。": "Ask only who must be protected before checking for free cache slots. Write one short question, then wait. Include no IDs, member lists, code or conclusions.",
+  "为保留练习机会，已改用教材提示。": "Here is a course hint so you can try it yourself."
 }

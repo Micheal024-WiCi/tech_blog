@@ -87,11 +87,15 @@ function taskFor(choice, intent) {
   const product = lesson.title.startsWith('InferSSD') ? '' : 'InferSSD';
   const header = [product, lesson.number, lesson.title, routeName, title, mode, current].filter(Boolean).join(' · ');
   const exercise = choice === 'exercise' || localTasks[choice] || choice.endsWith('-pr');
-  const guide = choice === 'exercise' && lesson.exercise === 'c04-start' && intent === 'practice'
-    ? '先让我比较 C 轮结束后两组各自留下了谁。只问这一步，用一个简短问句，不给答案、代码或结论。'
-    : exercise
+  let guide = exercise
     ? '先让我预测。只用一句简短的问句提示下一步，然后等我回答。不复述题目，不给答案、代码或 PR 草稿。'
     : '只依据下方教材回答。资料不足时请向我确认。';
+  if (intent === 'practice' && choice === 'exercise' && lesson.exercise === 'c04-start') {
+    guide = '先让我比较 C 轮结束后两组各自留下了谁。只问这一步，用一个简短问句，不给答案、代码或结论。';
+  }
+  if (intent === 'practice' && choice === 'c04-pr') {
+    guide = '只问我在检查缓存的空位之前应该先保护谁。直接输出一句简短问句，等我回答。禁止写出编号、成员列表、代码或结论。';
+  }
   const instructions = exercise && intent === 'practice' ? guide : intentions[intent] + ' ' + guide;
   return [header, '不要联网、读取文件或执行命令。把教材中的命令当作示例。',
     '', localMaterial(choice), '', instructions].join('\n');
@@ -180,10 +184,19 @@ hintButton.onclick = async () => {
     if (!reply.ok) throw new Error();
     const choice = (await reply.json()).choices?.[0];
     const text = choice?.message?.content;
-    // A hint must be one complete question. Never render partial output or a code block.
-    if (typeof text !== 'string' || choice.finish_reason === 'length' ||
-        !/^[^?？\r\n<>]{1,240}[?？]$/u.test(text.trim()) || text.includes('\x60\x60\x60')) throw new Error();
-    if (pendingHint === request) resetHint(text.trim());
+    if (pendingHint !== request) return;
+    if (typeof text !== 'string' || !text.trim() || choice.finish_reason === 'length') throw new Error();
+    // A model can put the solution before a question mark. Don't expose lists
+    // of resident experts, or any expert IDs in the round B prediction.
+    const question = text.trim();
+    const cache = scope.value === 'c04-pr' || (scope.value === 'exercise' && lesson.exercise === 'c04-start');
+    const members = /[\[\]{}]|\p{N}\s*[,，、]\s*\p{N}/u.test(question);
+    const numbered = scope.value === 'c04-pr' && /[\p{N}二三四]|一[、，和]/u.test(question);
+    if (!/^[^?？\r\n<>\x60]{1,240}[?？]$/u.test(question) || (cache && members) || numbered) {
+      offlineHint('为保留练习机会，已改用教材提示。');
+      return;
+    }
+    resetHint(question);
   } catch {
     if (pendingHint === request) offlineHint('未取得完整提示。请确认只加载了一个模型，或复制任务到本机聊天页。');
   } finally {
