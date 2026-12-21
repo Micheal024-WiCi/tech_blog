@@ -70,10 +70,10 @@
     </details>
   </div>
   <div id="reading">
-    <div><span>贡献练习进度</span><output></output></div>
-    <progress aria-label="贡献练习进度" value="0" max="24"></progress>
-    <a class="resume-practice" href="#c00"></a>
     <a id="notebook" href="#c07-journal"><span>贡献笔记</span><b></b></a>
+    <progress aria-label="笔记进度" value="0" max="8"></progress>
+    <a class="resume-practice" href="#c00"></a>
+    <a id="pr-next" href="#c00-pr"><span>进阶 PR 自检</span><output></output></a>
   </div>
 </aside>
 <div class="workspace">
@@ -131,6 +131,16 @@ COACH_DIALOG
     <button data-intent="practice">带我实操</button>
     <button data-intent="debug">帮我排错</button>
   </div>
+  <section id="quick-study" hidden>
+    <strong>先想一想</strong>
+    <p id="first-question"></p>
+    <div class="hint-line">
+      <button type="button" class="primary" id="ask-hint" aria-describedby="hint-info">获取本机提示</button>
+      <button type="button" id="cancel-hint" hidden>停止生成</button>
+      <small id="hint-info">仅点击后查询下方端口的模型，发送预览中的题面，限时 45 秒。</small>
+    </div>
+    <output id="hint-result" aria-live="polite"></output>
+  </section>
   <textarea id="ai-preview" rows="6" readonly spellcheck="false" aria-label="提问预览"></textarea>
   <div id="local-connect">
     <div class="local-endpoint">
@@ -138,10 +148,10 @@ COACH_DIALOG
       <button id="local-blank">打开空白对话 ↗</button>
     </div>
     <p id="local-warning" role="status" hidden></p>
-    <p id="local-notice">确认上方端口运行的是 InferSSD。发送会在本机聊天页立即提问，链接可能保留在浏览器历史中。</p>
+    <p id="local-notice">确认端口运行的是 InferSSD。完整对话会在本机聊天页立即提问，页面可能显示 llama.cpp，链接可能留在历史记录中。</p>
   </div>
   <div class="ai-row">
-    <button type="button" class="primary" id="local-send" aria-describedby="local-notice">发送到本机模型 ↗</button>
+    <button type="button" class="primary" id="local-send" aria-describedby="local-notice">发送到本机完整对话 ↗</button>
     <button class="primary" id="ai-copy">复制提问</button>
   </div>
   <output id="ai-status" aria-live="polite"></output>

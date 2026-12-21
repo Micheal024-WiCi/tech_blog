@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build self-contained localized editions from a checked-in translation catalog."""
-from base64 import b64decode, b64encode
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from collections import Counter
 import json
 import os
@@ -122,14 +122,6 @@ def translate_reader(document, translate, lang):
                 element.set(attr, phrase(element.get(attr)))
         if element.tag == 'meta' and element.get('name') == 'description':
             element.set('content', phrase(element.get('content')))
-        if element.get('download') in ('report.md','replay.py','replay-example.json'):
-            prefix, encoded = element.get('href').split(',', 1)
-            raw = b64decode(encoded).decode('utf-8')
-            if element.get('download') == 'report.md':
-                raw = markdown(raw, phrase)
-            else:
-                raw = MESSAGE.sub(lambda m: m[1]+json.dumps(phrase(m[2]),ensure_ascii=False)[1:-1]+m[1], raw)
-            element.set('href', prefix+','+b64encode(raw.encode()).decode())
 
         for child in element:
             walk(child)
@@ -157,6 +149,7 @@ def translate_reader(document, translate, lang):
 
     localize_issues(document, lang, phrase)
     walk(document)
+    return phrase
 
 
 def prepare(source):
@@ -165,15 +158,44 @@ def prepare(source):
     return doc
 
 
-def collect(source):
+def exercise_files(document, root, phrase=None):
+    # Package only files that the course links to, never local scratch files.
+    names = set(document.xpath('//article//a[starts-with(@href,"exercises/")]/@download'))
+    names.discard('InferSSD-exercises.zip')
+    for name in sorted(names):
+        data = (root/'examples'/name).read_bytes()
+        if phrase and name in ('report.md', 'replay.py', 'replay-example.json'):
+            raw = data.decode('utf8')
+            if name == 'report.md':
+                raw = markdown(raw, phrase)
+            else:
+                raw = MESSAGE.sub(lambda m: m[1]+json.dumps(phrase(m[2]),ensure_ascii=False)[1:-1]+m[1], raw)
+            data = raw.encode()
+        yield name, data
+
+
+def write_exercises(document, root, folder, phrase):
+    dest = folder/'exercises'
+    dest.mkdir(exist_ok=True)
+    with ZipFile(dest/'InferSSD-exercises.zip', 'w') as kit:
+        for name, data in exercise_files(document, root, phrase):
+            (dest/name).write_bytes(data)
+            kit.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+        for name in ('LICENSE', 'NOTICE'):
+            kit.writestr(ZipInfo(name), (root/name).read_bytes(), compress_type=ZIP_DEFLATED)
+
+
+def collect(source, root):
     keys = {}
-    translate_reader(prepare(source), lambda text: keys.setdefault(text, text), 'en')
+    doc = prepare(source)
+    phrase = translate_reader(doc, lambda text: keys.setdefault(text, text), 'en')
+    list(exercise_files(doc, root, phrase))
     return keys
 
 
 def publish(source, root, out):
     if os.environ.get('INFERSSD_COLLECT_TRANSLATIONS') == '1':
-        (out / 'messages.json').write_text(json.dumps(collect(source), ensure_ascii=False, indent=2), encoding='utf-8')
+        (out / 'messages.json').write_text(json.dumps(collect(source, root), ensure_ascii=False, indent=2), encoding='utf-8')
         return
     # The unqualified entry is a complete English reader even when opened offline.
     # Only publish explicitly referenced samples. Keep the media outside the HTML.
@@ -187,12 +209,15 @@ def publish(source, root, out):
             doc.set('data-default-entry', '')
         folder = out / directory
         folder.mkdir(exist_ok=True)
+        phrase = None
         if lang != SOURCE_LANGUAGE:
             catalog = json.loads((root/'locales'/f'{lang}.json').read_text(encoding='utf-8'))
-            translate_reader(doc, catalog.__getitem__, lang)
+            phrase = translate_reader(doc, catalog.__getitem__, lang)
         else:
             localize_issues(doc, lang)
         doc.get_element_by_id('language').find(f'option[@value="{lang}"]').set('selected', 'selected')
+        write_exercises(doc, root, folder, phrase)
+        doc.get_element_by_id('coach-download').set('href', ('../' if directory else '') + 'learn-inferssd.zip')
         head = doc.find('head')
         for available in LANGUAGES:
             head.append(html.Element('link', rel='alternate', hreflang=available, href=SITE+available+'/'))

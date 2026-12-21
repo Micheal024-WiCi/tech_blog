@@ -1,5 +1,5 @@
 from pathlib import Path
-import re, html, json, runpy, base64
+import re, html, json, runpy
 from community import page_links, chapter_links
 from agents import CLIENTS, build_agents
 from paths import entrances, structure
@@ -64,8 +64,9 @@ def link(m):
     path = re.sub(r'^(?:\.\./)+', '', f)
     if path.startswith('examples/'):
         name=path.split('/')[-1]
-        data=base64.b64encode((examples/name).read_bytes()).decode()
-        return f'download="{name}" href="data:text/plain;base64,{data}"'
+        if not re.fullmatch(r'[a-z0-9_-]+\.(?:md|py|json|cpp|csv)', name):
+            raise ValueError(f'Unexpected exercise filename: {name}')
+        return f'download="{name}" href="exercises/{name}"'
     path, _, fragment = path.partition('#')
     if 'guide/'+path in ids:
         path='guide/'+path
@@ -100,6 +101,14 @@ def page(f,id,title,subtitle,kicker):
             return f'<section class="task"><div class="labtop"><div class="tag">贡献练习　/　PULL REQUEST</div><output></output></div><h2 id="{id}-pr"><span>PR</span>{t.split("　")[1]}</h2>'
         return f'<h2 id="{id}-{k}"><span>{k:02}</span>'+re.sub(r'^\d　','',t)+'</h2>'
     s=re.sub('<h2>(.*?)</h2>',heading,s)
+    if id in ('home', 'c04', 'c07'):
+        kit = '''<div class="exercise-kit">
+          <a download="InferSSD-exercises.zip" href="exercises/InferSSD-exercises.zip">下载完整练习包 ↓</a>
+          <a href="https://github.com/Micheal024-WiCi/tech_blog/tree/main/examples" target="_blank" rel="noopener noreferrer">在 GitHub 查看文件 ↗</a>
+          <small>解压到新文件夹，在包含 cache_walk.py 的目录打开终端。已有练习请另存，避免覆盖。</small>
+        </div>'''
+        for section in {'home': ['4'], 'c04': ['3', 'pr'], 'c07': ['2']}[id]:
+            s = re.sub(f'(<h2 id="{id}-{section}">.*?</h2>)', r'\1' + kit, s, count=1)
     s=re.sub(r'<li>\[ \] (.*?)</li>',r'<li style="list-style:none;margin-left:-24px"><label><input type="checkbox">\1</label></li>',s)
     if id.startswith('c0'):
         if id=='c07':

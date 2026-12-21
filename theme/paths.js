@@ -18,8 +18,33 @@ const keyFor = index => 'infer-notes-v1-' + route + '-' + index;
 const headingFor = journal => journal.querySelector('.field-name').textContent;
 const fields = [];
 function refreshNotebook() {
-  const done = journals.filter((_,i) => recall(keyFor(i)).trim()).length;
+  const hasNote = journals.map((_,i) => Boolean(recall(keyFor(i)).trim()));
+  const done = hasNote.filter(Boolean).length;
+  const bookmark = document.getElementById(recall('infer-place-v1-' + route));
+  const last = bookmark?.closest('article');
+  const i = journals.findIndex(j => j.closest('article') === last);
+  const finished = done === journals.length;
+  const review = i >= 0 && !bookmark.dataset.path && !bookmark.classList.contains('journal');
+  let next = hasNote.findIndex((marked,k) => !marked && k >= i);
+  if (next < 0) next = hasNote.indexOf(false);
+  if (review) next = i;
+  const number = String(next).padStart(2,'0');
+  const target = next === i && (review || !hasNote[i]) && i >= 0
+    ? bookmark.id : 'c' + number + '-' + route;
+  q('#notebook span').textContent = route === 'start' ? '零基础笔记' : '源码笔记';
   q('#notebook b').textContent = done + ' / ' + journals.length;
+  q('#reading progress').value = done;
+  for (const link of all('#reading .resume-practice, #resume')) {
+    link.href = finished ? '#c07-journal' : '#' + target;
+    link.textContent = finished ? '整理或导出草稿 →'
+      : (i < 0 && !done ? '开始第 00 章 →' : '继续第 {0} 章 →'.replace('{0}',number));
+  }
+  for (const link of all('#course-list a[href^="#c0"],.lessons a')) {
+    const index = Number(link.hash.slice(2,4));
+    link.classList.toggle('next', !finished && index === next);
+    link.classList.toggle('complete', hasNote[index]);
+  }
+  q('.journal-done').hidden = !finished;
 }
 function addField(input, index, journal) {
   fields.push({input,index});
@@ -77,11 +102,14 @@ for (const quiz of all('.predict')) {
     choice.onclick = () => {
       for (const button of choices) button.setAttribute('aria-pressed', String(button === choice));
       const correct = i === answer;
+      remember('infer-quiz-' + quiz.closest('article').id, String(i));
       quiz.classList.toggle('correct', correct);
       quiz.querySelector('output').textContent = correct ? '答对了。看看理由和你的想法是否一样。' : '再试一次，或展开下方解释。';
       if (correct) quiz.nextElementSibling.open = true;
     };
   });
+  const last = recall('infer-quiz-' + quiz.closest('article').id);
+  if (last === '0' || last === '1') choices[Number(last)].click();
 }
 
 const simulator = q('#c04 .lab');

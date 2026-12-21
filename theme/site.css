@@ -78,8 +78,7 @@ summary::-webkit-details-marker {display: none}
 .subnav .agenticon {width: 19px; height: 19px; border-radius: 4px; background: white; padding: 2px; flex: none}
 .subnav .icon {width: 17px; height: 17px}
 .subnav small {font-size: 10px; white-space: normal; padding: 2px 4px}
-.subnav .complete::after, .subnav .started::after {margin-left: auto; content: ""; border-radius: 50%; background: #41d38b; width: 7px; height: 7px; flex: none}
-.subnav .started::after {background: transparent; border: 1px solid #f3f0ff}
+.subnav .complete::after {margin-left: auto; content: ""; border-radius: 50%; background: #41d38b; width: 7px; height: 7px; flex: none}
 #reading {margin: 12px; background: #ffffff14; border-radius: 6px; padding: 10px; font-size: 12px}
 #reading > div {display: flex; justify-content: space-between; align-items: center; gap: 5px; color: #f4f3fd}
 #reading output {white-space: nowrap; font-variant-numeric: tabular-nums}
@@ -89,7 +88,15 @@ summary::-webkit-details-marker {display: none}
 #reading progress::-moz-progress-bar {background: #8df0bb}
 #reading a {display: block; font-size: 13px; background: #ffffff1c; padding: 7px 10px; border-radius: 4px}
 #reading a:hover {background: #ffffff2e}
-#reading #notebook {display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 5px}
+#reading #notebook, #reading #pr-next {display:flex;align-items:center;justify-content:space-between;gap:6px;background:transparent;padding:2px 0;color:white}
+#reading #pr-next {margin-top:10px;border-top:1px solid #ffffff30;border-radius:0;padding-top:8px;font-size:12px}
+#reading #notebook:hover span, #reading #pr-next:hover span {text-decoration:underline}
+#reading #notebook b {white-space:nowrap}
+#reading .resume-practice {background:#ffffff24;font-weight:600}
+.journal .journal-done {padding:10px 12px;border-radius:8px;color:#196044;background:#e7f6ef}
+.exercise-kit {display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:white;font-size:14px}
+.exercise-kit a:first-child {padding:7px 12px;color:white;background:var(--link);border-radius:8px;text-decoration:none;font-weight:600}
+.exercise-kit small {flex-basis:100%;color:var(--subtle);font-size:13px;line-height:1.6}
 #notebook b {white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 500}
 
 /* The toolbar sits above the reading pane. */
@@ -172,7 +179,7 @@ input::placeholder {color: #77777f}
 .lessons b {display: grid; place-items: center; flex: none; font: 500 14px/1 var(--mono); border-radius: 7px; background: var(--soft); color: var(--subtle); height: 36px; width: 36px}
 .lessons strong {display: block; font-size: 14px; font-weight: 600}
 .lessons small {display: block; color: var(--subtle); font-size: 12px; margin-top: 2px}
-.lessons .started::after {content: attr(data-count); margin-left: auto; color: var(--link); font-size: 12px}
+.lessons small[data-pr]::after {content: attr(data-pr); display: inline-block; margin-inline-start: .5em; color: var(--link); font-weight: 600}
 .lessons .complete b {background: #e6f6ee; color: var(--green)}
 .lessons .complete::after {content: "✓"; margin-left: auto; color: var(--green); font-weight: 600}
 .lessons .next, .lessons a:hover, .agent-grid a:hover, .shortcuts a:hover {background: #faf9ff; border-color: #9992be}
@@ -671,6 +678,16 @@ body:has(#coach[open]) {overflow:hidden}
 #local-help[open] summary::before {transform:rotate(45deg)}
 #local-help a {display:inline-block; margin:0 13px 6px 0}
 #handoff textarea {font-size:13px; line-height:1.5}
+#quick-study {padding:12px 14px;border-radius:12px;background:var(--lilac);margin-top:12px}
+#quick-study strong {font-size:12px;color:var(--link)}
+#handoff #first-question {font-size:14px;color:var(--ink);margin:3px 0 10px}
+.hint-line {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hint-line small {flex:1 1 160px;font-size:12px;color:var(--subtle)}
+.hint-line button {font-size:13px;border-radius:8px;padding:7px 12px}
+#cancel-hint {color:var(--link);background:white}
+#hint-result:not(:empty) {display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:white;border-radius:8px;padding:10px;margin-top:10px}
+#quick-study:not([hidden]) ~ #ai-preview {height:82px}
+#quick-study:not([hidden]) ~ .ai-row #local-send {background:var(--lilac);color:var(--link)}
 @media (max-width:545px) {
   #ai-destination b {display:none}
   #ai-scope {max-width:100%; width:100%}

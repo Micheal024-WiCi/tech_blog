@@ -51,6 +51,7 @@ def structure(raw, slug, md):
     draft = ''
     if number == 7:
         draft = '''<div class="draft">
+          <p class="journal-done" hidden>八条笔记已集齐。整理后即可导出草稿，进阶 PR 自检可另行完成。</p>
           <label>PR 标题<input class="draft-title" autocomplete="off" placeholder="area: summary"></label>
           <p>通读笔记，只留下同一个问题的证据。对照目标仓库的模板补充实测和未覆盖项。导出不会提交到 GitHub。</p>
           <div class="review-notes"></div></div>'''

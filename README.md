@@ -37,11 +37,15 @@ Read about [on-demand SSD reads](https://micheal024-wici.github.io/tech_blog/en/
 
 The [client directory](https://micheal024-wici.github.io/tech_blog/en/#agents) covers 16 entries. The app panel lists Gemini CLI, Antigravity and Cursor as coming soon. See the [verification notes](https://micheal024-wici.github.io/tech_blog/en/#check), [CLI and API reference](https://micheal024-wici.github.io/tech_blog/en/#reference) and [troubleshooting guide](https://micheal024-wici.github.io/tech_blog/en/#troubleshooting).
 
+Download the [exercise bundle](https://micheal024-wici.github.io/tech_blog/en/exercises/InferSSD-exercises.zip) into a new folder and unzip it before running the examples. Resume follows the last chapter and notes on your chosen track. After eight notes, it opens the draft for review. The 24 advanced PR checks are tracked separately.
+
 ## Study with AI
 
-**WiCi Infer is the recommended option.** Load a local model in WiCi Infer on macOS or Windows, or start [InferSSD CLI](https://micheal024-wici.github.io/tech_blog/en/#install) on the same computer. In **Open in AI**, choose the exercise or section, review the task and check the loopback port. **Send to local model** opens the local web chat and submits immediately. The task can appear in browser history. Opening a blank chat sends nothing.
+**WiCi Infer is the recommended option.** Load a local model in WiCi Infer on macOS or Windows, or start [InferSSD CLI](https://micheal024-wici.github.io/tech_blog/en/#install) on the same computer. In **Open in AI**, choose the exercise or section, review the task and check the loopback port. **Send to local chat** opens the local web chat and submits immediately. The task can appear in browser history. Opening a blank chat sends nothing.
 
-For the desktop app, copy the task into a new Local Assistant conversation. For longer material, select one section or paste the complete task. Disable the assistant’s web tools for offline study. The reader never probes ports or switches to an external service automatically. To use ChatGPT, Claude, Cursor or Scira, select **Other assistants**.
+The first practice question appears offline. **Get a local hint** checks the selected loopback port for a single model and sends only the previewed task to its chat API. Stop at any time. After 45 seconds you can retry or copy the task. Chapter and PR exports omit expandable solutions.
+
+For the desktop app, copy the task into a new Local Assistant conversation. For longer material, select one section or paste the complete task. Disable the assistant’s web tools for offline study. The reader never scans ports or switches to an external service automatically. To use ChatGPT, Claude, Cursor or Scira, select **Other assistants**.
 
 Use **Open in AI** to get an explanation, work through a task or troubleshoot a step. Review the prompt before choosing a service. External links include public material only. The guide leaves out notes, reports and progress you type. **Copy and open ChatGPT** copies the prompt before opening the link. Check the first line before sending. If another draft appears, save it first and paste the copied prompt. If the browser blocks copying, copy the selected text manually.
 

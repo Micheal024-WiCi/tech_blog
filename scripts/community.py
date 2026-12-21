@@ -18,9 +18,22 @@ TASKS = [
 ]
 
 
+PR_QUESTIONS = (
+    '你准备验证哪个具体问题？先写下设备条件和查过的资料。',
+    '别人照着哪一步做，会看到和你预期不同的结果？',
+    '要重放一次请求，最少需要保留哪些字段？',
+    '从层、专家和矩阵角色出发，你会先核对哪个文件区间？',
+    '只改 cache_walk.py 的自检。B 轮请求 3、1 前缓存有 1、2。两槽和三槽的计数相同，能证明留下的成员正确吗？先预测两份列表，再设计失败用例，恢复后复测并自己写草稿。',
+    '哪些记录能证明预填充和解码分别在哪个设备上执行？',
+    '怎样用一个无效的时间窗口检查吞吐计算？',
+    '评审问为什么还要核对成员。你会拿哪条失败记录作证？',
+)
+
+
 def chapter_links(index):
     title, path, check = TASKS[index]
     return f"""<div class="assignment"><strong>{title}</strong>
+        <span class="pr-question" hidden>{PR_QUESTIONS[index]}</span>
         <p>练习文件　<a href="{REPO}/blob/main/{path}"><code>{path}</code></a></p>
         <p>验收标准　{check}</p>
         <p>练习可在本地完成。发现真实问题后先查重，再向对应仓库提 PR。</p>

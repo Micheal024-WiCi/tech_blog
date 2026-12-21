@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
 """Package the reviewed text files and expose only the six public prompts."""
-import base64
 from hashlib import sha256
 from html import escape
 from io import BytesIO
@@ -47,6 +46,5 @@ def coach(root: Path, out: Path):
         for path, data in files.items():
             archive.writestr(ZipInfo(f'{NAME}/{path}'), data, compress_type=ZIP_DEFLATED)
     (out / f'{NAME}.zip').write_bytes(buf.getvalue())
-    download = 'data:application/zip;base64,' + base64.b64encode(buf.getvalue()).decode()
     return (root / 'theme/coach.html').read_text('utf8').replace(
-        'COACH_CARDS', ''.join(cards)).replace('COACH_VERSION', marker).replace('COACH_FILE', download)
+        'COACH_CARDS', ''.join(cards)).replace('COACH_VERSION', marker)

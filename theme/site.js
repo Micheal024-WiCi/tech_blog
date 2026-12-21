@@ -130,7 +130,14 @@ function show() {
   if (page && page !== next) page.querySelectorAll('video').forEach(video => video.pause());
   page = next;
   for (const article of all('article')) article.hidden = article !== page;
-  if (page.querySelector('.lesson')) choosePath(dest?.dataset.path || route);
+  if (page.querySelector('.lesson')) {
+    choosePath(dest?.dataset.path || route);
+    // Reviewing the collected notes midway should not replace a lesson bookmark.
+    if (dest.id !== 'c07-journal') {
+      const anchor = dest === page ? page.id + '-' + route : dest.id;
+      remember('infer-place-v1-' + route, anchor);
+    }
+  }
   refreshNotebook();
   const title = page.querySelector('h1').textContent;
   q('#crumbs span').textContent = page.id === 'home' ? '' : title;
@@ -366,23 +373,15 @@ function buildOverview() {
 function progress() {
   const checked = all('.task input:checked').length;
   const total = all('.task input').length;
-  const bar = q('#reading progress');
-  bar.max = total;
-  bar.value = checked;
   q('#reading output').textContent = checked + ' / ' + total;
-  const next = all('.task input:not(:checked)')[0]?.closest('article');
-  for (const link of all('#reading .resume-practice, #resume')) {
-    link.href = next ? '#' + next.id : '#contribute';
-    link.textContent = next ? '继续第 {0} 章 →'.replace('{0}',next.id.slice(1)) : '查看贡献指南 →';
-  }
-  for (const link of all('#course-list a[href^="#c0"],.lessons a')) {
-    const section = document.getElementById(link.hash.slice(1));
-    const done = section.querySelectorAll('.task input:checked').length;
-    const count = section.querySelectorAll('.task input').length;
-    link.classList.toggle('next', section === next);
-    link.classList.toggle('complete', done === count);
-    link.classList.toggle('started', done > 0 && done < count);
-    link.dataset.count = done + '/' + count;
+  const next = q('.task input:not(:checked)')?.closest('article');
+  q('#pr-next').href = next ? '#' + next.id + '-pr' : '#contribute';
+  for (const link of all('.lessons a')) {
+    const task = q(link.hash + ' .task');
+    const done = task.querySelectorAll('input:checked').length;
+    const count = link.querySelector('small');
+    if (done) count.dataset.pr = 'PR ' + done + '/' + task.querySelectorAll('input').length;
+    else delete count.dataset.pr;
   }
 }
 /* LESSONS */

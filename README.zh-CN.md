@@ -35,9 +35,13 @@ InferSSD 加载 Qwen3-VL 识别图片和按顺序提取的视频帧。图片生�
 
 ## 用 AI 陪我学
 
-默认推荐 **WiCi Infer**。在 macOS 或 Windows 上加载模型，也可以在同一台电脑上[启动 InferSSD CLI](https://micheal024-wici.github.io/tech_blog/zh-CN/#install)。点击「在 AI 中打开」，选好练习或小节后核对任务和本机端口。「发送到本机模型」会打开本机聊天页并立即提问，任务可能保留在浏览器历史中。「打开空白对话」不会发送任务。
+默认推荐 **WiCi Infer**。在 macOS 或 Windows 上加载模型，也可以在同一台电脑上[启动 InferSSD CLI](https://micheal024-wici.github.io/tech_blog/zh-CN/#install)。点击「在 AI 中打开」，选好练习或小节后核对任务和本机端口。「发送到本机完整对话」会打开本机聊天页并立即提问，任务可能保留在浏览器历史中。「打开空白对话」不会发送任务。
+
+进入实操时，第一道问题可离线查看。点「获取本机提示」后，教程才会查询指定的本机端口。只有加载了一个模型时才会把预览里的任务发送给它。可随时停止，等候超过 45 秒可重试或复制任务。章节与 PR 材料均省去折叠的参考解答。
 
 想在桌面端学习，可把任务复制到 Local Assistant 新对话。长材料可选择一个小节，或复制全文后粘贴。离线练习请关闭助手的联网工具。教程不会扫描端口，也不会自动切换到外部服务。要使用 ChatGPT、Claude、Cursor 或 Scira，请选择「其他助手」。
+
+下载[完整练习包](https://micheal024-wici.github.io/tech_blog/zh-CN/exercises/InferSSD-exercises.zip)，解压到新文件夹后再运行示例。「继续」按所选路线的章节和笔记定位，写完八条笔记进入草稿整理。24 项进阶 PR 自检单独计数。
 
 每页顶栏的「在 AI 中打开」支持讲解、实操和排错。选助手前可检查将放入外部链接的提问。内容取自公开教材，不读取笔记、实验报告或自填进度。「复制并打开 ChatGPT」先备份当前提问到剪贴板，再打开预填链接。发送前请核对首行的页面和任务。若出现其他草稿，先保存草稿，再粘贴刚复制的提问。浏览器禁止复制时可手动复制选中文字，再点「打开 ChatGPT」。可从[课程索引](https://micheal024-wici.github.io/tech_blog/zh-CN/llms.txt)读取单页或分路线的材料，也可查阅[完整文本](https://micheal024-wici.github.io/tech_blog/zh-CN/llms-full.txt)。每种语言分别生成，练习分支文件省去折叠的参考答案。
 

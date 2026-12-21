@@ -2,6 +2,7 @@
 """Run against the same subdirectory and hash URLs used by GitHub Pages."""
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import json
 import re
 from threading import Thread
 from urllib.parse import parse_qs, urlsplit
@@ -11,7 +12,7 @@ from playwright.sync_api import sync_playwright, expect
 
 class Site(SimpleHTTPRequestHandler):
     def do_GET(self):
-        asset = re.fullmatch(r'/tech_blog/(assets/media/[a-z0-9-]+\.(?:png|mp4))', urlsplit(self.path).path)
+        asset = re.fullmatch(r'/tech_blog/(assets/media/[a-z0-9-]+\.(?:png|mp4)|learn-inferssd\.zip|(?:(?:en|zh-CN|ja|fr|ko)/)?exercises/[\w-]+\.\w+)', urlsplit(self.path).path)
         if asset:
             self.path = '/' + asset[1]
             return super().do_GET()
@@ -53,10 +54,15 @@ def check_paths(page, base):
             assert entry.get_attribute('placeholder')
             entry.fill(f'{route}-note-{i}')
             expect(page.locator('#notebook b')).to_have_text(f'{i+1} / 8')
+            target = f'#c{i+1:02}-{route}' if i < 7 else '#c07-journal'
+            expect(page.locator('#resume')).to_have_attribute('href',target)
             if i < 7:
                 journal.locator('.next-path').click()
         page.locator('.draft-title').fill('docs: test ' + route)
         page.reload()
+        expect(page.locator('#reading progress')).to_have_attribute('value','8')
+        expect(page.locator('#resume')).to_have_attribute('href','#c07-journal')
+        expect(page.locator('.journal-done')).to_be_visible()
         notes = page.locator('.review-notes textarea')
         expect(notes).to_have_count(8)
         for i in range(8):
@@ -268,6 +274,72 @@ def check_local_study(browser, root):
     page.close()
     assert not errors, errors
     print('Local study, explicit send, port validation, materials and copy fallback OK')
+
+
+def check_first_visit(browser, root):
+    page = browser.new_page()
+    # Keep CI off the user's model. Simulate a stalled loopback and shorten only its deadline.
+    page.add_init_script("""const schedule = window.setTimeout;
+    window.setTimeout = (fn, ms, ...args) => schedule(fn, window.faster && ms === 45000 ? 25 : ms, ...args);
+    window.calls = [];
+    window.fetch = async (url, options) => {
+        window.calls.push([url, options.body, options.credentials, options.referrerPolicy, options.redirect]);
+        if (window.stall) return new Promise((resolve, reject) =>
+            options.signal.addEventListener('abort', () => { window.aborted = true; reject(Error()) }));
+        if (url.endsWith('models')) return Response.json({data: [{id:'local'}]});
+        return Response.json({choices: [{message:{content:'先看哪一轮？'},finish_reason:window.reason || 'stop'}]});
+    }""")
+    base = root + 'zh-CN/'
+    page.goto(base + '#c04-start')
+    page.locator('#c04-start .predict button').nth(1).click()
+    page.goto(base + '#home')
+    page.reload()
+    expect(page.locator('#resume')).to_have_attribute('href','#c04-start')
+    page.locator('#resume').click()
+    expect(page.locator('#c04-start .predict')).to_have_class(re.compile('correct'))
+    page.locator('#c04-journal textarea').fill('private-note')
+    page.goto(base + '#home')
+    page.reload()
+    expect(page.locator('#resume')).to_have_attribute('href','#c05-start')
+    expect(page.locator('#pr-next output')).to_have_text('0 / 24')
+    page.goto(base + '#c04-pr')
+    page.locator('#open-ai').click()
+    expect(page.locator('#ai-scope')).to_have_value('c04-pr')
+    expect(page.locator('#first-question')).to_contain_text('B 轮')
+    page.locator('#local-port').fill('18086')
+    preview = page.locator('#ai-preview').input_value()
+    assert 'B 轮' in preview and all(s not in preview for s in ('private-note','expected_slots','参考补丁','assert ','diff --git'))
+    assert page.evaluate('window.calls') == []
+    ask, result = page.locator('#ask-hint'), page.locator('#hint-result')
+    ask.click()
+    expect(result).to_have_text('先看哪一轮？')
+    calls = page.evaluate('window.calls')
+    assert [c[0] for c in calls] == ['http://127.0.0.1:18086/v1/'+s for s in ('models','chat/completions')]
+    assert all(c[2:] == ['omit','no-referrer','error'] for c in calls)
+    body = json.loads(calls[1][1])
+    assert body['messages'] == [{'role':'user','content':preview}] and body['model'] == 'local'
+    assert body['max_tokens'] == 96 and body['chat_template_kwargs']['enable_thinking'] is False
+    page.evaluate("window.reason='length'")
+    ask.click()
+    expect(result).to_contain_text('未取得完整')
+    page.evaluate('window.stall=true')
+    ask.click()
+    page.locator('#cancel-hint').click()
+    expect(result).to_contain_text('已停止')
+    assert page.evaluate('window.aborted')
+    page.evaluate('window.faster=true; window.aborted=false')
+    ask.click()
+    expect(result).to_contain_text('等待超时')
+    assert page.evaluate('window.aborted')
+    page.keyboard.press('Escape')
+    page.goto(base + '#c07-2')
+    for name in ('InferSSD-exercises.zip','cache_walk.py','timing-example.csv'):
+        with page.expect_download() as download:
+            page.locator(f'#c07 [download="{name}"]').first.click()
+        assert download.value.suggested_filename == name
+        assert download.value.path().read_bytes() == (Path(__file__).resolve().parents[1]/'dist/zh-CN/exercises'/name).read_bytes()
+    page.close()
+    print('First visit, bookmarks, independent progress, private hints and exercise downloads OK')
 
 
 def check_media(browser, root):
@@ -544,7 +616,8 @@ def check(browser, base):
     page.locator('#menu').click()
     page.locator('aside a.home-link').click()
     expect(page.locator('#sidebar')).to_be_hidden()
-    expect(page.locator('.lessons a.started')).to_have_attribute('data-count','1/3')
+    expect(page.locator('#pr-next')).to_have_attribute('href','#c00-pr')
+    expect(page.locator('.lessons a[href="#c04"] small')).to_have_attribute('data-pr','PR 1/3')
     expect(page.locator('#reading')).to_contain_text('1 / 24')
     for lang in ('en', 'ja', 'fr', 'ko', 'zh-CN'):
         page.goto(page.url.split('#')[0]+'#agent-claude-code')
@@ -590,6 +663,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
     try:
         base = f'http://127.0.0.1:{server.server_port}/tech_blog/'
         check_language_priority(browser, base)
+        check_first_visit(browser, base)
         check_media(browser, base)
         check_local_study(browser, base)
         check_guides(browser, base)

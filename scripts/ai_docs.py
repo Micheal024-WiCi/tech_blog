@@ -6,9 +6,8 @@ from urllib.parse import urljoin
 
 from lxml import html
 
-REPO = 'https://github.com/Micheal024-WiCi/tech_blog/blob/main/'
 SKIP = {'page-links', 'bottom', 'bar', 'sheet', 'journal', 'app-filter', 'lesson-tools',
-        'lesson-footer', 'lab', 'placement', 'routes', 'first-read', 'trail', 'guide-shortcuts', 'tag'}
+        'lesson-footer', 'lab', 'placement', 'routes', 'first-read', 'trail', 'guide-shortcuts', 'tag', 'exercise-kit'}
 IGNORE = {'input', 'textarea', 'output', 'style', 'script', 'svg', 'img', 'form', 'select', 'button'}
 
 
@@ -25,6 +24,12 @@ def markdown(element, base, exercise=False):
             return ''
         if tag == 'details' and exercise:
             return ''  # Keep the two learning paths separate and omit the worked solutions.
+        if 'task' in classes:
+            # Only the task brief and its acceptance criteria can reach AI.
+            # The walkthrough may contain a full solution outside <details>.
+            brief = node.find('.//div[@class="assignment"]')
+            return render(node.find('h2')) + '\n\n'.join(
+                render(item).strip() for item in [brief.find('span'), *brief.findall('p')[:2]])
         if tag == 'pre':
             bar = node.getprevious()
             language = bar.text if bar is not None and bar.get('class') == 'bar' else ''
@@ -50,8 +55,6 @@ def markdown(element, base, exercise=False):
             return ''
         if tag == 'a':
             url = urljoin(base, node.get('href', ''))
-            if node.get('download') and node.get('href', '').startswith('data:'):
-                url = REPO + 'examples/' + node.get('download')
             if not url.startswith(('http://', 'https://')):
                 return text
             name = node.find('.//*[@class="app-name"]')
@@ -90,7 +93,12 @@ def export_docs(doc, folder, base):
         slug = article.get('id')
         title = article.find('.//h1').text_content().strip()
         url = base + '#' + slug
-        body = markdown(article, base)
+        body = markdown(article, base, exercise=article.find('.//div[@class="lesson"]') is not None)
+        task = article.find('.//section[@class="task"]')
+        if task is not None:
+            key = task.find('h2').get('id')
+            pages[key] = f'# {title}\n\n' + markdown(task, base, exercise=True) + f'\n<{base}#{key}>\n'
+            index.append(f'  - [PR · {title}]({base}md/{key}.md)')
         for section in article.xpath('./div[@class="lesson"]/section[@class="kernel"]'):
             heading = section.find('h2')
             # Reading the full chapter is opt-in. The default experiment omits solutions.

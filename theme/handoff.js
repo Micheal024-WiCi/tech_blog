@@ -33,6 +33,21 @@ let targetDoc;
 let lesson;
 let useLocal = true;
 let localTask = '';
+const quickStudy = q('#quick-study');
+const hintButton = q('#ask-hint');
+const cancelHint = q('#cancel-hint');
+const hintResult = q('#hint-result');
+let pendingHint;
+const firstQuestions = [
+  ['下一轮要用 3 和 1，桌上哪张纸还会用到？', '按最大层为每层预留时，哪些位置会空着？'],
+  ['服务已经就绪，怎样确认这次对话也成功了？', '怎样确认测试使用的是指定版本的代码？'],
+  ['程序找不到模型，先比对哪两个名字？', '去掉一层后，哪些输入仍应保持不变？'],
+  ['每页八格，第 9 格和第 16 格在哪两页？', '起点偏移一个字节，读取范围会怎么变？'],
+  ['C 轮开始时，两组缓存里都有专家 4 吗？', '每层少分一个字节时，三层还能覆盖总量吗？'],
+  ['哪一列能说明这一层有多少工作交给 GPU？', '修改取整方式后，哪个测试应该先失败？'],
+  ['想复制全文，需要比较哪个时刻？', '输入长度相同，怎样确认提示内容也相同？'],
+  ['怎样让另一位读者复现这条失效链接？', '三层用例能暴露四层用例漏掉的什么问题？']
+];
 
 // All material comes from the static build. Do not scrape the live lesson, its
 // journal or the coach's optional progress field. Preserve complete code blocks.
@@ -57,6 +72,8 @@ function readingSections(markdown) {
 function localMaterial(choice) {
   if (choice === 'exercise') {
     const card = q('[data-card="' + lesson.exercise + '"]');
+    if (lesson.exercise === 'c04-start') return card.textContent + ' ' +
+      '三个请求对应 up、gate、down 三组权重。本轮需要的所有已有专家都受保护。';
     return card ? card.textContent : readingSections(publicDocs[lesson.exercise])[0].text;
   }
   if (choice === 'all') return publicDocs[lesson.slug].replace(/\n<https?:\/\/[^\n]+>\s*$/, '').trim();
@@ -68,10 +85,10 @@ function taskFor(choice, intent) {
   const mode = q('#ai-intents [data-intent="' + intent + '"]').textContent;
   const routeName = choice === 'exercise' ? lesson.routeName : '';
   const product = lesson.title.startsWith('InferSSD') ? '' : 'InferSSD';
-  const header = [product, lesson.title, routeName, title, mode, current].filter(Boolean).join(' · ');
-  const exercise = choice === 'exercise' || localTasks[choice];
+  const header = [product, lesson.number, lesson.title, routeName, title, mode, current].filter(Boolean).join(' · ');
+  const exercise = choice === 'exercise' || localTasks[choice] || choice.endsWith('-pr');
   const guide = exercise
-    ? '先让我预测，再给提示。每次只问一个问题，等我回答。不要给出参考答案或代写 PR。'
+    ? '先让我预测。只用一句简短的问句提示下一步，然后等我回答。不复述题目，不给答案、代码或 PR 草稿。'
     : '只依据下方教材回答。资料不足时请向我确认。';
   const instructions = exercise && intent === 'practice' ? guide : intentions[intent] + ' ' + guide;
   return [header, '不要联网、读取文件或执行命令。把教材中的命令当作示例。',
@@ -93,6 +110,7 @@ function updateEndpoint() {
   localBlank.disabled = !url;
   localSend.disabled = !url || long;
   localSend.hidden = long;
+  hintButton.disabled = localSend.disabled;
   q('#ai-copy').classList.toggle('primary', localSend.disabled);
   q('#local-notice').hidden = localSend.disabled;
   localWarning.hidden = !!url && !long;
@@ -106,15 +124,73 @@ function openLocalChat(send) {
   // ?q= submits on load. Only the explicit send button may construct this navigation.
   window.open(url, '_blank', 'noopener,noreferrer');
 }
-localPort.oninput = updateEndpoint;
+localPort.oninput = () => { resetHint(); updateEndpoint(); };
 localSend.onclick = () => openLocalChat(true);
 localBlank.onclick = () => openLocalChat(false);
 
+// No probing on open. One explicit, bounded request for a short hint. No
+// transcript, journal or current URL is ever passed to the model.
+function resetHint(message = '') {
+  pendingHint?.abort();
+  pendingHint = null;
+  hintButton.hidden = false;
+  cancelHint.hidden = true;
+  hintResult.textContent = message;
+}
+cancelHint.onclick = () => resetHint('已停止。可以先做上面的问题。');
+hintButton.onclick = async () => {
+  const url = localURL('');
+  if (!useLocal || !handoff.open || quickStudy.hidden || !url || hintButton.disabled || pendingHint) return;
+  const endpoint = new URL(url).origin + '/v1/';
+  const request = new AbortController();
+  const task = localTask;
+  pendingHint = request;
+  hintButton.hidden = true;
+  cancelHint.hidden = false;
+  hintResult.textContent = '正在请本机模型给一句提示…';
+  const timeout = setTimeout(() => {
+    if (pendingHint === request) resetHint('等待超时。请检查模型和端口，或复制学习任务。');
+  }, 45000);
+  const options = {signal: request.signal, referrerPolicy: 'no-referrer', credentials: 'omit',
+    redirect: 'error', cache: 'no-store'};
+  try {
+    const models = await fetch(endpoint + 'models', options);
+    if (!models.ok) throw new Error();
+    const {data} = await models.json();
+    if (!Array.isArray(data) || data.length !== 1 || typeof data[0]?.id !== 'string' || !data[0].id) {
+      throw new Error();
+    }
+    if (request.signal.aborted) return;
+    const reply = await fetch(endpoint + 'chat/completions', {
+      ...options, method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({model: data[0].id, messages: [{role:'user', content:task}],
+        chat_template_kwargs:{enable_thinking:false}, max_tokens:96, stream:false})
+    });
+    if (!reply.ok) throw new Error();
+    const choice = (await reply.json()).choices?.[0];
+    const text = choice?.message?.content;
+    if (typeof text !== 'string' || !text.trim() || choice.finish_reason === 'length' ||
+        /<think>|<analysis>/i.test(text)) throw new Error();
+    if (pendingHint === request) resetHint(text.trim());
+  } catch {
+    if (pendingHint === request) resetHint('未取得完整提示。请确认只加载了一个模型，或复制任务到本机聊天页。');
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
 function setIntent(intent) {
+  resetHint();
   for (const button of all('#ai-intents button')) {
     button.setAttribute('aria-pressed', String(button.dataset.intent === intent));
   }
-  targetDoc = scope.value === 'exercise' ? lesson.exercise : lesson.slug;
+  const pr = scope.value.endsWith('-pr');
+  targetDoc = scope.value === 'exercise' ? lesson.exercise : pr ? scope.value : lesson.slug;
+  quickStudy.hidden = !useLocal || (!pr && scope.value !== 'exercise') || intent !== 'practice';
+  if (!quickStudy.hidden) {
+    q('#first-question').textContent = pr ? lesson.prQuestion :
+      firstQuestions[Number(lesson.number)][lesson.exercise.endsWith('-source') ? 1 : 0];
+  }
   const subtitle = scope.value === 'exercise' ? lesson.exerciseTitle : lesson.heading;
   q('#ai-subject').textContent = !useLocal && subtitle ? lesson.title + ' · ' + subtitle : lesson.title;
   q('#md-open').href = publicBase + 'md/' + targetDoc + '.md';
@@ -167,6 +243,9 @@ function selectDestination(local, intent) {
   if (lesson.exercise) scope.add(new Option('本节练习' + ' · ' + lesson.exerciseTitle, 'exercise'));
   if (local) {
     for (const [id, part] of lesson.parts) scope.add(new Option(part.title, id));
+  } else if (lesson.prQuestion) {
+    const key = lesson.slug + '-pr';
+    scope.add(new Option(lesson.parts.get(key).title, key));
   }
   scope.add(new Option(lesson.exercise ? '整章内容' : '本页内容', 'all'));
   scope.hidden = scope.options.length < 2;
@@ -176,7 +255,7 @@ function selectDestination(local, intent) {
 
 scope.onchange = () => {
   if (useLocal) lesson.localScope = scope.value;
-  if (!useLocal || ['exercise', 'all'].includes(scope.value)) lesson.externalScope = scope.value;
+  if (!useLocal || ['exercise', 'all'].includes(scope.value) || scope.value.endsWith('-pr')) lesson.externalScope = scope.value;
   setIntent(selectedIntent());
 };
 destination.onclick = () => selectDestination(true, selectedIntent());
@@ -202,6 +281,7 @@ function openHandoff(article, path, intent, useExercise = true, heading = null) 
   const initial = section && useExercise ? 'exercise' : 'all';
   lesson = {
     slug, parts, title: article.querySelector('h1').textContent.trim(),
+    number: section && slug.slice(1), prQuestion: article.querySelector('.pr-question')?.textContent,
     exercise: section?.id, exerciseTitle: section?.querySelector('h3').textContent.trim(),
     routeName: section && article.querySelector('[data-route="' + path + '"]').textContent.trim(),
     heading: heading?.textContent.trim(), externalScope: initial, localScope: initial
@@ -210,6 +290,7 @@ function openHandoff(article, path, intent, useExercise = true, heading = null) 
   else if (initial === 'all' && parts.size && encodeURIComponent(taskFor('all', intent)).length > maxLocalURL - 80) {
     lesson.localScope = parts.keys().next().value;
   }
+  if (lesson.localScope.endsWith('-pr')) lesson.externalScope = lesson.localScope;
   q('#local-help').open = false;
   q('#md-index').href = publicBase + 'llms.txt';
   q('#md-full').href = publicBase + 'llms-full.txt';
@@ -258,7 +339,8 @@ q('#open-ai').onclick = () => {
   const linked = dest && headings.find(h => h === dest || h.closest('.kernel') === dest);
   const visible = [...headings].reverse().find(h => h.getBoundingClientRect().top <= 115);
   const heading = inExercise ? null : linked || visible;
-  openHandoff(page, active?.dataset.path, page.id === 'troubleshooting' ? 'debug' : 'explain', inExercise, heading);
+  const practice = inExercise || heading?.id.endsWith('-pr');
+  openHandoff(page, active?.dataset.path, page.id === 'troubleshooting' ? 'debug' : practice ? 'practice' : 'explain', inExercise, heading);
 };
 q('#coach-ai').onclick = () => {
   coach.close();
@@ -274,6 +356,7 @@ q('#ai-copy').onclick = async () => {
 q('#ai-close').onclick = () => handoff.close();
 handoff.addEventListener('close', () => {
   if (handoff.open) return;
+  resetHint();
   localTask = '';
   for (const a of all('#providers a')) a.removeAttribute('href');
   manual.value = '';

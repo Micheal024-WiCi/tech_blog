@@ -5,7 +5,6 @@ from io import BytesIO, StringIO
 from unittest.mock import patch
 from contextlib import redirect_stdout
 from urllib.parse import parse_qs, urlsplit
-import base64
 import json
 import re
 import subprocess
@@ -14,7 +13,7 @@ from zipfile import ZipFile
 from lxml import html
 
 ROOT = Path(__file__).resolve().parents[1]
-# Only the source edition embeds the original, untranslated example files.
+# The source edition must ship the original, untranslated example files.
 src = (ROOT / 'dist/zh-CN/index.html').read_text('utf-8')
 body = src.split('<script>')[0]
 ids = re.findall(r'\bid="([^"]+)"', body)
@@ -30,10 +29,9 @@ pages = re.findall(r'/tech_blog/edit/main/([^"]+)"',body)
 assert len(set(pages))==42
 for p in pages:
     assert (ROOT/p).is_file(), p
-downloads = re.findall(r'download="([^"]+)" href="data:text/plain;base64,([^"]+)"',body)
-assert {p for p,_ in downloads} == {p.name for p in (ROOT/'examples').iterdir() if p.is_file()}
-for name,data in downloads:
-    assert (ROOT/'examples'/name).read_bytes()==base64.b64decode(data), name
+examples = {p.name for p in (ROOT/'examples').iterdir() if p.is_file()}
+for name in examples:
+    assert (ROOT/'examples'/name).read_bytes() == (ROOT/'dist/zh-CN/exercises'/name).read_bytes(), name
 bundle = ROOT/'dist/learn-inferssd.zip'
 skill = ROOT/'skills/learn-inferssd'
 cards = {f'{n}-{route}' for n in ('00', '04', '07') for route in ('start', 'source')}
@@ -75,7 +73,16 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
         assert document.get_element_by_id('agent-'+client).xpath('.//button[@data-coach="install"]')
     assert revision in document.get_element_by_id('coach-version').text_content()
     href = document.get_element_by_id('coach-download').get('href')
-    assert base64.b64decode(href.split(',', 1)[1]) == bundle.read_bytes()
+    assert (page.parent / href).resolve() == bundle
+    files = document.xpath('//article//a[@download and starts-with(@href, "exercises/")]')
+    assert {a.get('download') for a in files} == examples | {'InferSSD-exercises.zip'}
+    assert not document.xpath('//a[@download and starts-with(@href,"data:")]')
+    for a in files:
+        assert a.get('href') == 'exercises/' + a.get('download')
+    with ZipFile(page.parent/'exercises/InferSSD-exercises.zip') as kit:
+        assert sorted(kit.namelist()) == sorted(examples | {'LICENSE','NOTICE'})
+        for name in examples:
+            assert kit.read(name) == (page.parent/'exercises'/name).read_bytes()
     prompts = {el.get('data-card')[1:]: el.text_content() for el in document.xpath('//*[@data-card]')}
     assert set(prompts) == cards
     for key, prompt in prompts.items():
@@ -108,15 +115,15 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
     assert document.xpath('//details[.//a[@href="#media"]]//a/@href') == ['#'+key for key in media]
     for key, markers in media.items():
         assert all(token in editions[key] for token in markers), (lang, key)
-        assert 'examples/media.py)' in editions[key]
+        assert f'({site}{lang}/exercises/media.py)' in editions[key]
         article = document.get_element_by_id(key)
         download, = article.xpath('.//a[@download="media.py"]/@href')
-        assert base64.b64decode(download.split(',',1)[1]) == (ROOT/'examples/media.py').read_bytes()
+        assert (page.parent/download).read_bytes() == (ROOT/'examples/media.py').read_bytes()
         code = re.findall(r'```\w+\n(.*?)\n```', (ROOT/f'docs/guide/{key}.md').read_text('utf8'), re.S)
         assert article.xpath('.//pre/code/text()') == [c+'\n' for c in code], (lang, key)
     assert all(f'#{key})' in editions['media'] for key in list(media)[1:])
     articles = set(document.xpath('//article/@id'))
-    variants = {f'c{i:02}-{name}' for i in range(8) for name in ('start','source')}
+    variants = {f'c{i:02}-{name}' for i in range(8) for name in ('start','source','pr')}
     assert set(editions) == articles | variants
     tasks = json.loads(document.get_element_by_id('kernel-tasks').text)
     assert set(tasks) == {f'c{i:02}-kernel' for i in range(8)}
@@ -139,6 +146,12 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
             assert content in full
     assert '125611' not in editions['c04-source'] and '376832' in editions['c04-source']
     assert 'test_slot_budget.py' not in editions['c04-start']
+    for i in range(8):
+        brief = editions[f'c{i:02}-pr']
+        assert '\x60\x60\x60' not in brief and len(brief) < 1050
+    for text in (editions['c04-pr'], editions['c04'], full):
+        assert 'expected_slots =' not in text and 'docs: verify cache contents after round B' not in text
+    assert 'cache_walk.py' in editions['c04-pr']
     assert f'({canonical}#install)' in editions['quickstart']
     assert f'({canonical}#c04-kernel)' in editions['features']
     guide = document.get_element_by_id('compare')
@@ -177,7 +190,7 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
     assert 'ANTHROPIC_BASE_URL=http://127.0.0.1:8080' in rendered
     assert "$env:ANTHROPIC_BASE_URL = 'http://127.0.0.1:8080'" in rendered
     for tag in document.xpath('//a[@download="replay.py" or @download="replay-example.json"]'):
-        data = base64.b64decode(tag.get('href').split(',',1)[1]).decode()
+        data = (page.parent/tag.get('href')).read_text('utf8')
         if tag.get('download').endswith('.py'):
             compile(data,'replay.py','exec')
         else:
