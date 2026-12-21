@@ -3,6 +3,17 @@
 
 让黄色橡皮鸭漂在蓝色水面上。Wan 2.1 生成连续画面，FFmpeg 把画面编码为 MP4。全程使用本地文件。
 
+<figure class="run-preview">
+  <video controls playsinline loop muted preload="none" width="224" height="144" poster="../assets/media/wan-first.png" src="../assets/media/wan-duck.mp4" aria-label="黄鸭生成实测，蓝色背景上的黄黑色块在移动"></video>
+  <figcaption>
+    <small>Wan 2.1 · T2V 1.3B</small>
+    <h3>黄鸭短片 · 实测回放</h3>
+    <p class="run-spec">224 × 144 · 8 fps · 1.625 s</p>
+    <p>点击播放，观察黄色区域。色块在移动，但很难看出鸭子的轮廓。播放器会循环播放。</p>
+    <a download="duck.mp4" href="../assets/media/wan-duck.mp4">下载实测 MP4</a>
+  </figcaption>
+</figure>
+
 [选择任务与准备环境](media.md) · [下载 media.py](../../examples/media.py)
 
 ## 准备独立后端
@@ -42,6 +53,11 @@ duck.mp4 | 13 frames, 8 fps, 1.625 s
 ```
 
 除了检查 224 × 144 的画面和时长，还要观察黄鸭轮廓是否稳定、水面是否在动。不同帧的数量只能帮助发现重复画面。
+
+<figure class="run-strip">
+  <img src="../assets/media/wan-frames.png" width="896" height="144" loading="lazy" alt="同一短片的四个时刻，黄色区域在蓝色背景中变形">
+  <figcaption><a href="../assets/media/wan-frames.png" target="_blank" rel="noopener">查看第 1、5、9、13 帧</a></figcaption>
+</figure>
 
 ## 怎样记录一次失败
 

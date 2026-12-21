@@ -5,6 +5,7 @@ from collections import Counter
 import json
 import os
 import re
+import shutil
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from lxml import html
@@ -116,7 +117,7 @@ def translate_reader(document, translate, lang):
             return
         if element.tag == 'textarea':
             element.text = markdown(element.text or '', phrase)
-        for attr in ('aria-label', 'title', 'placeholder'):
+        for attr in ('aria-label', 'title', 'placeholder', 'alt'):
             if attr in element.attrib:
                 element.set(attr, phrase(element.get(attr)))
         if element.tag == 'meta' and element.get('name') == 'description':
@@ -175,6 +176,8 @@ def publish(source, root, out):
         (out / 'messages.json').write_text(json.dumps(collect(source), ensure_ascii=False, indent=2), encoding='utf-8')
         return
     # The unqualified entry is a complete English reader even when opened offline.
+    # Only publish explicitly referenced samples. Keep the media outside the HTML.
+    published_media = set()
     # Explicit language URLs always win over the saved preference.
     for directory in ('', *LANGUAGES):
         lang = directory or LANGUAGES[0]
@@ -197,4 +200,20 @@ def publish(source, root, out):
         canonical = SITE + lang + '/'
         head.append(html.Element('link', rel='canonical', href=canonical))
         export_docs(doc, folder, canonical)
+        # Source guides, localized readers and the canonical Markdown URLs all
+        # resolve ../assets from a subdirectory. Only the root reader differs.
+        for node in doc.xpath('//article//img | //article//video | //article//a'):
+            for attr in ('src', 'poster', 'href'):
+                path = node.get(attr, '')
+                if not path.startswith('../assets/media/'):
+                    continue
+                if not re.fullmatch(r'\.\./assets/media/[a-z0-9-]+\.(png|mp4)', path):
+                    raise ValueError(f'Invalid media path: {path}')
+                asset = path.removeprefix('../')
+                if asset not in published_media:
+                    (out/asset).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(root/'docs'/asset, out/asset)
+                    published_media.add(asset)
+                if not directory:
+                    node.set(attr, asset)
         (folder/'index.html').write_text(html.tostring(doc, encoding='unicode', doctype='<!doctype html>'), encoding='utf-8')

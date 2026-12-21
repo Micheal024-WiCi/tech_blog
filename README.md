@@ -72,6 +72,10 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Open the [local preview](http://127.0.0.1:8000/) or `dist/index.html`. The reader starts in English and remembers your choice in the language menu. Direct links to [English](http://127.0.0.1:8000/en/) and [简体中文](http://127.0.0.1:8000/zh-CN/) always open that edition. Reading requires no inference server. Export notes before clearing browser data, which removes saved notes and exercise progress.
 
+### Media from the test runs
+
+The [sample files](docs/assets/media) include the original SD-Turbo PNGs generated through InferSSD and the Wan 2.1 MP4 produced with the standalone backend and FFmpeg. The numbered cards and red-ball videos are synthetic inputs created for the Qwen3-VL exercises. Keep `dist/assets/media/` alongside the language directories when copying the site for offline use.
+
 ## Contribute and publish
 
 Submit tutorial, example and reader changes to this repository. See the [contribution instructions](CONTRIBUTING.md) for local checks and the [InferSSD contribution guide](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md) for engine changes.

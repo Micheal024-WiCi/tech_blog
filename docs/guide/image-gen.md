@@ -3,6 +3,17 @@
 
 用一句话生成带绿叶的红苹果。InferSSD 接收请求，转发给本机的 SD-Turbo。三个终端分别负责生成、转发和检查结果。
 
+<figure class="run-preview">
+  <img src="../assets/media/apple-4.png" width="512" height="512" loading="lazy" alt="白底红苹果和绿叶，果皮和背景上有密集横纹">
+  <figcaption>
+    <small>SD-Turbo · Euler · TAESD</small>
+    <h3>四步生成的红苹果</h3>
+    <p class="run-spec">512 × 512 · PNG · 82.47 s</p>
+    <p>放大看果皮和白色背景。苹果轮廓清楚，横纹仍然明显。这里记录的是本次请求耗时。</p>
+    <a download="apple.png" href="../assets/media/apple-4.png">下载实测原图</a>
+  </figcaption>
+</figure>
+
 [选择任务与准备环境](media.md) · [下载 media.py](../../examples/media.py)
 
 ## 准备三个文件
@@ -45,7 +56,17 @@ python media.py generate
 apple.png | PNG 512 x 512
 ```
 
-打开图片检查苹果、绿叶和背景。本机四步样例能辨认苹果，仍有横纹。HTTP 200 只说明请求返回，画质要单独评估。
+<details class="run-comparison">
+<summary>对照原图 · 一步和两步采样</summary>
+<p>两组都使用 Euler A 和模型自带的解码器。苹果和黄鸭的图片都能打开，但噪点遮住了主体。页首四步样例还换了采样器、调度器和解码器，不能把差异只归因于步数。</p>
+<div class="run-grid">
+  <figure><img src="../assets/media/apple-1.png" width="512" height="512" loading="lazy" alt="一步采样的红苹果，表面噪点明显"><figcaption>SD-Turbo · 1 · 67.24 s<br><a download="apple-1.png" href="../assets/media/apple-1.png">苹果 · 一步</a></figcaption></figure>
+  <figure><img src="../assets/media/apple-2.png" width="512" height="512" loading="lazy" alt="两步采样的红苹果，仍有大片噪点"><figcaption>SD-Turbo · 2 · 87.69 s<br><a download="apple-2.png" href="../assets/media/apple-2.png">苹果 · 两步</a></figcaption></figure>
+  <figure><img src="../assets/media/duck-1.png" width="512" height="512" loading="lazy" alt="一步采样的黄鸭，蓝色背景中只有模糊的黄色轮廓"><figcaption>SD-Turbo · 1 · 94.23 s<br><a download="duck-1.png" href="../assets/media/duck-1.png">黄鸭 · 一步</a></figcaption></figure>
+  <figure><img src="../assets/media/duck-2.png" width="512" height="512" loading="lazy" alt="两步采样的黄鸭，主体被噪点遮挡"><figcaption>SD-Turbo · 2 · 77.69 s<br><a download="duck-2.png" href="../assets/media/duck-2.png">黄鸭 · 两步</a></figcaption></figure>
+</div>
+<p>四步黄鸭测试中，内存保护停止了绘图服务，请求返回 502，没有生成图片。</p>
+</details>
 
 ## 按返回码排查
 

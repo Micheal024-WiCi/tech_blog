@@ -19,6 +19,8 @@ def markdown(element, base, exercise=False):
     def render(node):
         tag = node.tag
         classes = set(node.get('class', '').split())
+        if tag == 'img' and node.get('src', '').startswith('../assets/media/'):
+            return f'\n\n![{node.get("alt", "")}]({urljoin(base, node.get("src"))})\n\n'
         if not isinstance(tag, str) or tag in IGNORE or classes & SKIP or node.get('id') == 'no-apps':
             return ''
         if tag == 'details' and exercise:
@@ -48,7 +50,7 @@ def markdown(element, base, exercise=False):
             return ''
         if tag == 'a':
             url = urljoin(base, node.get('href', ''))
-            if node.get('download'):
+            if node.get('download') and node.get('href', '').startswith('data:'):
                 url = REPO + 'examples/' + node.get('download')
             if not url.startswith(('http://', 'https://')):
                 return text
@@ -68,7 +70,7 @@ def markdown(element, base, exercise=False):
             return prefix + text + '\n'
         if tag == 'strong':
             return '**' + text + '**'
-        if tag in ('p', 'div', 'section', 'ol', 'ul', 'summary', 'blockquote', 'details') or 'os-tag' in classes:
+        if tag in ('p', 'div', 'section', 'ol', 'ul', 'summary', 'blockquote', 'details', 'figure', 'figcaption') or 'os-tag' in classes:
             return '\n\n' + text + '\n\n'
         if tag == 'small':
             return '' if node.xpath('ancestor::*[@class="hero" or @class="agent-title"]') else ' ' + text + ' '

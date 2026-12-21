@@ -11,6 +11,10 @@ from playwright.sync_api import sync_playwright, expect
 
 class Site(SimpleHTTPRequestHandler):
     def do_GET(self):
+        asset = re.fullmatch(r'/tech_blog/(assets/media/[a-z0-9-]+\.(?:png|mp4))', urlsplit(self.path).path)
+        if asset:
+            self.path = '/' + asset[1]
+            return super().do_GET()
         match = re.fullmatch(r'/tech_blog/((?:en|zh-CN|ja|fr|ko)/)?(?:index\.html)?', self.path.split('?')[0])
         if not match:
             return self.send_error(404)
@@ -288,6 +292,24 @@ def check_media(browser, root):
             page.locator(f'#media td:first-child a[href="#{key}"]').click()
             page.reload()
             expect(page.locator(f'#{key}')).to_be_visible()
+            if key == 'image-gen':
+                page.locator('#image-gen .run-comparison summary').click()
+            for image in page.locator(f'#{key} figure img').all():
+                image.scroll_into_view_if_needed()
+                assert image.evaluate('async img => {await img.decode(); return img.naturalWidth > 0}')
+            for video in page.locator(f'#{key} video').all():
+                assert video.evaluate("""async video => {
+                    const poster = new Image();
+                    poster.src = video.poster;
+                    await poster.decode();
+                    return video.paused && video.controls && poster.naturalWidth > 0;
+                }""")
+            if key.endswith('-gen'):
+                link = page.locator(f'#{key} .run-preview a[download]')
+                name = Path(link.get_attribute('href')).name
+                with page.expect_download() as capture:
+                    link.click()
+                assert capture.value.path().read_bytes() == (Path(__file__).parents[1]/'docs/assets/media'/name).read_bytes()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), (lang,key)
             block = page.locator(f'#{key} .code').filter(has_text=marker)
             block.locator('button').click()

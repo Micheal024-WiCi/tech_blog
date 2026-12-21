@@ -200,6 +200,57 @@ hr {border: 0; border-top: 1px solid var(--line); margin: 30px 0}
 blockquote {border-left: 3px solid #9288bd; border-radius: 0 9px 9px 0; padding: 2px 18px; background: #f6f5fb; margin: 20px 0; font-size: 15px}
 blockquote p {margin: 10px 0}
 article img {max-width: 100%; height: auto}
+.run-preview, .run-grid figure, .run-strip {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.run-preview, .run-grid {display: grid; gap: 16px; margin: 22px 0}
+.run-preview {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+  background: #f8f8fc;
+}
+.run-preview:has(video) {grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr)}
+.run-preview :is(img, video), .run-grid :is(img, video), .run-strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: white;
+}
+.run-preview figcaption {padding: 20px 24px}
+.run-preview small {color: var(--link); font: 600 12px/1.5 var(--mono)}
+.run-preview h3 {font-size: 20px; margin: 6px 0}
+.run-preview p {font-size: 15px; line-height: 1.6}
+.run-preview .run-spec {font: 13px/1.6 var(--mono); color: var(--subtle); margin: 6px 0 12px}
+.run-preview a {
+  display: inline-block;
+  background: var(--purple);
+  color: white;
+  border-radius: 7px;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 7px 14px;
+}
+.run-preview a:hover {background: #4d4677}
+.run-grid {grid-template-columns: repeat(2, minmax(0, 1fr))}
+.run-grid figure, .run-strip {background: #fafafe}
+.run-grid figcaption, .run-strip figcaption {
+  padding: 11px 15px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--subtle);
+}
+.run-grid figcaption p {margin: 4px 0}
+.run-grid figcaption a, .run-strip a {text-decoration: underline; text-underline-offset: 3px}
+.run-grid figcaption code {color: var(--ink); font-size: 14px}
+.run-strip figcaption {text-align: center}
+@media (max-width: 700px) {
+  .run-preview, .run-preview:has(video), .run-grid {grid-template-columns: minmax(0, 1fr)}
+  .run-preview figcaption {padding: 16px 18px}
+  .run-preview h3 {font-size: 18px}
+}
 code, pre, textarea {font-family: var(--mono); font-size: .88em}
 :not(pre) > code {padding: .15em .32em; background: #f1f1f4; border-radius: 4px}
 .scroll, .code, main details, .model-setup, .task, .lab {border: 1px solid var(--line); border-radius: 10px; margin: 18px 0}

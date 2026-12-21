@@ -29,6 +29,19 @@ LEFT
 
 两次都答对才通过。若两次答案相同，先查看三帧位置和提交顺序。看对方向也不能证明模型可以直接处理整段视频。
 
+下方是实测用的两段输入视频。先播放，再对照 Qwen3-VL 看过三帧后的原答。
+
+<div class="run-grid">
+  <figure>
+    <video controls playsinline muted preload="none" width="384" height="256" poster="../assets/media/motion-a.png" src="../assets/media/motion-a.mp4" aria-label="输入视频 A，红球从左向右移动"></video>
+    <figcaption><a download="motion-a.mp4" href="../assets/media/motion-a.mp4">下载输入视频 A</a> · <code>RIGHT</code></figcaption>
+  </figure>
+  <figure>
+    <video controls playsinline muted preload="none" width="384" height="256" poster="../assets/media/motion-b.png" src="../assets/media/motion-b.mp4" aria-label="输入视频 B，红球从右向左移动"></video>
+    <figcaption><a download="motion-b.mp4" href="../assets/media/motion-b.mp4">下载输入视频 B</a> · <code>LEFT</code></figcaption>
+  </figure>
+</div>
+
 ## 换成本机短片
 
 把至少 24 帧的红球横移视频保存为 ball.mp4。换题材时也要修改脚本里的英文问题。帧号固定，长视频需要重新选帧。

@@ -66,6 +66,10 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 打开[中文预览](http://127.0.0.1:8000/zh-CN/)，也可以直接打开 `dist/zh-CN/index.html`。根目录首次访问默认使用英文，以后会记住你在语言菜单中的选择。静态页面不需要运行推理服务。模型、练习记录与报告保留在读者设备上。清除浏览器数据会清掉勾选和笔记，请先导出草稿。
 
+### 实测素材
+
+[样例目录](docs/assets/media)保留了通过 InferSSD 调用 SD-Turbo 生成的原始 PNG，以及独立运行 Wan 2.1 后用 FFmpeg 合成的 MP4。编号图卡和红球视频是为 Qwen3-VL 实验制作的输入素材。离线复制网站时，请同时保留各语言目录和 `dist/assets/media/`。
+
 ## 贡献与发布
 
 教程文档、示例和阅读器的修改请向本仓库提交。引擎问题请按 [InferSSD 贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)处理。

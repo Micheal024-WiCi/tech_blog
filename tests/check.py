@@ -52,6 +52,14 @@ with ZipFile(bundle) as z:
     assert all(f'#c{i:02}-{path}' in route_map for i in range(8) for path in ('start','source'))
 languages = ['en', 'zh-CN', 'ja', 'fr', 'ko']
 site = 'https://micheal024-wici.github.io/tech_blog/'
+samples = {
+    'image-gen': {'apple-4.png', 'apple-1.png', 'apple-2.png', 'duck-1.png', 'duck-2.png'},
+    'image-read': {'chart-a.png', 'chart-b.png'},
+    'video-gen': {'wan-duck.mp4', 'wan-first.png', 'wan-frames.png'},
+    'video-read': {'motion-a.mp4', 'motion-b.mp4', 'motion-a.png', 'motion-b.png'},
+}
+for name in set.union(*samples.values()):
+    assert (ROOT/'docs/assets/media'/name).read_bytes() == (ROOT/'dist/assets/media'/name).read_bytes(), name
 for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code in languages]]:
     page = ROOT/'dist'/path
     rendered = page.read_text('utf-8')
@@ -78,6 +86,16 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
             assert prompt != (skill/f'references/tasks/{key}.md').read_text('utf8').strip()
     assert len(document.xpath('//article')) == 42
     editions = json.loads(document.get_element_by_id('public-docs').text)
+    prefix = ('../' if page.parent != ROOT/'dist' else '') + 'assets/media/'
+    for key, names in samples.items():
+        article = document.get_element_by_id(key)
+        sources = article.xpath('.//figure//@src | .//figure//@poster')
+        assert set(sources) == {prefix+name for name in names}, (path, key)
+        assert not article.xpath('.//figure//img[not(@alt)] | .//video[not(@controls and @playsinline and @aria-label and @poster) or @autoplay]')
+        links = article.xpath('.//figure//a/@href')
+        assert set(links) == set(article.xpath('.//figure//@src')), (path, key)
+        for link in links:
+            assert site + 'assets/media/' + Path(link).name in editions[key], (path, link)
     assert len(document.xpath('//details[@class="guide-group"]//a')) == 13
     media = {
         'media': ['imageio-ffmpeg', 'media.py --help'],

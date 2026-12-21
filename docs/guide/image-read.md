@@ -44,6 +44,11 @@ K72 BLUE 3
 
 用图片查看器打开图卡逐项比对。此前的 Windows 测试使用另一种字体，模型曾把 K72 读成 K2。提高分辨率后，一张图读对，另一张把 M39 读成 N39。关键编号请人工复核。
 
+<div class="run-grid">
+  <figure><img src="../assets/media/chart-a.png" width="512" height="384" loading="lazy" alt="图卡 A，K72 和三个蓝色圆"><figcaption><a download="chart-a.png" href="../assets/media/chart-a.png">下载输入图 A</a><p>模型漏读了数字 7</p><code>K2 BLUE 3</code></figcaption></figure>
+  <figure><img src="../assets/media/chart-b.png" width="512" height="384" loading="lazy" alt="图卡 B，M39 和两个红色圆"><figcaption><a download="chart-b.png" href="../assets/media/chart-b.png">下载输入图 B</a><p>模型读对了三个字段</p><code>M39 RED 2</code></figcaption></figure>
+</div>
+
 保留终端 A 可以继续做视频实验。切换到生成任务前，先在终端 A 按 Ctrl+C。
 
 [视频理解](video-read.md) · [调用本地 API](api.md)

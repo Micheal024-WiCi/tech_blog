@@ -58,6 +58,8 @@ def link(m):
     f=m[1]
     if f.startswith(('http://','https://','#')):
         return m[0]
+    if f.startswith('../assets/media/'):
+        return m[0]  # Shared by the five editions. Resolved at publish time.
     # Docs link to one another with relative paths so they also work on GitHub.
     path = re.sub(r'^(?:\.\./)+', '', f)
     if path.startswith('examples/'):

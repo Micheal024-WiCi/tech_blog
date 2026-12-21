@@ -126,7 +126,9 @@ function markCurrentPage() {
 
 function show() {
   const dest = document.getElementById(location.hash.slice(1));
-  page = dest?.closest('article') || q('#home');
+  const next = dest?.closest('article') || q('#home');
+  if (page && page !== next) page.querySelectorAll('video').forEach(video => video.pause());
+  page = next;
   for (const article of all('article')) article.hidden = article !== page;
   if (page.querySelector('.lesson')) choosePath(dest?.dataset.path || route);
   refreshNotebook();
