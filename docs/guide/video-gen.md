@@ -56,7 +56,7 @@ duck.mp4 | 13 frames, 8 fps, 1.625 s
 
 <figure class="run-strip">
   <img src="../assets/media/wan-frames.png" width="896" height="144" loading="lazy" alt="同一短片的四个时刻，黄色区域在蓝色背景中变形">
-  <figcaption><a href="../assets/media/wan-frames.png" target="_blank" rel="noopener">查看第 1、5、9、13 帧</a></figcaption>
+  <figcaption><a href="../assets/media/wan-frames.png" target="_blank" rel="noopener noreferrer">查看第 1、5、9、13 帧</a></figcaption>
 </figure>
 
 ## 怎样记录一次失败

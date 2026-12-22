@@ -3,6 +3,8 @@
 
 第一次试用可以先下载约 105 MB 的小模型，确认本机能回复消息。想跟课做中文陪学，再用两片共约 35.2 GB 的 Qwen4。建议为 Qwen4 留 40 GiB，系统和缓存另留余量。内存预算还要看启动检查。
 
+想用图形界面？macOS 和 Windows 用户可以改用 [WiCi Infer 桌面端](../agents/local-assistant.md)，无需再执行下方命令。
+
 [检查设备](../chapters/01-first-chat.md#c01-1) · [官方安装说明](https://github.com/wici-ai/inferssd/blob/main/docs/getting-started/quickstart.md)
 
 先开两个终端。窗口 A 安装内核、启动模型，窗口 B 验证回答。只想学原理时可以跳过下载。
@@ -117,3 +119,5 @@ Reply with the word hello.
 课程模型应回答 5。要用本机陪学，请保持窗口 A 运行，回到章节点击「用 AI 陪我学」。结束时在 A 按 Ctrl+C，等命令提示符再次出现。
 
 [健康检查](http://127.0.0.1:8080/health) · [本机聊天页](http://127.0.0.1:8080/) · [常见问题](troubleshooting.md)
+
+收到第一条回复后，可以继续学习[如何使用 InferSSD](usage.md)，也可以回到首页[自由选学](../index.md#home-1)。

@@ -7,7 +7,7 @@ from urllib.parse import urljoin
 from lxml import html
 
 SKIP = {'page-links', 'bottom', 'bar', 'sheet', 'journal', 'app-filter', 'lesson-tools',
-        'lesson-footer', 'lab', 'placement', 'routes', 'first-read', 'trail', 'guide-shortcuts', 'tag', 'exercise-kit'}
+        'lesson-footer', 'lab', 'placement', 'routes', 'first-read', 'trail', 'welcome-label', 'tag', 'exercise-kit'}
 IGNORE = {'input', 'textarea', 'output', 'style', 'script', 'svg', 'img', 'form', 'select', 'button'}
 
 
@@ -65,13 +65,16 @@ def markdown(element, base, exercise=False):
             if name is not None:
                 text = name.text_content().strip().rstrip('›')
             link = '[' + ' '.join(text.split()) + '](' + url + ')'
-            if node.getparent().get('class', '').split(' ')[0] in ('agent-grid', 'entrance'):
+            if 'welcome-step' in classes or node.getparent().get('class', '').split(' ')[0] in (
+                    'agent-grid', 'entrance', 'welcome-actions', 'guide-shortcuts'):
                 return '- ' + link + '\n'
             return link
         if tag in ('h1', 'h2', 'h3', 'h4'):
             return '\n\n' + '#' * int(tag[1]) + ' ' + text + '\n\n'
         if tag == 'span' and node.getparent().tag == 'h2':
             return text + ' '
+        if tag == 'b' and node.getparent().get('class') == 'welcome-step':
+            return ''
         if tag == 'li':
             prefix = '1. ' if node.getparent().tag == 'ol' else '- '
             return prefix + text + '\n'

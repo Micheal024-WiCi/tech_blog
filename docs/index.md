@@ -1,25 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # 用 SSD 跑 MoE 大模型
 
-零基础可以先用四张纸模拟一次读取。熟悉 Python 可以直接研究缓存估算。两条路线都不需要下载模型，每章都能记下一条证据，最后整理成可供评审的改动建议。
+先读[入门指南](guide/quickstart.md)，再[安装并启动 InferSSD](guide/install.md)。收到本地模型的第一条回复后，可以继续了解[模型、对话与客户端](guide/usage.md)，也可以直接挑选感兴趣的教程。
 
-想让常用助手调用本地模型？先看 [Connect your agent · 应用接入总览](agents/index.md)，再选择对应客户端。
+<!-- explore -->
 
-## 1　选择一条学习路线
+## 1　按兴趣选学
 
-本课支持 **macOS、Windows 和 Linux**。每个步骤会列出各系统的命令。相同命令合并展示，只执行与你的系统对应的一组。第 00 章核对设备，第 01 章安装命令行引擎。各平台使用同一模型、同一测试请求和同一份 PR 作业。
+任选一章做实验，或按顺序完成八章，把每章的笔记整理成一份 PR 草稿。
 
-| 平台 | 本课安装路线 | 读者要准备什么 |
-| --- | --- | --- |
-| macOS | Apple 芯片，macOS 15 或更高版本，Metal | 终端，默认使用 zsh。统一内存只统计一次 |
-| Windows | Windows 10/11 x64，支持 AVX2 的 CPU | PowerShell。安装器按显卡与驱动选择 CUDA 或 Vulkan 包 |
-| Linux | 原生 Linux，按本机环境编译 | Bash、编译工具、systemd 与 cgroup v2。NVIDIA 用户另可参考 [Docker 部署](https://github.com/wici-ai/inferssd/blob/main/docs/getting-started/docker.md) |
-
-只想用桌面应用聊天时，macOS 和 Windows 可选 [WiCi Infer](https://wici.ai/wici-infer)。后续需复现引擎命令时仍按命令行路线操作。运行 Python 练习需终端能调用 Python 3.12；应用自带运行时不一定提供系统命令。
-
-- **想在本机运行模型**　从 [00 · 下载前做判断](chapters/00-readiness.md) 开始，完成 01、02 章，留下能重放的本地请求。
-- **想看懂引擎**　从 [03 · 从路由到文件](chapters/03-routing.md) 开始，接着做缓存推演、设备分析和计时实验。
-- **想提 PR**　顺序完成八章。每章结尾保留一份作业，第 07 章整理为一个补丁、一份报告和一次模拟评审。没有真实问题时保留本地练习即可。
+<!-- topics -->
 
 ## 2　八章贡献路线
 
@@ -48,6 +38,16 @@
 | diff、PR | [整理补丁](chapters/07-contribution.md) | diff 展示改动差异，PR 邀请别人评审改动 |
 
 ## 4　练习资料
+
+本课支持 **macOS、Windows 和 Linux**。每个步骤会列出各系统的命令。相同命令合并展示，只执行与你的系统对应的一组。第 00 章核对设备，第 01 章安装命令行引擎。各平台使用同一模型、同一测试请求和同一份 PR 作业。
+
+| 平台 | 本课安装路线 | 读者要准备什么 |
+| --- | --- | --- |
+| macOS | Apple 芯片，macOS 15 或更高版本，Metal | 终端，默认使用 zsh。统一内存只统计一次 |
+| Windows | Windows 10/11 x64，支持 AVX2 的 CPU | PowerShell。安装器按显卡与驱动选择 CUDA 或 Vulkan 包 |
+| Linux | 原生 Linux，按本机环境编译 | Bash、编译工具、systemd 与 cgroup v2。NVIDIA 用户另可参考 [Docker 部署](https://github.com/wici-ai/inferssd/blob/main/docs/getting-started/docker.md) |
+
+只想用桌面应用聊天时，macOS 和 Windows 可选 [WiCi Infer](https://wici.ai/wici-infer)。后续需复现引擎命令时仍按命令行路线操作。运行 Python 练习需终端能调用 Python 3.12；应用自带运行时不一定提供系统命令。
 
 首次安装和模型下载集中在第 01 章。没有合适设备时，使用[脱敏请求](../examples/replay-example.json)、[缓存脚本](../examples/cache_walk.py)、[合成计时表](../examples/timing-example.csv)、[汇总脚本](../examples/summarize.py)和[报告模板](../examples/report.md)。本地服务用户另可下载[请求脚本](../examples/replay.py)。这些独立脚本只用 Python 标准库。源码路线还需 Git、InferSSD 的 Python 包和 pytest，安装步骤见第 01 章。
 

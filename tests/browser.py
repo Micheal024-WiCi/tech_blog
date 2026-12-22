@@ -369,6 +369,7 @@ def check_first_visit(browser, root):
     page.locator('#c04-start .predict button').nth(1).click()
     page.goto(base + '#home')
     page.reload()
+    expect(page.locator('#resume')).to_be_in_viewport()
     expect(page.locator('#resume')).to_have_attribute('href','#c04-start')
     page.locator('#resume').click()
     expect(page.locator('#c04-start .predict')).to_have_class(re.compile('correct'))
@@ -547,7 +548,7 @@ def check_guides(browser, root):
         writeText: async text => {if (window.deny) throw Error('blocked'); window.copied = text}
     }})""")
     reader.goto(base)
-    reader.locator('.guide-shortcuts a[href="#quickstart"]').click()
+    reader.locator('.welcome-actions a[href="#quickstart"]').click()
     expect(reader.locator('#quickstart')).to_be_visible()
     expect(reader.locator('#expert-slots span')).to_have_text(['1', '2'])
     reader.locator('[data-read="1"]').click()
@@ -596,12 +597,30 @@ def check_guides(browser, root):
         assert parse_qs(url.query) == {key: [preview.input_value()]}
     reader.keyboard.press('Escape')
     reader.goto(base + '#c04-kernel')
+    position = reader.evaluate('window.scrollY')
     reader.locator('#open-ai').click()
     expect(reader.locator('#ai-scope')).to_have_value('c04-kernel')
     assert 'SwiGLU' in preview.input_value() and '第 8 毫秒算完' not in preview.input_value()
     reader.locator('#ai-external').click()
-    expect(reader.locator('#ai-scope')).to_have_value('all')
+    expect(reader.locator('#ai-scope')).to_have_value('c04-kernel')
     assert 'md/c04.md' in preview.input_value() and '缓存没命中' in preview.input_value()
+    reader.locator('#ai-scope').select_option('c04-4')
+    assert '保护专家' in preview.input_value().splitlines()[0]
+    reader.locator('#ai-local').click()
+    expect(reader.locator('#ai-scope')).to_have_value('c04-4')
+    reader.keyboard.press('Escape')
+    assert abs(reader.evaluate('window.scrollY') - position) <= 1
+    reader.goto(base+'#c04-manual')
+    reader.locator('#open-ai').click()
+    expect(reader.locator('#ai-scope')).to_have_value('c04-1')
+    reader.keyboard.press('Escape')
+    reader.goto(base+'#c04-pr')
+    reader.locator('#open-ai').click()
+    expect(reader.locator('#ai-scope')).to_have_value('c04-pr')
+    reader.keyboard.press('Escape')
+    reader.evaluate('window.scrollTo(0, 0)')
+    reader.locator('#open-ai').click()
+    expect(reader.locator('#ai-scope')).to_have_value('exercise')
     reader.keyboard.press('Escape')
     # Simulate a destination that restores an unrelated draft. No request goes to ChatGPT.
     reader.context.route('https://chatgpt.com/**', lambda route: route.fulfill(
@@ -625,7 +644,7 @@ def check_guides(browser, root):
         assert reader.locator('#api h1').inner_text() in prompt.splitlines()[0]
         assert reader.locator('[data-intent="debug"]').inner_text() in prompt.splitlines()[0]
         if suffix == 'zh-CN/':
-            assert prompt.startswith('InferSSD · 调用本地 API · 帮我排错')
+            assert prompt.startswith('InferSSD · 调用本地 API · 01 检查服务和模型 ID · 帮我排错')
         with reader.expect_popup() as tab:
             reader.locator('#chatgpt-copy').click()
         dest = tab.value
@@ -634,7 +653,7 @@ def check_guides(browser, root):
         assert reader.evaluate('window.copied') == prompt
         assert dest.locator('textarea').input_value().startswith('Old Hermes')
         dest.close()
-        expect(reader.locator('#ai-scope')).to_be_hidden()
+        expect(reader.locator('#ai-scope')).to_be_visible()
         assert reader.locator('#handoff').evaluate('el => el.scrollWidth <= el.clientWidth+1')
         assert reader.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), suffix
         reader.evaluate('window.deny = true')
@@ -711,6 +730,49 @@ def check_contribution_guide(browser, root):
     page.close()
     assert not errors and not outgoing, (errors, outgoing)
     print('Guide priority, assignment and engine handoff, copy, five languages and no external requests OK')
+
+
+def check_welcome(browser, root):
+    for lang in ('zh-CN', 'en', 'fr', 'ja', 'ko'):
+        page = browser.new_page(viewport={'width': 360, 'height': 780})
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        base = root + lang + '/'
+        page.goto(base + '#home')
+        expect(page.locator('#resume')).to_be_hidden()
+        expect(page.locator('.resume-practice')).to_have_attribute('href', '#quickstart')
+        expect(page.locator('.welcome-step').last).to_be_in_viewport()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), lang
+        page.locator('.welcome-actions a[href="#quickstart"]').click()
+        expect(page.locator('.resume-practice')).to_have_attribute('href', '#install')
+        page.locator('#quickstart p a[href="#install"]').click()
+        expect(page.locator('#install-3')).to_be_visible()
+        page.locator('#install p a[href="#home-1"]').click()
+        expect(page.locator('#home-1')).to_be_in_viewport()
+        page.reload()
+        expect(page.locator('#home-1')).to_be_in_viewport()
+        page.locator('.guide-shortcuts a[href="#usage"]').click()
+        page.locator('#usage p a[href="#home-1"]').click()
+        expect(page.locator('#home-1')).to_be_in_viewport()
+        expect(page.locator('#resume')).to_be_hidden()
+        page.goto(base + '#home')
+        page.locator('.welcome-step[href="#install"]').click()
+        page.locator('#install p a[href="#agent-local-assistant"]').click()
+        page.locator('#agent-local-assistant p a[href="#home-1"]').click()
+        expect(page.locator('#home-1')).to_be_in_viewport()
+        page.goto(base + '#home')
+        page.locator('.welcome-step[href="#home-1"]').click()
+        expect(page.locator('#home-1')).to_be_in_viewport()
+        expect(page.locator('.lessons a')).to_have_count(8)
+        page.locator('.entrance a[href="#c00-start"]').click()
+        page.reload()
+        expect(page.locator('#c00 .route-tabs')).to_be_in_viewport()
+        page.go_back()
+        expect(page.locator('#home-1')).to_be_in_viewport()
+        expect(page.locator('#resume')).to_have_attribute('href', '#c00-start')
+        page.close()
+        assert not errors, (lang, errors)
+    print('Guide, first run, desktop and CLI return paths, free choice and refresh in five languages OK')
 
 
 def check_beginner(browser, root):
@@ -936,6 +998,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
         check_contribution_guide(browser, base)
         check_first_visit(browser, base)
         check_reports(browser, base)
+        check_welcome(browser, base)
         check_beginner(browser, base)
         check_media(browser, base)
         check_local_study(browser, base)

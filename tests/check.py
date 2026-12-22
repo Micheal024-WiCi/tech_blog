@@ -198,7 +198,13 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
     for text in (editions['c04-pr'], editions['c04'], full):
         assert 'expected_slots =' not in text and 'docs: verify cache contents after round B' not in text
     assert 'cache_walk.py' in editions['c04-pr']
+    start = ['quickstart', 'install', 'home-1']
+    assert document.xpath('//*[@class="welcome"]//a[@href]/@href') == ['#' + key for key in start]
+    steps = [editions['home'].index(f'({canonical}#{key})') for key in start]
+    assert steps == sorted(steps) and steps[-1] < editions['home'].index(f'({canonical}#c00-start)')
     assert f'({canonical}#install)' in editions['quickstart']
+    for key in ('quickstart', 'install', 'usage', 'agent-local-assistant'):
+        assert f'({canonical}#home-1)' in editions[key]
     assert f'({canonical}#c04-kernel)' in editions['features']
     guide = document.get_element_by_id('compare')
     assert guide.xpath('./ul/li/a/@href') == [f'#c{i:02}-kernel' for i in range(8)]

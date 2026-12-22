@@ -103,10 +103,19 @@ function refreshNotebook() {
   q('#notebook span').textContent = route === 'start' ? '零基础笔记' : '源码笔记';
   q('#notebook b').textContent = done + ' / ' + journals.length;
   q('#reading progress').value = done;
+  const newReader = i < 0 && !done;
+  q('#resume').hidden = newReader;
   for (const link of all('#reading .resume-practice, #resume')) {
     link.href = finished ? '#c07-journal' : '#' + target;
     link.textContent = finished ? '整理或导出草稿 →'
-      : (i < 0 && !done ? '开始第 00 章 →' : '继续第 {0} 章 →'.replace('{0}',number));
+      : (newReader ? '开始第 00 章 →' : '继续第 {0} 章 →'.replace('{0}',number));
+  }
+  // Keep the chapter target for the tutor. Only the sidebar follows the first-run guide.
+  if (newReader && (page.id === 'home' || page.id === 'quickstart')) {
+    const guide = page.id === 'home' ? '#quickstart' : '#install';
+    const nextGuide = q('#reading .resume-practice');
+    nextGuide.href = guide;
+    nextGuide.textContent = q(guide + ' h1').textContent + ' →';
   }
   for (const link of all('#course-list a[href^="#c0"],.lessons a')) {
     const index = Number(link.hash.slice(2,4));

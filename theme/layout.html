@@ -108,6 +108,7 @@
 COACH_DIALOG
 <dialog id="handoff" aria-labelledby="handoff-title">
   <div class="coach-heading">
+    <svg class="icon" aria-hidden="true"><use href="#spark"/></svg>
     <h2 id="handoff-title">在 AI 中打开</h2>
     <button id="ai-close" aria-label="关闭">×</button>
   </div>
@@ -168,6 +169,7 @@ COACH_DIALOG
       <output id="hint-result" aria-live="polite"></output>
     </div>
   </section>
+  <label class="preview-label" for="ai-preview">提问预览</label>
   <textarea id="ai-preview" rows="6" readonly spellcheck="false" aria-label="提问预览"></textarea>
   <div id="local-connect">
     <div class="local-endpoint">
@@ -208,8 +210,8 @@ COACH_DIALOG
   <div class="md-tools">
     <button id="md-copy">复制 Markdown</button>
     <a id="md-open" target="_blank" rel="noopener noreferrer">查看 Markdown ↗</a>
-    <a id="md-index" target="_blank" rel="noopener noreferrer">llms.txt ↗</a>
-    <a id="md-full" target="_blank" rel="noopener noreferrer">llms-full.txt ↗</a>
+    <a id="md-index" href="llms.txt" target="_blank" rel="noopener noreferrer">llms.txt ↗</a>
+    <a id="md-full" href="llms-full.txt" target="_blank" rel="noopener noreferrer">llms-full.txt ↗</a>
   </div>
   <textarea id="md-manual" aria-label="Markdown" rows="5" readonly hidden spellcheck="false"></textarea>
 </dialog>

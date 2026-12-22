@@ -249,12 +249,16 @@ function localMaterial(choice) {
   return localTasks[choice] || lesson.parts.get(choice).text;
 }
 
-function taskFor(choice, intent) {
+function taskTitle(choice, intent) {
   const title = choice === 'exercise' ? lesson.exerciseTitle : lesson.parts.get(choice)?.title;
   const mode = q('#ai-intents [data-intent="' + intent + '"]').textContent;
   const routeName = choice === 'exercise' ? lesson.routeName : '';
   const product = lesson.title.startsWith('InferSSD') ? '' : 'InferSSD';
-  const header = [product, lesson.number, lesson.title, routeName, title, mode, current].filter(Boolean).join(' · ');
+  return [product, lesson.number, lesson.title, routeName, title, mode, current].filter(Boolean).join(' · ');
+}
+
+function taskFor(choice, intent) {
+  const header = taskTitle(choice, intent);
   const exercise = choice === 'exercise' || localTasks[choice] || choice.endsWith('-pr');
   let guide = exercise
     ? '先让我预测。只用一句简短的问句提示下一步，然后等我回答。不复述题目，不给答案、代码或 PR 草稿。'
@@ -406,9 +410,10 @@ function setIntent(intent) {
   targetDoc = scope.value === 'exercise' ? lesson.exercise : pr ? scope.value : lesson.slug;
   quickStudy.hidden = !useLocal || !(intent === 'contribute' ||
     (intent === 'practice' && (pr || scope.value === 'exercise')));
-  const subtitle = scope.value === 'exercise' ? lesson.exerciseTitle : lesson.heading;
-  q('#ai-subject').textContent = !useLocal && subtitle ? lesson.title + ' · ' + subtitle : lesson.title;
-  q('#md-open').href = publicBase + 'md/' + targetDoc + '.md';
+  q('#ai-subject').textContent = [lesson.number, lesson.title].filter(Boolean).join(' · ');
+  // The reader can be a local build newer than Pages. Open the exact files
+  // packaged alongside it. Only external prompts need public URLs.
+  q('#md-open').href = 'md/' + targetDoc + '.md';
   q('#ai-copy').textContent = useLocal ? '复制学习任务' : '复制提问';
   aiStatus.textContent = '';
   manual.hidden = true;
@@ -432,16 +437,16 @@ function setIntent(intent) {
 function prepareExternal(intent) {
   chatGPTCopy.hidden = false;
   chatGPTLink.hidden = true;
-  const mode = q('#ai-intents [aria-pressed="true"]').textContent;
   const lines = [
-    ['InferSSD', q('#ai-subject').textContent, mode, current].join(' · '),
+    taskTitle(scope.value, intent),
     readGuide,
     guideURL,
     routing,
     intentions[intent],
     publicBase + 'md/' + targetDoc + '.md'
   ];
-  const intro = publicDocs[targetDoc].split('\n').find(line => line.length > 22 && !/^[#\s\[|<>*\x60-]/.test(line) && !line.includes('://'));
+  const material = lesson.parts.get(scope.value)?.text || publicDocs[targetDoc];
+  const intro = material.split('\n').find(line => line.length > 22 && !/^[#\s\[|<>*\x60-]/.test(line) && !line.includes('://'));
   if (intro) lines.push('课程摘录' + ' · ' + intro.slice(0, 165) + (intro.length > 165 ? '…' : ''));
   if (intent === 'contribute') lines.push(prOpening);
   aiPreview.value = lines.join('\n');
@@ -461,27 +466,12 @@ function selectDestination(local, intent) {
   external.setAttribute('aria-pressed', String(!local));
   q('#external-connect').hidden = local;
   for (const node of all('#local-intro, #local-connect, #local-help, #local-send')) node.hidden = !local;
-  scope.replaceChildren();
-  if (lesson.exercise) scope.add(new Option('本节练习' + ' · ' + lesson.exerciseTitle, 'exercise'));
-  if (local) {
-    for (const [id, part] of lesson.parts) scope.add(new Option(part.title, id));
-  } else if (lesson.prQuestion) {
-    const key = lesson.slug + '-pr';
-    scope.add(new Option(lesson.parts.get(key).title, key));
-  }
-  scope.add(new Option(lesson.exercise ? '整章内容' : '本页内容', 'all'));
-  scope.hidden = scope.options.length < 2;
-  scope.value = local ? lesson.localScope : lesson.externalScope;
   setIntent(intent);
 }
 
-scope.onchange = () => {
-  if (useLocal) lesson.localScope = scope.value;
-  if (!useLocal || ['exercise', 'all'].includes(scope.value) || scope.value.endsWith('-pr')) lesson.externalScope = scope.value;
-  setIntent(selectedIntent());
-};
-destination.onclick = () => selectDestination(true, selectedIntent());
-external.onclick = () => selectDestination(false, selectedIntent());
+scope.onchange = () => setIntent(selectedIntent());
+destination.onclick = () => { if (!useLocal) selectDestination(true, selectedIntent()); };
+external.onclick = () => { if (useLocal) selectDestination(false, selectedIntent()); };
 
 const aiTrigger = q('#open-ai');
 aiTrigger.disabled = false;
@@ -515,13 +505,12 @@ async function openHandoff(article, path, intent, useExercise = true, heading = 
   const [intro, ...sections] = readingSections(publicDocs[slug]);
   const parts = new Map();
   const titles = [...article.querySelectorAll('h2')];
-  if (['home', 'check', 'agents'].includes(slug) && intro.text) {
-    const topics = slug === 'check' ? sections.map(part => part.title).join('\n') : '';
+  if (['home', 'check', 'agents', 'compare', 'troubleshooting'].includes(slug) && intro.text) {
+    const topics = ['check', 'troubleshooting'].includes(slug) ? sections.map(part => part.title).join('\n') : '';
     parts.set('overview', {title: '课程导读', text: (intro.text + '\n' + topics).trim()});
   }
   sections.forEach((part, i) => {
-    // The dashboard reorders the first two headings after page load.
-    const h = slug === 'home' ? document.getElementById('home-' + (i + 1)) : titles[i];
+    const h = titles[i];
     if (part.text) parts.set(h?.id || 'section-' + i, part);
   });
   const initial = section && useExercise ? 'exercise' : 'all';
@@ -529,17 +518,19 @@ async function openHandoff(article, path, intent, useExercise = true, heading = 
     slug, parts, title: article.querySelector('h1').textContent.trim(),
     number: section && slug.slice(1), prQuestion: article.querySelector('.pr-question')?.textContent,
     exercise: section?.id, exerciseTitle: section?.querySelector('h3').textContent.trim(),
-    routeName: section && article.querySelector('[data-route="' + path + '"]').textContent.trim(),
-    heading: heading?.textContent.trim(), externalScope: initial, localScope: initial
+    routeName: section && article.querySelector('[data-route="' + path + '"]').textContent.trim()
   };
-  if (heading && parts.has(heading.id)) lesson.localScope = heading.id;
+  scope.replaceChildren();
+  if (lesson.exercise) scope.add(new Option('本节练习' + ' · ' + lesson.exerciseTitle, 'exercise'));
+  for (const [id, part] of parts) scope.add(new Option(part.title, id));
+  scope.add(new Option(lesson.exercise ? '整章内容' : '本页内容', 'all'));
+  scope.hidden = scope.options.length < 2;
+  scope.value = initial;
+  if (heading && parts.has(heading.id)) scope.value = heading.id;
   else if (initial === 'all' && parts.size && encodeURIComponent(taskFor('all', intent)).length > maxLocalURL - 80) {
-    lesson.localScope = parts.keys().next().value;
+    scope.value = parts.keys().next().value;
   }
-  if (lesson.localScope.endsWith('-pr')) lesson.externalScope = lesson.localScope;
   q('#local-help').open = false;
-  q('#md-index').href = publicBase + 'llms.txt';
-  q('#md-full').href = publicBase + 'llms-full.txt';
   q('#md-copy').onclick = () => copyPublic(publicDocs[targetDoc], manual);
   q('#guide-copy').onclick = () => copyPublic(JSON.parse(q('#agent-guide').textContent), manual);
   selectDestination(true, intent);
@@ -579,13 +570,8 @@ chatGPTCopy.onclick = async () => {
 };
 aiTrigger.onclick = () => {
   const active = page.querySelector('.path:not([hidden])');
-  // Explicit section links take priority even while the browser is still scrolling.
-  const dest = document.getElementById(location.hash.slice(1));
-  const inExercise = active && (dest === active || dest?.closest('.journal') ||
-    (dest === page && active.getBoundingClientRect().bottom > 65));
-  const linked = dest && headings.find(h => h === dest || h.closest('.kernel') === dest);
-  const visible = [...headings].reverse().find(h => h.getBoundingClientRect().top <= 115);
-  const heading = inExercise ? null : linked || visible;
+  const heading = readingHeading([...page.querySelectorAll('h2')]);
+  const inExercise = active && !heading;
   const practice = inExercise || heading?.id.endsWith('-pr');
   openHandoff(page, active?.dataset.path, page.id === 'troubleshooting' ? 'debug' : practice ? 'practice' : 'explain', inExercise, heading);
 };
@@ -607,7 +593,9 @@ for (const button of all('[data-study-tools]')) {
     showStudyTools(button.dataset.studyTools === 'install', chapter, path);
   };
 }
-for (const b of all('#ai-intents button')) b.onclick = () => setIntent(b.dataset.intent);
+for (const b of all('#ai-intents button')) b.onclick = () => {
+  if (selectedIntent() !== b.dataset.intent) setIntent(b.dataset.intent);
+};
 q('#ai-copy').onclick = async () => {
   const text = aiPreview.value;
   if (await copyPublic(text, aiPreview) && useLocal && text === localTask) {

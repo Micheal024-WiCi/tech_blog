@@ -5,7 +5,7 @@
 
 2026-12-14 · 覆盖 00–07 章 · 代码阅读基准 2a36bcbd
 
-## 01　实机对话
+## 第 01 章的实机对话
 
 | 检查项 | 观察结果 |
 | --- | --- |
@@ -18,7 +18,7 @@
 
 本次复用已有服务，保留了原进程。没有重新安装、下载、冷启动或停服。尚未测量下载临时空间峰值、最低内存和显存要求。这次记录只覆盖 Windows 已启动的本机服务，不能推断 CUDA、macOS Metal 或 Linux 后端的实测表现。安装包与源码阅读版本不同，不能用下面的源码推演认定这次回答具体调用了哪些专家。
 
-## 04　源码与离线练习
+## 第 04 章的源码与离线练习
 
 以仓库提交 `2a36bcbd` 的 [CPU 测试](https://github.com/wici-ai/inferssd/blob/2a36bcbd5d85719d38118ddf6c24ed4d534b6794/engine/tests/ssd/test-ssd-cpu-sink.cpp) 为核对依据。两槽前四轮对应 policy_cold、policy_miss_before_later_hit_protected、policy_all_residents_protected_duplicate_hit 和 policy_layer_skip_retains_entries。三槽与追加探测是教学扩展。
 

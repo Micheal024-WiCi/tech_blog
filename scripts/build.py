@@ -85,6 +85,9 @@ def block(m):
     return '<div class="code"><div class="bar">'+{'text':'TEXT','powershell':'PowerShell','python':'Python','console':'CLI','sh':'Shell'}.get(kind,kind)+'<button>复制</button></div><pre><code>'+m[2]+'</code></pre></div>'
 def page(f,id,title,subtitle,kicker):
     raw=(d/f).read_text('utf8').split('\n# ',1)[1].split('\n',1)[1].strip()
+    if id=='home':
+        # The reader presents the Markdown introduction as three linked steps.
+        raw=raw.split('<!-- explore -->',1)[1]
     if id.startswith('c0'):raw=raw.rsplit('\n[',1)[0]
     s=structure(raw, id, md) if id.startswith('c0') else md.render(raw)
     for widget in ('routes', 'overlap', 'placement', 'first-read'):
@@ -123,17 +126,14 @@ def page(f,id,title,subtitle,kicker):
               <button class="primary" id="save">下载已填报告 ↓</button>
             </details><section class="task">''')
         s+=chapter_links(int(id[1:]))+'</section>'
-    if id.startswith('c0'):
-        s=s.replace('class="manual-start" id="'+id+'-manual"></div><p>',
-                    'class="manual-start" id="'+id+'-manual"></div><p class="intro">',1)
-    else:
+    if not id.startswith('c0'):
         s=s.replace('<p>','<p class="intro">',1)
     order=['home']+list(ids.values())[:8]+['check','contribute']
     titles=['课程首页']+[f'{i:02}　'+row[1] for i,row in enumerate(chapters)]+['验证记录','如何贡献教程']
     if id == 'compare':
         order.insert(1, id)
         titles.insert(1, '八章内核对照索引')
-    if id in guides:
+    if id in guides or id == 'home':
         order=['home', *guides, 'c00']
         titles=[titles[0], *(row[1] for row in guides.values()), titles[1]]
     pos=order.index(id)
@@ -142,25 +142,27 @@ def page(f,id,title,subtitle,kicker):
     foot+=f'<a href="#{order[nxt]}">{titles[nxt]} →</a>'
     hero = f'<div class="hero"><small>{kicker}</small><h1>{title}</h1><p>{subtitle}</p></div>'
     if id == 'home':
-        hero += '''<div class="guide-shortcuts">
-          <a href="#quickstart">快速开始 →</a>
+        hero = (theme/'welcome.html').read_text('utf8').replace('HOME_TITLE',title)
+        topics = '''<div class="guide-shortcuts">
+          <a href="#usage">使用 InferSSD</a>
+          <a href="#agents">接入 Agent</a>
           <a href="#api">调用本地 API</a>
           <a href="#media">图片与视频</a>
           <a href="#features">内核功能</a>
           <a href="#reference">命令速查</a>
         </div>'''
-        hero += entrances()
-        hero += '''<form id="start-search" role="search">
-  <input type="search" aria-label="输入关键词" placeholder="搜索章节、命令或 Agent" autocomplete="off">
+        search = '''<form id="start-search" role="search">
+  <input type="search" aria-label="输入关键词" placeholder="搜索教程" autocomplete="off">
   <div class="suggestions">
     <button type="button">GGUF</button>
     <button type="button">Claude Code</button>
     <button type="button">PR</button>
-    <button class="submit" aria-label="搜索教程"><svg class="icon" aria-hidden="true"><use href="#forward"/></svg></button>
+    <button type="submit" class="submit" aria-label="搜索教程"><svg class="icon" aria-hidden="true"><use href="#forward"/></svg></button>
   </div>
 </form>'''
+        s=s.replace('<!-- topics -->', search + topics + entrances())
     return f'<article id="{id}" hidden>{hero}{s}<div class="bottom">{foot}</div></article>'
-pages=page('index.md','home','InferSSD 贡献者教程','模型比内存大，InferSSD 怎么让它在你的电脑上跑起来？','学习路线　/　00 — 07')
+pages=page('index.md','home','InferSSD 贡献者教程','','')
 pages+=page('compare.md','compare','八章内核对照索引','llama.cpp × InferSSD','00 — 07')
 side=''
 for i,(f,title,sub,kind) in enumerate(chapters):

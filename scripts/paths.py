@@ -109,13 +109,13 @@ def structure(raw, slug, md):
         <a href="#{slug}-pr">进阶 PR 作业 ↓</a>
       </div>
     </div>'''
-    return quick + f'<div class="manual-start" id="{slug}-manual"></div>' + md.render(manual)
+    return quick + md.render(manual).replace('<p>', f'<p class="intro manual-start" id="{slug}-manual">', 1)
 
 
 def entrances():
     return '''<div class="entrance">
-      <a href="#c00-start"><strong>零基础体验 →</strong><span>用四张纸模拟缓存。只需浏览器，跟着八道小实验写出第一份文档建议。</span></a>
-      <a href="#c00-source"><strong>源码研究 →</strong><span>从已合并的 PR 追到真实函数。用 Python 抓住一字节的误差，无需显卡。</span></a>
-      <a class="entry-compare" href="#compare"><strong>八章内核对照索引</strong><span>从模型能否运行到如何验证优化。任选一个问题，直接进入对应章节的实验和源码。</span></a>
-      <button type="button" data-coach aria-haspopup="dialog"><strong>用 AI 陪我学</strong><span>从当前进度开始。先读首问，再用 WiCi Infer 获取提示，也可选章或安装 Skill。</span></button>
+      <a href="#c00-start"><strong>零基础体验 →</strong> <span>用四张纸模拟缓存，无需下载模型。</span></a>
+      <a href="#c00-source"><strong>源码研究 →</strong> <span>用 Python 找到一字节的估算误差。</span></a>
+      <a class="entry-compare" href="#compare"><strong>八章内核对照索引</strong> <span>对照 llama.cpp，了解 InferSSD 的优化。</span></a>
+      <button type="button" data-coach aria-haspopup="dialog"><strong>用 AI 陪我学</strong><span>用 WiCi Infer 获取本机提示，或安装学习 Skill。</span></button>
     </div>'''

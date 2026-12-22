@@ -3,19 +3,17 @@
 
 InferSSD 在 llama.cpp 的基础上，让部分专家权重留在 SSD 上。运行混合专家模型时，每一步只用到其中一部分。这样，即使模型文件比内存大，也有机会在本机运行。
 
-## 先选一个能马上完成的目标
+## 先看一次模型读取
 
-没有模型也能开始。拿四张纸模拟专家，再用两槽和三槽重放同一组请求。试着找出多一个位置究竟在哪一轮省了读取。
+点下面的「② 请求 3、1」，看看哪些专家需要从 SSD 读取，哪些可以从内存直接取用。
 
 <!-- first-read-demo -->
 
-[四张纸实验](../chapters/00-readiness.md#c00-start) · [缓存推演](../chapters/04-cache-miss.md#c04-start)
-
-## 想先聊一句
+## 让本地模型回复第一条消息
 
 macOS 和 Windows 用户可以安装 WiCi Infer，选择并下载一个适合设备的模型，加载后打开 Local Assistant。Linux 用户或需要 API 的读者可以直接走命令行路线。
 
-[WiCi Infer](https://wici.ai/wici-infer) · [Local Assistant](../agents/local-assistant.md) · [安装与首次启动](install.md)
+[命令行安装与首次启动 →](install.md) [桌面端使用指南 →](../agents/local-assistant.md)
 
 只想试通命令行时，可在安装页选约 105 MB 的 SmolLM2，按那里的英文测试句验证。下方加法题使用课程模型 Qwen4。
 
@@ -23,6 +21,8 @@ macOS 和 Windows 用户可以安装 WiCi Infer，选择并下载一个适合设
 只回答数字，2 加 3 等于几？
 ```
 看到 5 后，在引擎日志里核对这次请求的时间和模型。答案正确只能验证对话，日志才能帮你确认是哪台服务接到了请求。
+
+收到回复后，去[自由选学](../index.md#home-1)。暂时不方便下载模型，也可以直接做[四张纸实验](../chapters/00-readiness.md#c00-start)或[缓存推演](../chapters/04-cache-miss.md#c04-start)。
 
 ## 想从使用走到贡献
 

@@ -46,10 +46,26 @@ document.addEventListener('keydown', event => {
 
 let page;
 let headings = [];
+// The outline and the tutor must agree even after scrolling away from a deep link.
+function readingHeading(sections) {
+  const dest = document.getElementById(location.hash.slice(1));
+  const rect = dest?.getBoundingClientRect();
+  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+  if (rect && rect.bottom > 65 && (rect.top <= 160 || atEnd)) {
+    const linked = dest.matches('.manual-start') ? sections.find(h => h.id === page.id + '-1')
+      : sections.find(h => h === dest || h.closest('.kernel') === dest);
+    if (linked) return linked;
+  }
+  // The notebook belongs to the active exercise, even with a kernel comparison
+  // between them. Focusing a note on a phone can scroll the exercise off screen.
+  const journal = page.querySelector('.journal')?.getBoundingClientRect();
+  if (journal && journal.top < innerHeight / 2 && journal.bottom > 65) return null;
+  return sections.filter(h => (h.closest('.task') || h).getBoundingClientRect().top <= 115).pop();
+}
 function update() {
   const distance = document.documentElement.scrollHeight - innerHeight;
   q('#progress').style.width = 100 * scrollY / Math.max(1, distance) + '%';
-  const current = headings.filter(h => (h.closest('.task') || h).getBoundingClientRect().top <= 115).pop()
+  const current = page && readingHeading(headings)
     || (page?.querySelector('.lesson') ? page : headings[0]);
   for (const a of contents.querySelectorAll('a')) {
     a.classList.toggle('here', current?.id === a.hash.slice(1));
@@ -160,8 +176,12 @@ document.addEventListener('click', e => {
   const anchor = e.target.closest('a[href^="#"]');
   if (!anchor || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
   closeNav();
-  if (anchor.hash === location.hash) {
+  // Switch articles before a reload can save the scrolled home page's position
+  // against the new URL. Keep native jumps within the home page itself.
+  const fromHome = anchor.closest('#home') && !q('#home').contains(document.getElementById(anchor.hash.slice(1)));
+  if (anchor.hash === location.hash || fromHome) {
     e.preventDefault();
+    if (anchor.hash !== location.hash) history.pushState(null, '', anchor.hash);
     show();
   }
 });
@@ -406,12 +426,9 @@ function buildOverview() {
   });
   const sectionTitle = document.createElement('div');
   sectionTitle.className = 'section-title';
-  const resume = document.createElement('a');
-  resume.id = 'resume';
-  sectionTitle.append(heading,resume);
+  sectionTitle.append(heading);
   chapters.append(sectionTitle,rows);
-  source.remove();
-  q('#start-search').after(chapters);
+  source.replaceWith(chapters);
 
   const apps = document.createElement('section');
   apps.className = 'dashboard';

@@ -44,3 +44,5 @@ http://127.0.0.1:8080/v1
 章节里的「用 AI 陪我学」与顶栏使用同一面板。点「选章与补充进度」可换路线或补充脱敏进度，手填内容只用于自己复制的任务。也可直接选「安装学习 Skill」。
 
 [试读第 04 章](../chapters/04-cache-miss.md#c04-source) · [学习 Skill](https://github.com/Micheal024-WiCi/tech_blog/tree/main/skills/learn-inferssd)
+
+[回到首页，自由选学 →](../index.md#home-1)

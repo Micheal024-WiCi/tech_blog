@@ -154,6 +154,12 @@ def translate_reader(document, translate, lang):
 
 def prepare(source):
     doc = html.document_fromstring(source, parser=html.HTMLParser(huge_tree=True))
+    # A reference should never replace the open exercise or the learner's draft.
+    for a in doc.xpath('//a[starts-with(@href,"https://") or starts-with(@href,"http://")]'):
+        a.set('target', '_blank')
+        a.set('rel', 'noopener noreferrer')
+        if '↗' not in a.text_content():
+            a.set('data-outbound', '')
     put_platform_labels(doc)
     return doc
 

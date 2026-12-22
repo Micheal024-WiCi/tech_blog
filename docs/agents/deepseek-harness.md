@@ -31,7 +31,7 @@ npx @deepseek-ai/dsh web
 
 [启动服务与模型 ID 查询方法](index.md#本地服务准备)
 
-按[模型配置指南](https://github.com/deepseek-ai/deepseek-harness/blob/main/docs/user/guide/providers.md)打开 **Settings → Models → Add model provider → Custom model API**。
+按[模型配置指南](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/providers.md)打开 **Settings → Models → Add model provider → Custom model API**。
 
 | 表单字段 | 填入内容 |
 | --- | --- |
