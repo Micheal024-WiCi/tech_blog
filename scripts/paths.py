@@ -60,7 +60,6 @@ def structure(raw, slug, md):
     if number == 7:
         draft = '''<div class="draft">
           <p class="journal-done" hidden>八条笔记已集齐。整理后即可导出草稿，进阶 PR 自检可另行完成。</p>
-          <label>PR 标题<input class="draft-title" autocomplete="off" placeholder="area: summary"></label>
           <label for="draft-repo">改动交到哪里？</label>
           <select id="draft-repo">
             <option value="tutorial">结课作业、教程及示例</option>
@@ -68,8 +67,20 @@ def structure(raw, slug, md):
           </select>
           <p id="draft-guidance" aria-live="polite"></p>
           <a id="draft-template" target="_blank" rel="noopener noreferrer">查看对应 PR 模板 ↗</a>
-          <p>通读笔记，只留下同一个问题的证据。对照目标仓库的模板补充实测和未覆盖项。导出不会提交到 GitHub。</p>
-          <div class="review-notes"></div></div>'''
+          <label>PR 标题<input class="draft-title" autocomplete="off" placeholder="area: summary"></label>
+          <div id="course-draft">
+            <p>通读笔记，只留下同一个问题的证据。对照目标仓库的模板补充实测和未覆盖项。导出不会提交到 GitHub。</p>
+            <div class="review-notes"></div>
+          </div>
+          <div id="engine-draft" hidden>
+            <p>上游草稿单独保存，不带入课堂笔记。只填写已脱敏的真实记录。导出前请补齐标题、复现和查重结果。</p>
+            <label><span>上游版本、系统与后端</span><textarea data-key="environment" rows="2" autocomplete="off"></textarea></label>
+            <label><span>最小复现、预期与实际</span><textarea data-key="reproduction" rows="3" autocomplete="off" required></textarea></label>
+            <label><span>查重结果与相关 Issue 或 PR</span><textarea data-key="duplicates" rows="2" autocomplete="off" required></textarea></label>
+            <label><span>修复范围、复测与未覆盖项</span><textarea data-key="verification" rows="3" autocomplete="off"></textarea></label>
+          </div>
+          <output id="draft-status" aria-live="polite"></output>
+        </div>'''
     quick = f'''<div class="lesson">
       <div class="lesson-tools">
         <nav class="route-tabs" aria-label="学习路线">{tabs}</nav>

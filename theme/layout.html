@@ -149,14 +149,24 @@ COACH_DIALOG
     </div>
   </div>
   <section id="quick-study" hidden>
-    <strong>先想一想</strong>
-    <p id="first-question"></p>
+    <div class="step-heading">
+      <strong>逐步陪学</strong>
+      <span id="step-count"></span>
+      <button type="button" id="step-reset" hidden>重新开始</button>
+    </div>
+    <output id="step-feedback" aria-live="polite"></output>
+    <p id="first-question" aria-live="polite"></p>
+    <div id="step-choices"></div>
+    <a id="step-next" hidden></a>
     <div class="hint-line">
       <button type="button" class="primary" id="ask-hint" aria-describedby="hint-info">获取本机提示</button>
       <button type="button" id="cancel-hint" hidden>停止生成</button>
-      <small id="hint-info">仅点击后查询下方端口的模型，发送预览中的题面，限时 45 秒。</small>
+      <small id="hint-info">选答案由网页核对。点击提示才把预览发给本机模型，限时 45 秒。</small>
     </div>
-    <output id="hint-result" aria-live="polite"></output>
+    <div id="hint-card" hidden>
+      <small id="hint-origin"></small>
+      <output id="hint-result" aria-live="polite"></output>
+    </div>
   </section>
   <textarea id="ai-preview" rows="6" readonly spellcheck="false" aria-label="提问预览"></textarea>
   <div id="local-connect">
@@ -165,7 +175,7 @@ COACH_DIALOG
       <button id="local-blank">打开空白对话 ↗</button>
     </div>
     <p id="local-warning" role="status" hidden></p>
-    <p id="local-notice">确认端口运行的是 InferSSD。完整对话会在本机聊天页立即提问，页面可能显示 llama.cpp，链接可能留在历史记录中。</p>
+    <p id="local-notice">确认端口运行的是 InferSSD。完整对话会在本机聊天页立即提问，可能需数分钟，可点 Stop 停止。页面可能显示 llama.cpp，链接可能留在历史记录中。</p>
   </div>
   <div class="ai-row">
     <button type="button" class="primary" id="local-send" aria-describedby="local-notice">发送到本机完整对话 ↗</button>

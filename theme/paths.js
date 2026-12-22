@@ -6,8 +6,18 @@ const draftTemplate = q('#draft-template');
 const courseRepo = 'COURSE_REPO';
 const engineRepo = 'ENGINE_REPO';
 const repoName = url => url.split('/').slice(-2).join('/');
+const engineFields = all('#engine-draft textarea');
+const draftStatus = q('#draft-status');
+const titleKey = () => keyFor(draftRepo.value === 'engine' ? 'engine-title' : 'title');
+const engineKey = input => keyFor('engine-' + input.dataset.key);
 function updateDraftTarget() {
   const engine = draftRepo.value === 'engine';
+  q('#engine-draft').hidden = !engine;
+  q('#course-draft').hidden = engine;
+  draftTitle.value = recall(titleKey());
+  for (const input of engineFields) input.value = recall(engineKey(input));
+  draftStatus.textContent = '';
+  checkDraft();
   draftTemplate.href = engine
     ? engineRepo + '/blob/main/.github/pull_request_template.md'
     : courseRepo + '/blob/main/.github/PULL_REQUEST_TEMPLATE.md';
@@ -15,9 +25,19 @@ function updateDraftTarget() {
     (engine ? '先在最新上游复现并查重。只保留真实问题的证据，移除课堂模拟和私人信息。'
             : '结课作业请标明章节和希望得到的反馈。提交前核对教程首页的 GitHub 地址。');
 }
+function checkDraft() {
+  q('.export').disabled = draftRepo.value === 'engine' &&
+    [draftTitle, ...engineFields.filter(input => input.required)].some(input => !input.value.trim());
+}
+for (const input of [draftTitle, ...engineFields]) {
+  input.oninput = () => {
+    remember(input === draftTitle ? titleKey() : engineKey(input), input.value, q('.draft'));
+    checkDraft();
+  };
+}
 draftRepo.onchange = () => {
-  remember(keyFor('repo'), draftRepo.value, finalJournal);
   updateDraftTarget();
+  remember(keyFor('repo'), draftRepo.value, q('.draft'));
 };
 const memory = new Map();
 function recall(key) {
@@ -28,11 +48,42 @@ function remember(key, value, journal) {
   memory.set(key,value);
   let status = '已保存到本机';
   try { localStorage.setItem(key,value); } catch { status = '浏览器无法保存，请在离开前导出。'; }
-  if (journal) journal.querySelector('output').textContent = status;
+  if (journal) journal.querySelector(':scope > output').textContent = status;
 }
 
 let route = recall('infer-path') === 'source' ? 'source' : 'start';
 const keyFor = index => 'infer-notes-v1-' + route + '-' + index;
+const report = q('.sheet textarea');
+const reportStatus = q('#report-status');
+const reportKey = () => 'infer-report-v1-' + current + '-' + route;
+const unsavedReports = new Set();
+function restoreReport() {
+  const key = reportKey();
+  // An intentionally empty report is different from a first visit.
+  let value = memory.get(key);
+  try { value ??= localStorage.getItem(key); } catch {}
+  report.value = value ?? report.defaultValue;
+  reportStatus.textContent = unsavedReports.has(key) ? '浏览器无法保存，请在离开前导出。'
+    : value == null ? '' : '已恢复此浏览器中的报告草稿。';
+}
+report.oninput = () => {
+  const key = reportKey();
+  memory.set(key, report.value);
+  try {
+    localStorage.setItem(key, report.value);
+    unsavedReports.delete(key);
+    reportStatus.textContent = '草稿已暂存到此浏览器。';
+  } catch {
+    unsavedReports.add(key);
+    reportStatus.textContent = '浏览器无法保存，请在离开前导出。';
+  }
+};
+addEventListener('beforeunload', event => {
+  if (unsavedReports.size) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+});
 const headingFor = journal => journal.querySelector('.field-name').textContent;
 const fields = [];
 function refreshNotebook() {
@@ -76,7 +127,6 @@ function addField(input, index, journal) {
 }
 
 const finalJournal = journals[journals.length - 1];
-addField(draftTitle, 'title', finalJournal);
 journals.forEach((journal, index) => {
   const label = journal.querySelector('.field-name').closest('label');
   addField(label.querySelector('textarea'), index, journal);
@@ -106,13 +156,12 @@ function choosePath(name) {
   }
   for (const {input,index} of fields) {
     input.value = recall(keyFor(index));
-    if (index !== 'title') {
-      input.placeholder = journals[index].querySelector('[data-prompt="' + route + '"] .example').textContent;
-    }
+    input.placeholder = journals[index].querySelector('[data-prompt="' + route + '"] .example').textContent;
   }
   page.querySelector('.journal output').textContent = '';
   draftRepo.value = recall(keyFor('repo')) === 'engine' ? 'engine' : 'tutorial';
   updateDraftTarget();
+  if (page.id === 'c07') restoreReport();
 }
 
 const retryQuestions = [
@@ -151,14 +200,22 @@ simulator.before(backToLab);
 q('#c04-start .predict').previousElementSibling.before(simulator);
 
 q('.export').onclick = () => {
-  const note = i => recall(keyFor(i)).trim() || '待补充';
+  const engine = draftRepo.value === 'engine';
   const label = finalJournal.closest('article').querySelector('[aria-current="true"]').textContent;
-  const sections = ['# ' + note('title'), 'InferSSD · ' + label, '本地草稿，请先查重和脱敏。'];
-  journals.forEach((journal,i) => sections.push('## ' + headingFor(journal), note(i)));
-  sections.push(draftRepo.selectedOptions[0].text, q('#draft-guidance').textContent, draftTemplate.href);
+  const sections = ['# ' + (draftTitle.value.trim() || '待补充'),
+    q('#draft-guidance').textContent, '本地草稿，请先查重和脱敏。'];
+  if (engine) {
+    for (const input of engineFields) {
+      sections.push('## ' + input.closest('label').querySelector('span').textContent, input.value.trim() || '待补充');
+    }
+  } else {
+    sections.push('InferSSD · ' + label);
+    journals.forEach((journal,i) => sections.push('## ' + headingFor(journal), recall(keyFor(i)).trim() || '待补充'));
+  }
+  sections.push(draftTemplate.href);
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([sections.join('\n\n') + '\n'],{type:'text/markdown;charset=utf-8'}));
-  link.download = 'InferSSD-' + route + '-draft.md';
+  link.download = 'InferSSD-' + (engine ? 'engine' : 'course') + '-' + route + '-draft.md';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 };

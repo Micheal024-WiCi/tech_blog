@@ -347,6 +347,8 @@ main details[open] > summary {border-bottom: 1px solid var(--line); margin-botto
 .numbers {font-variant-numeric: tabular-nums; color: var(--subtle)}
 .sheet textarea {resize: vertical; height: 350px}
 .sheet .primary {margin: 8px 0 18px}
+#report-status {display:block; font-size:13px; color:var(--link)}
+.export:disabled, #ask-hint:disabled {opacity:.55;cursor:not-allowed}
 
 /* Search results */
 #search {width: min(640px, 94vw); max-width: none; padding: 0; border: 0; margin: 11vh auto auto; color: inherit; border-radius: 14px; box-shadow: 0 18px 60px #10102630}
@@ -708,12 +710,26 @@ body:has(#coach[open]) {overflow:hidden}
 #handoff textarea {font-size:13px; line-height:1.5}
 #quick-study {padding:12px 14px;border-radius:12px;background:var(--lilac);margin-top:12px}
 #quick-study strong {font-size:12px;color:var(--link)}
+.step-heading, #step-choices {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.step-heading {font-size:12px;color:var(--subtle);font-variant-numeric:tabular-nums}
+#step-reset {margin-inline-start:auto;color:var(--link);font-size:12px}
+#step-choices button, #step-next {border-radius:8px;padding:7px 10px;color:var(--link);background:white;border:1px solid #d8d5e9;font-size:13px;line-height:1.5;text-align:start}
+#step-choices button:hover, #step-choices button:focus-visible {border-color:var(--link)}
+#step-choices button[aria-pressed=true] {border-color:#ad6122;color:#834311;background:#fff6e8}
+#step-choices button.chosen {border-color:var(--link);color:var(--link);background:white}
+#handoff #first-question {font-weight:600;color:var(--ink);margin:8px 0}
+#step-feedback:not(:empty) {display:block;color:var(--green);font-size:13px;margin-top:8px}
+#step-feedback.retry {color:#834311}
+#step-next {display:inline-block;margin-top:6px}
+#step-choices:not(:empty) {margin-bottom:12px}
 #handoff #first-question {font-size:14px;color:var(--ink);margin:3px 0 10px}
 .hint-line {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .hint-line small {flex:1 1 160px;font-size:12px;color:var(--subtle)}
 .hint-line button {font-size:13px;border-radius:8px;padding:7px 12px}
 #cancel-hint {color:var(--link);background:white}
-#hint-result:not(:empty) {display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:white;border-radius:8px;padding:10px;margin-top:10px}
+#hint-card {background:white;border-radius:8px;padding:10px;margin-top:10px}
+#hint-origin:not(:empty) {display:block;font-weight:600;color:var(--link);margin-bottom:3px}
+#hint-result {display:block;white-space:pre-wrap;overflow-wrap:anywhere}
 #quick-study:not([hidden]) ~ #ai-preview {height:82px}
 #quick-study:not([hidden]) ~ .ai-row #local-send {background:var(--lilac);color:var(--link)}
 @media (max-width:545px) {

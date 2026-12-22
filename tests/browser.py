@@ -65,7 +65,7 @@ def check_paths(page, base):
                 expect(quiz).to_have_class(re.compile('correct'))
                 expect(path.locator('details').first).to_have_attribute('open','')
             journal = page.locator(slug + '-journal')
-            entry = journal.locator('textarea').last
+            entry = journal.locator('label:has(.field-name) textarea')
             expect(entry).to_have_value('')
             assert entry.get_attribute('placeholder')
             entry.fill(f'{route}-note-{i}')
@@ -78,9 +78,6 @@ def check_paths(page, base):
         repo = page.locator('#draft-repo')
         expect(repo).to_have_value('tutorial')
         target = 'Micheal024-WiCi/tech_blog/blob/main/.github/PULL_REQUEST_TEMPLATE.md'
-        if route == 'source':
-            repo.select_option('engine')
-            target = 'wici-ai/inferssd/blob/main/.github/pull_request_template.md'
         page.reload()
         expect(page.locator('#draft-template')).to_have_attribute('href','https://github.com/'+target)
         expect(page.locator('#reading progress')).to_have_attribute('value','8')
@@ -99,6 +96,30 @@ def check_paths(page, base):
         assert target.split('/blob/')[0] in page.locator('#draft-guidance').inner_text()
         assert text.count(route + '-note-') == 7 and text.count('-note-') == 7
         assert notes.first.get_attribute('placeholder') not in text
+        assert download.value.suggested_filename == f'InferSSD-course-{route}-draft.md'
+        repo.select_option('engine')
+        expect(page.locator('.draft-title')).to_have_value('')
+        expect(page.locator('.review-notes')).to_be_hidden()
+        expect(page.locator('.export')).to_be_disabled()
+        page.locator('.draft-title').fill('scripts: reproduce ' + route)
+        page.locator('[data-key=reproduction]').fill('engine-only-' + route)
+        expect(page.locator('.export')).to_be_disabled()
+        page.locator('[data-key=duplicates]').fill('checked tickets')
+        page.reload()
+        expect(repo).to_have_value('engine')
+        expect(page.locator('#draft-template')).to_have_attribute('href',
+            'https://github.com/wici-ai/inferssd/blob/main/.github/pull_request_template.md')
+        with page.expect_download() as download:
+            page.locator('.export').click()
+        assert download.value.suggested_filename == f'InferSSD-engine-{route}-draft.md'
+        upstream = download.value.path().read_text(encoding='utf-8')
+        assert upstream.startswith('# scripts: reproduce ' + route) and 'engine-only-' + route in upstream
+        assert 'checked tickets' in upstream and 'wici-ai/inferssd' in upstream
+        assert all(s not in upstream for s in ('revised', 'test '+route, '-note-', 'tech_blog'))
+        repo.select_option('tutorial')
+        expect(page.locator('.draft-title')).to_have_value('docs: test ' + route)
+        expect(notes.nth(1)).to_have_value('revised')
+        expect(page.locator('#notebook b')).to_have_text('8 / 8')
         page.locator('#c07-journal a[href="#contribute-4"]').click()
         expect(page.locator('#contribute-4')).to_be_in_viewport()
     page.goto(base+'#c00-start')
@@ -406,6 +427,48 @@ def check_first_visit(browser, root):
     expect(page.locator('#ai-preview')).to_have_value(re.compile('先让我比较 C 轮'))
     ask.click()
     expect(result).to_contain_text('分别写下 C 轮')
+    page.evaluate("window.stall = false; window.faster = false; window.answer = '最后要用的专家能提前换走吗？'")
+    choices = page.locator('#step-choices button')
+    before = page.evaluate('window.calls.length')
+    choices.first.click()
+    expect(page.locator('#step-feedback')).to_contain_text('最后一个请求')
+    assert page.evaluate('window.calls.length') == before
+    ask.click()
+    expect(result).to_have_text('最后要用的专家能提前换走吗？')
+    prompt = json.loads(page.evaluate('window.calls.at(-1)[1]'))['messages'][0]['content']
+    assert '我想用 4 换掉 1' in prompt and 'private-note' not in prompt
+    assert 'PR' not in prompt and len(prompt) < 120
+    page.evaluate("window.answer = 'KV cache 里存着哪些 token？'")
+    ask.click()
+    expect(result).to_contain_text('教材提示')
+    expect(result).not_to_contain_text('KV cache')
+    assert prompt == page.locator('#ai-preview').input_value()
+    for index in (1, 2, 0, 1, 2, 0):
+        choices.nth(index).click()
+    expect(page.locator('#step-next')).to_have_attribute('href','#c04-journal')
+    page.locator('#step-reset').click()
+    expect(page.locator('#step-count')).to_have_text('1 / 6')
+    page.locator('#ai-scope').select_option('c04-pr')
+    choices.first.click()
+    page.evaluate("window.answer = '先保护最近访问的专家还是更早访问的专家？'")
+    ask.click()
+    expect(result).to_contain_text('教材提示')
+    expect(result).not_to_contain_text('最近访问')
+    page.evaluate("window.answer = '本轮稍后还会用到哪位旧专家？'")
+    ask.click()
+    expect(result).to_have_text('本轮稍后还会用到哪位旧专家？')
+    expect(page.locator('#hint-origin')).to_have_text('本机模型提示')
+    for index in (1, 0, 1):
+        choices.nth(index).click()
+    expect(page.locator('#step-next')).to_have_attribute('href','#c04-pr')
+    page.locator('[data-intent=contribute]').click()
+    choices.last.click()
+    expect(page.locator('#step-feedback')).to_contain_text('避免重复提交')
+    expect(page.locator('#ai-preview')).to_have_value(re.compile('确认你安装的版本包含修复'))
+    expect(ask).to_be_visible()
+    page.locator('#ai-external').click()
+    expect(page.locator('#quick-study')).to_be_hidden()
+    expect(page.locator('#ai-preview')).not_to_have_value(re.compile('确认你安装的版本包含修复'))
     page.keyboard.press('Escape')
     page.goto(base + '#c07-2')
     for name in ('InferSSD-exercises.zip','cache_walk.py','timing-example.csv'):
@@ -657,6 +720,9 @@ def check_beginner(browser, root):
         page.goto(root+lang+'/#home')
         page.locator('#find').click()
         search = page.locator('#keyword')
+        for pasted in ('The system cannot find the path specified.', '系统找不到指定的路径。', '找不到指定路径'):
+            search.fill(pasted)
+            expect(page.locator('#found a').first).to_have_attribute('href','#troubleshooting-1')
         search.fill(question)
         expect(page.locator('#found a').first).to_have_attribute('href','#c00-2')
         assert not page.locator('#found a').first.inner_text().startswith('02')
@@ -829,6 +895,37 @@ def check(browser, base):
     print('Refresh, Agent settings, search, navigation, exercise progress and mobile checks passed')
 
 
+def check_reports(browser, root):
+    page = browser.new_page(viewport={'width': 360, 'height': 730})
+    report = page.locator('.sheet textarea')
+    summary = page.locator('.sheet summary')
+    for lang in ('zh-CN', 'en', 'ja', 'fr', 'ko'):
+        for route in ('start', 'source'):
+            page.goto(root + lang + '/#c07-' + route)
+            if not report.is_visible():
+                summary.click()
+            assert 'report-marker' not in report.input_value()
+            value = 'report-marker ' + lang + ' ' + route + '\n# 记录'
+            report.fill(value)
+            page.reload()
+            summary.click()
+            expect(report).to_have_value(value)
+            with page.expect_download() as download:
+                page.locator('#save').click()
+            assert download.value.path().read_text(encoding='utf-8') == value
+            assert download.value.suggested_filename == f'InferSSD-report-{lang}-{route}.md'
+    page.goto(root + 'zh-CN/#c07-start')
+    summary.click()
+    page.evaluate("() => { Storage.prototype.setItem = () => { throw new Error('quota') } }")
+    report.fill('new report')
+    expect(page.locator('#report-status')).to_contain_text('无法保存')
+    page.goto(root + 'zh-CN/#c00')
+    page.goto(root + 'zh-CN/#c07')
+    expect(report).to_have_value('new report')
+    page.close()
+    print('Report reload, download, storage failure, language and track isolation OK')
+
+
 with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as driver:
     Thread(target=server.serve_forever,daemon=True).start()
     browser=driver.chromium.launch()
@@ -838,6 +935,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
         check_early_click(browser, base, server)
         check_contribution_guide(browser, base)
         check_first_visit(browser, base)
+        check_reports(browser, base)
         check_beginner(browser, base)
         check_media(browser, base)
         check_local_study(browser, base)

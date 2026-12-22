@@ -11,7 +11,7 @@
 
 **Windows · PowerShell**
 
-看到 Installed 却找不到命令或路径，请先执行下方整段。只修改当前窗口。自定义安装时核对第一行的安装目录。
+看到 Installed 后出现 “The system cannot find the path specified.” 或“系统找不到指定的路径”，先检查含中文的安装路径。执行下方整段可在当前窗口直接调用内核。新开窗口需要再执行一次。自定义安装时核对第一行的安装目录。
 
 ```powershell
 $root = if ($env:INFERSSD_HOME) { $env:INFERSSD_HOME } else { Join-Path $env:LOCALAPPDATA 'inferssd' }

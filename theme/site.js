@@ -167,8 +167,8 @@ document.addEventListener('click', e => {
 });
 q('#save').onclick = () => {
   const file = document.createElement('a');
-  file.href = URL.createObjectURL(new Blob([q('.sheet textarea').value], {type:'text/markdown;charset=utf-8'}));
-  file.download = 'InferSSD-report.md';
+  file.href = URL.createObjectURL(new Blob([report.value], {type:'text/markdown;charset=utf-8'}));
+  file.download = 'InferSSD-report-' + current + '-' + route + '.md';
   file.click();
   setTimeout(() => URL.revokeObjectURL(file.href), 5000);
 };
@@ -273,9 +273,21 @@ function suggestSearch(term) {
     results.append(link);
   }
 }
+// A pasted terminal line may include a prompt, a prefix and punctuation.
+const windowsPathError = /(?:the system )?(?:can(?:not|\x27t)|could not) find the path specified|找不到指定的?路径|中文路径|指定されたパスが見つかりません|chemin d[\x27’]accès spécifié est introuvable|지정된 경로를 찾을 수 없/i;
 function search(){
  const term=keyword.value.trim().toLowerCase();
  results.replaceChildren();
+ if (windowsPathError.test(term.replace(/\s+/g, ' '))) {
+   const fix = document.createElement('a');
+   fix.href = '#troubleshooting-1';
+   fix.textContent = 'Windows 找不到命令或路径';
+   const detail = document.createElement('small');
+   detail.textContent = 'The system cannot find the path specified. · PowerShell';
+   fix.append(detail);
+   fix.onclick = () => searchBox.close();
+   results.append(fix);
+ }
  const hits=[];
  for(const article of all('main article')){
    const title=article.querySelector('h1').textContent;
@@ -321,7 +333,7 @@ function search(){
  // A passing mention of low memory in a client error table shouldn't
  // obscure the capacity check for someone asking about their hardware.
  const lowMemory = /内存不够|内存不足|显存不足|not enough memory|out of memory|manque de mémoire|メモリが足りない|메모리가 부족/.test(term);
- if(!hits.length || (lowMemory && !hits.some(hit => hit.score > 1))) suggestSearch(term);
+ if(!results.childElementCount && (!hits.length || (lowMemory && !hits.some(hit => hit.score > 1)))) suggestSearch(term);
  hits.sort((a,b)=>b.score-a.score).forEach(hit=>results.append(hit.a));
  results.scrollTop=0;
 }

@@ -115,7 +115,13 @@ def page(f,id,title,subtitle,kicker):
     if id.startswith('c0'):
         if id=='c07':
             report=html.escape((examples/'report.md').read_text('utf8').split('\n',1)[1])
-            s=s.replace('<section class="task">','<details class="sheet"><summary>在线填写实验报告 · 保存到本机</summary><p>编辑后下载 Markdown 文件。刷新页面前请先保存。</p><textarea aria-label="实验报告内容">'+report+'</textarea><button class="primary" id="save">下载已填报告 ↓</button></details><section class="task">')
+            s=s.replace('<section class="task">',f'''<details class="sheet">
+              <summary>在线填写实验报告</summary>
+              <p>草稿按语言和学习路线保存在此浏览器。清除浏览器数据会删除草稿，请下载 Markdown 备份。</p>
+              <textarea aria-label="实验报告内容" autocomplete="off">{report}</textarea>
+              <output id="report-status" aria-live="polite"></output>
+              <button class="primary" id="save">下载已填报告 ↓</button>
+            </details><section class="task">''')
         s+=chapter_links(int(id[1:]))+'</section>'
     if id.startswith('c0'):
         s=s.replace('class="manual-start" id="'+id+'-manual"></div><p>',

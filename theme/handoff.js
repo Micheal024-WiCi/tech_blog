@@ -58,6 +58,166 @@ const firstQuestions = [
   ['怎样让另一位读者复现这条失效链接？', '三层用例能暴露四层用例漏掉的什么问题？']
 ];
 
+// Feedback is checked in the reader. Model hints use the current public
+// question and its teaching rule, never an answer, journal or transcript.
+const cacheSteps = [
+  {
+    question: 'C 轮从 1、3 开始，依次要用 3、3、4、1。两槽最后留下谁？',
+    choices: ['3, 4', '1, 3', '1, 4'], correct: 1,
+    cue: '两槽原有 1 和 3，本轮需要 3、3、4、1。我想用 4 换掉 1。请追问换走前要检查本轮最后还需要谁。',
+    rule: '先保护本轮会用到的所有已有专家，即使它最后才被访问。',
+    retry: '再看本轮最后一个请求。它在轮开始时就在缓存里，轮到 4 时能把它换走吗？',
+    alternate: '3 在本轮也要用，能把它换走吗？'
+  },
+  {
+    question: '三槽从 1、2、3 开始。C 轮结束后留下谁？',
+    cue: '三槽原有 1、2、3，本轮需要 3、3、4、1。请问我哪个原有专家在本轮没有被请求，可以让位。',
+    choices: ['1, 2, 3', '2, 3, 4', '1, 3, 4'], correct: 2,
+    rule: '本轮用不到的旧成员可以让位给新专家。',
+    retry: '对照 C 轮请求，哪个旧成员一次也没用到？'
+  },
+  {
+    question: 'C 轮第一次取 4，两槽和三槽各发几次读取请求？',
+    cue: '两种容量都第一次请求专家 4。请只问我在读取前是否已经缓存了它。',
+    choices: ['3 / 3', '3 / 0', '0 / 0'], correct: 0,
+    rule: '未命中要读三组权重，能否留下是下一件事。',
+    retry: '取 4 之前，哪一组已经有它了？'
+  },
+  {
+    question: 'D 轮只用 1、3。两槽和三槽各读几次？',
+    cue: 'D 轮只请求专家 1 和专家 3。请用一句话问我它们在两槽缓存和三槽缓存里是否都还在。',
+    choices: ['3 / 0', '0 / 0', '3 / 3'], correct: 1,
+    rule: '已有的专家可以直接复用。',
+    retry: 'D 轮需要的成员，哪一个在 C 轮后不在缓存里？'
+  },
+  {
+    question: '再单独探测 4。两槽和三槽各读几次？',
+    cue: '再次探测专家 4。请问我哪一组在 C 轮后保留了它。',
+    choices: ['0 / 3', '3 / 3', '3 / 0'], correct: 2,
+    rule: '再次访问时才看得出之前是否留下了 4。',
+    retry: '回想 C 轮结束时，哪组把 4 留到了现在？'
+  },
+  {
+    question: '这次推演能支持哪条结论？',
+    cue: '我想根据模拟的读取次数推断解码变快。请追问我有没有实际测过生成相同文本所用的时间。',
+    measurement: true,
+    choices: ['再次访问 4 时少读三次', '解码一定更快'], correct: 0,
+    rule: '模拟读取次数不能代替真机解码计时。',
+    retry: '这次记录的是请求数，还是生成同样多文字所用的时间？'
+  }
+];
+const patchSteps = [
+  {
+    question: 'B 轮从 1、2 开始，请求 3、1。先保护哪位旧成员？',
+    cue: 'B 轮的缓存规则是先保护本轮还会用到的旧专家。请只问我本轮稍后还会用到哪位旧专家，不写编号。',
+    choices: ['2', '1'], correct: 1,
+    rule: '先检查整轮请求，再考虑换出谁。',
+    retry: '后一个请求会用到哪位旧成员？'
+  },
+  {
+    question: 'B 轮结束时，两槽和三槽分别留下谁？',
+    cue: 'B 轮中请求新专家时还有空槽。请问我是否有必要淘汰旧成员。',
+    choices: ['1, 3 / 1, 2, 3', '1, 3 / 1, 3', '2, 3 / 1, 2, 3'], correct: 0,
+    rule: '有空位时，加入新成员无须换出旧成员。',
+    retry: '先检查受保护的成员还在不在，再数三槽原来有几个空位。'
+  },
+  {
+    question: '计数正确却留下了错误的成员，应该再检查什么？',
+    cue: '计数测试已经通过。请问我两组计数相同时还要比较什么。',
+    choices: ['再数一次命中', '对比实际成员与预期成员'], correct: 1,
+    rule: '计数相同，成员仍可能不同。',
+    retry: '两个不同的成员列表能有相同的命中次数吗？'
+  }
+];
+const prCases = [
+  ['结课作业', '把改动和验证记录交给教程仓库，说明希望评审哪一点。', '我准备提交结课作业。如何说明本次改动和验证结果？'],
+  ['真实故障', '先在最新上游复现，再查重。请勿粘贴密钥或私人路径。', '我遇到了真实故障。怎样用最少的步骤复现？'],
+  ['已有修复', '先确认版本包含补丁，再复测原步骤，避免重复提交。', '先确认修复是否已发布。如何确认你安装的版本包含修复？']
+];
+const stepChoices = q('#step-choices');
+const stepFeedback = q('#step-feedback');
+const stepNext = q('#step-next');
+const stepReset = q('#step-reset');
+let steps, stepIndex, stepPrompt, practiceTask;
+
+function renderStep(feedback = '', wrong = -1) {
+  resetHint();
+  stepChoices.replaceChildren();
+  stepFeedback.textContent = feedback;
+  stepFeedback.classList.toggle('retry', wrong >= 0);
+  stepNext.hidden = true;
+  const question = q('#first-question');
+  const progress = q('#step-count');
+  const step = steps?.[stepIndex];
+  const complete = steps && !step;
+  q('.hint-line').hidden = Boolean(complete);
+  stepReset.hidden = !feedback;
+  progress.textContent = steps ? Math.min(stepIndex + 1, steps.length) + ' / ' + steps.length : '';
+  if (complete) {
+    const patch = steps === patchSteps;
+    question.textContent = patch ? '现在给 B 轮加成员检查，模拟一次错误，再移除错误复跑两种容量。'
+      : '把观察写进笔记，再试试 B 轮的成员检查。';
+    stepNext.href = patch ? '#c04-pr' : '#c04-journal';
+    stepNext.textContent = patch ? '回到 B 轮作业 →' : '记录这次观察 →';
+    stepNext.hidden = false;
+    stepPrompt = '';
+  } else if (step) {
+    question.textContent = step.question;
+    // Do not replay the whole lesson on each attempt. A single, concrete
+    // misconception is enough context for the short, non-thinking request.
+    const focus = step.alternate && wrong === 2 ? step.alternate : step.cue || step.retry;
+    stepPrompt = !stepIndex && wrong < 0 ? '' :
+      '在 MoE 专家缓存练习中，只问我一个简短问题。只输出问句，不要解释，不透露答案。' + '\n' + focus;
+    step.choices.forEach((choice, i) => {
+      const button = document.createElement('button');
+      button.textContent = choice;
+      button.setAttribute('aria-pressed', String(i === wrong));
+      button.onclick = () => {
+        if (i === step.correct) {
+          stepIndex++;
+          renderStep('答对了。' + ' ' + step.rule);
+        } else {
+          renderStep(step.alternate && i === 2 ? step.alternate : step.retry, i);
+        }
+        (stepNext.hidden ? stepChoices.children[i === step.correct ? 0 : i] : stepNext).focus({preventScroll:true});
+      };
+      stepChoices.append(button);
+    });
+  } else if (selectedIntent() === 'contribute') {
+    question.textContent = '你想请人评审结课作业，还是在使用时遇到了实际问题？';
+    prCases.forEach(([name, advice, prompt], index) => {
+      const button = document.createElement('button');
+      button.textContent = name;
+      button.classList.toggle('chosen', prompt === stepPrompt);
+      button.setAttribute('aria-pressed', String(prompt === stepPrompt));
+      button.onclick = () => {
+        stepPrompt = prompt;
+        renderStep(advice);
+        stepChoices.children[index].focus({preventScroll:true});
+      };
+      stepChoices.append(button);
+    });
+  } else {
+    question.textContent = scope.value.endsWith('-pr') ? lesson.prQuestion :
+      firstQuestions[Number(lesson.number)][lesson.exercise.endsWith('-source') ? 1 : 0];
+  }
+  localTask = stepPrompt && !steps
+    ? '请当助教，把下面的提示改写成一个简短的引导问题。只输出一个问句，不回答，不解释，不列举数字。' + '\n' + stepPrompt
+    : stepPrompt || practiceTask;
+  aiPreview.value = localTask;
+  updateEndpoint();
+}
+function beginSteps() {
+  steps = selectedIntent() !== 'practice' ? null :
+    scope.value === 'c04-pr' ? patchSteps :
+    scope.value === 'exercise' && lesson.exercise === 'c04-start' ? cacheSteps : null;
+  stepIndex = 0;
+  stepPrompt = '';
+  renderStep();
+}
+stepReset.onclick = beginSteps;
+stepNext.onclick = () => handoff.close();
+
 // All material comes from the static build. Do not scrape the live lesson, its
 // journal or the coach's optional progress field. Preserve complete code blocks.
 function readingSections(markdown) {
@@ -150,17 +310,23 @@ localBlank.onclick = () => openLocalChat(false);
 
 // No probing on open. One explicit, bounded request for a short hint. No
 // transcript, journal or current URL is ever passed to the model.
-function resetHint(message = '') {
+function resetHint(message = '', fromModel = false) {
   pendingHint?.abort();
   pendingHint = null;
   hintButton.hidden = false;
   cancelHint.hidden = true;
+  q('#hint-card').hidden = !message;
+  q('#hint-origin').textContent = fromModel ? '本机模型提示' : '';
   hintResult.textContent = message;
 }
 cancelHint.onclick = () => resetHint('已停止。可以先做上面的问题。');
 function offlineHint(reason) {
   let question = '先写下你的预测。下一步要观察哪个结果，才能判断预测是否成立？';
-  if (scope.value === 'c04-pr') {
+  if (selectedIntent() === 'contribute') {
+    question = stepFeedback.textContent || q('#first-question').textContent;
+  } else if (steps && stepPrompt) {
+    question = stepFeedback.classList.contains('retry') ? stepFeedback.textContent : steps[stepIndex].retry;
+  } else if (scope.value === 'c04-pr') {
     question = 'B 轮需要保留哪位已有专家？三槽比两槽多出的空位会改变什么？';
   } else if (scope.value === 'exercise' && lesson.exercise === 'c04-start') {
     question = '分别写下 C 轮结束时两组缓存的成员。下一次请求 4 时，哪组需要重新读取？';
@@ -176,6 +342,8 @@ hintButton.onclick = async () => {
   pendingHint = request;
   hintButton.hidden = true;
   cancelHint.hidden = false;
+  q('#hint-card').hidden = false;
+  q('#hint-origin').textContent = '';
   hintResult.textContent = '正在请本机模型给一句提示…';
   const timeout = setTimeout(() => {
     if (pendingHint === request) offlineHint('等待超时。请检查模型和端口，或复制学习任务。');
@@ -193,7 +361,7 @@ hintButton.onclick = async () => {
     const reply = await fetch(endpoint + 'chat/completions', {
       ...options, method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({model: data[0].id, messages: [{role:'user', content:task}],
-        chat_template_kwargs:{enable_thinking:false}, temperature:0, max_tokens:96, stream:false})
+        chat_template_kwargs:{enable_thinking:false}, temperature:0, max_tokens:stepPrompt ? 64 : 96, stream:false})
     });
     if (!reply.ok) throw new Error();
     const choice = (await reply.json()).choices?.[0];
@@ -202,15 +370,24 @@ hintButton.onclick = async () => {
     if (typeof text !== 'string' || !text.trim() || choice.finish_reason === 'length') throw new Error();
     // A model can put the solution before a question mark. Don't expose lists
     // of resident experts, or any expert IDs in the round B prediction.
-    const question = text.trim();
-    const cache = scope.value === 'c04-pr' || (scope.value === 'exercise' && lesson.exercise === 'c04-start');
+    const question = text.trim().replace(/^\*\*([^*\n]+)\*\*$/u, '$1').trim();
+    const cache = Boolean(steps);
     const members = /[\[\]{}]|\p{N}\s*[,，、]\s*\p{N}/u.test(question);
-    const numbered = scope.value === 'c04-pr' && /[\p{N}二三四]|一[、，和]/u.test(question);
-    if (!/^[^?？\r\n<>\x60]{1,240}[?？]$/u.test(question) || (cache && members) || numbered) {
+    const numbered = steps === patchSteps && /[\p{N}二三四]|一[、，和]/u.test(question);
+    // Recency is a misleading substitute for protection across the current round.
+    const recency = /\bLRU\b|最近|更早|时间更近|访问时间|上次访问|recently|recency|ancienneté|récemment|直近|最後にアクセス|최근|오래된/i;
+    const offTopic = cache && (/\bkv\b|后续轮次|下一轮/i.test(question) ||
+      (!stepIndex && recency.test(question)) ||
+      (!steps[stepIndex]?.measurement && /\btokens?\b/i.test(question)) ||
+      (steps === cacheSteps && !stepIndex && stepPrompt && current === 'zh-CN' &&
+      !/保护|换走|换出|替换|淘汰|需要|请求|用到|留下|保留|最后/.test(question)) ||
+      (steps === patchSteps && !stepIndex && stepPrompt && current === 'zh-CN' &&
+      !/保护|保留|留下|不能.*换|还会.*用|还需/.test(question)));
+    if (!/^[^?？\r\n<>\x60]{1,240}[?？]$/u.test(question) || (cache && members) || numbered || offTopic) {
       offlineHint('为保留练习机会，已改用教材提示。');
       return;
     }
-    resetHint(question);
+    resetHint(question, true);
   } catch {
     if (pendingHint === request) offlineHint('未取得完整提示。请确认只加载了一个模型，或复制任务到本机聊天页。');
   } finally {
@@ -227,11 +404,8 @@ function setIntent(intent) {
   q('#pr-help').hidden = intent !== 'contribute';
   q('#guide-mode').textContent = useLocal ? '已在本机任务中附上摘要' : '提问先附指南链接和摘要';
   targetDoc = scope.value === 'exercise' ? lesson.exercise : pr ? scope.value : lesson.slug;
-  quickStudy.hidden = !useLocal || (!pr && scope.value !== 'exercise') || intent !== 'practice';
-  if (!quickStudy.hidden) {
-    q('#first-question').textContent = pr ? lesson.prQuestion :
-      firstQuestions[Number(lesson.number)][lesson.exercise.endsWith('-source') ? 1 : 0];
-  }
+  quickStudy.hidden = !useLocal || !(intent === 'contribute' ||
+    (intent === 'practice' && (pr || scope.value === 'exercise')));
   const subtitle = scope.value === 'exercise' ? lesson.exerciseTitle : lesson.heading;
   q('#ai-subject').textContent = !useLocal && subtitle ? lesson.title + ' · ' + subtitle : lesson.title;
   q('#md-open').href = publicBase + 'md/' + targetDoc + '.md';
@@ -240,9 +414,13 @@ function setIntent(intent) {
   manual.hidden = true;
   for (const a of all('#providers a')) a.removeAttribute('href');
   if (useLocal) {
-    localTask = taskFor(scope.value, intent);
-    aiPreview.value = localTask;
-    updateEndpoint();
+    practiceTask = taskFor(scope.value, intent);
+    if (!quickStudy.hidden) beginSteps();
+    else {
+      localTask = practiceTask;
+      aiPreview.value = localTask;
+      updateEndpoint();
+    }
   } else {
     localTask = '';
     q('#ai-copy').classList.add('primary');
