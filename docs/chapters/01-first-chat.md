@@ -40,6 +40,8 @@ cd inferssd
 git switch -c slot-lab b77d3a76223008d16fd0bbf9e4b6ea8c52eb6707
 ```
 
+先确认终端里的 Python 版本是 3.12：`python --version`（macOS / Linux 用 `python3 --version`）应输出 3.12.x。Windows 上若命令打开 Microsoft Store 或提示找不到，请先运行 `winget install -e --id Python.Python.3.12`，装完重开终端。InferSSD 安装包自带的 `current\python` 没有 pip，不能用来创建虚拟环境。
+
 <!-- os:win -->
 
 **Windows · PowerShell**

@@ -33,6 +33,19 @@ export PATH="$HOME/.local/bin:$PATH"
 inferssd --version
 ```
 
+## 无法创建虚拟环境
+
+`python -m venv .venv` 报 `ensurepip` 失败，或 `python` 打开 Microsoft Store，说明当前终端没有可用的 Python 3.12。Windows 可先运行下方命令安装，装完重开终端再执行第 01 章的虚拟环境步骤。安装包自带的 `current\python` 没有 pip，不能代替系统 Python。
+
+**Windows · PowerShell**
+
+```powershell
+winget install -e --id Python.Python.3.12
+python --version
+```
+
+[第 01 章源码测试](../chapters/01-first-chat.md)
+
 ## 服务连不上或启动失败
 
 下载时看到 0/2，表示两片都还没下完。检查窗口 A 的下载目录、网络和可用空间，保留临时文件。网络恢复后在原目录重试相同的命令。若只想先验证安装，停止当前下载后可改用[小模型试用](install.md#install-2)。
