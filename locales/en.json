@@ -2083,5 +2083,9 @@
   "请当助教，把下面的提示改写成一个简短的引导问题。只输出一个问句，不回答，不解释，不列举数字。": "Rephrase the prompt below as one short guiding question. Output only the question. Omit answers, explanations and numbers.",
   "先确认修复是否已发布。如何确认你安装的版本包含修复？": "Check if the fix has shipped. How can I verify that my installed version includes it?",
   "我准备提交结课作业。如何说明本次改动和验证结果？": "I am submitting coursework. How should I describe my change and checks?",
-  "我遇到了真实故障。怎样用最少的步骤复现？": "I encountered a real problem. What is the shortest way to reproduce it?"
+  "我遇到了真实故障。怎样用最少的步骤复现？": "I encountered a real problem. What is the shortest way to reproduce it?",
+  "⟦0⟧显卡没有被识别": "⟦0⟧The GPU was not detected",
+  "Windows 安装器提示 ⟦0⟧，或启动日志出现 ⟦1⟧ 和 ⟦2⟧，说明这次没有用上 NVIDIA 显卡。安装器会改装 Vulkan 包，服务仍可能通过 Vulkan 或 CPU 运行。": "If the Windows installer says ⟦0⟧, or the launch log shows ⟦1⟧ and ⟦2⟧, this run did not use the NVIDIA GPU. The installer switches to the Vulkan package, and the service may still run through Vulkan or the CPU.",
+  "先记录当前驱动和查看方式：": "First record the current driver and how it reports:",
+  "命令同样报 ⟦0⟧ 时，先到 NVIDIA 官网把驱动更新到 576.57 或更高版本，重启后重开终端，再运行第 01 章的安装命令。安装器会重新选择 CUDA 包；⟦1⟧ 不变不代表包没有更换。更新后仍无法初始化时，保留报错并标注“GPU 未确认”，不要把 Vulkan 或 CPU 的结果写成 CUDA 验证。": "If the command also reports ⟦0⟧, update the driver from NVIDIA's site to 576.57 or later, restart, reopen the terminal, then rerun the installation command from chapter 01. The installer will choose the CUDA package again; an unchanged ⟦1⟧ does not mean the package stayed the same. If initialization still fails after the update, keep the error and mark the GPU as unconfirmed; do not present Vulkan or CPU results as CUDA validation."
 }
