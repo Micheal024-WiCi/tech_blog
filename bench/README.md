@@ -14,7 +14,7 @@
 | `collect_meta.py` | 采集操作系统、CPU、内存、GPU、驱动和引擎版本，写入 `machine.json` |
 | `prompts.json` | 固定提示词与采样参数（含 `{nonce}` 防缓存） |
 | `models.json` | 模型矩阵：仓库、文件名、大小、相对路径、Ollama 模型名、Colibri 支持情况 |
-| `baseline/results.csv` | 基线机器（i7-12700H / 15.7 GiB / RTX 3060 Laptop）的原始结果；`engine` 列区分 `inferssd`（驱动 512.89 Vulkan 包）、`inferssd-cuda`（驱动 621.47 CUDA 包）、`colibri`、`colibri-vulkan`、`strata`、`ollama` |
+| `baseline/results.csv` | 基线机器（i7-12700H / 15.7 GiB / RTX 3060 Laptop）的原始结果；`engine` 列区分 `inferssd`（驱动 512.89 Vulkan 包）、`inferssd-cuda`（驱动 621.47 CUDA 包，预热后）、`inferssd-cuda-cold`（CUDA 包首次启动，含硬件标定）、`colibri`、`colibri-vulkan`、`strata`（三次运行三行）、`ollama` |
 | `baseline/machine.json` | 基线机器的硬件与软件快照 |
 | `REPORT.md` | 基线结果表、分析与可直接用于宣传的结论 |
 | `ENGINES.md` | 扩展引擎（Basalt / Project Maya / Colibri / Strata）的硬件门槛与实测记录 |
@@ -176,7 +176,7 @@ Strata 的吞吐取自服务端返回的 `timings`（`prompt_per_second` / `pred
 | `math_answer` / `code_answer` | 实际回答，便于人工核对 |
 
 跨机器对比前先核对 `machine.json`：引擎版本、驱动/后端、内存和是否 GPU 加速一致，数据才可比。
-`engine` 列带后缀的行（`inferssd-cuda`、`colibri-vulkan`）表示同一引擎的不同后端/驱动；`strata` 行由 `strata_bench.py` 生成。
+`engine` 列带后缀的行（`inferssd-cuda`、`inferssd-cuda-cold`、`colibri-vulkan`）表示同一引擎的不同后端/驱动或冷/热启动；`strata` 行由 `strata_bench.py` 生成，同引擎重复运行会追加多行。
 
 ## 7. 已知限制
 

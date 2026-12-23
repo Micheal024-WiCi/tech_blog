@@ -62,7 +62,7 @@ Maya 的前置检查过了 GPU 和驱动，卡在编译工具链；Basalt 是硬
   首次 CUDA 启动带标定：加载 245.18 s、工作集 9.99 GB、TTFT 3.482 s、长提示预填充 136.19 tok/s、解码 13.58 tok/s。
 - **InferSSD CUDA vs Strata**：两者都是 CUDA、服务端 timings。InferSSD 预填充快约 1.9 倍（135.33 vs 69.7），解码快约 3.4 倍（15.81 vs 4.7）；
   Strata TTFT 更低（2.526 vs 3.493 s）、工作集更低（3.55 vs 10.06 GB）、加载时间更长（40.17 vs 15.38 s，含 CLI 启动与模型校验）。
-- **Strata 三次运行**（`baseline/results.csv` 收第 1 次）：
+- **Strata 三次运行**（三次都写进了 `baseline/results.csv`，三行 `strata`）：
   第 1 次 加载 40.17 s / 3.55 GB / TTFT 2.526 s / 预填充 69.7 / 解码 4.7；第 2 次 48.24 s / 3.23 GB / 2.383 s / 55.7 / 4.7；
   第 3 次（用仓库内 `strata_bench.py` 测）49.28 s / 4.06 GB / 2.908 s / 70.7 / 7.1（数学题解码 4.6）。
   Strata 每次启动重新读盘，波动比 InferSSD 大：预填充 55.7–70.7 tok/s、解码 4.7–7.1 tok/s、TTFT 2.38–2.91 s、加载 40–49 s。

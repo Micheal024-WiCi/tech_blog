@@ -29,7 +29,11 @@
 | Qwen4-35B-A3B | InferSSD（Vulkan 包，驱动 512.89） | 37.4 | 3.535 | 46.6 | 12.0 | 7.95 | 5 |
 | Qwen4-35B-A3B | InferSSD（CUDA 包，驱动 621.47） | 15.4 | 3.493 | **135.3** | **15.8** | 10.06 | 5 |
 | Qwen4-35B-A3B | Strata v0.2.40（CUDA，驱动 621.47） | 40.2 | **2.526** | 69.7 | 4.7 | 3.55 | 5 |
+| Qwen4-35B-A3B | Colibri v2.4.0（Vulkan，驱动 512.89） | 32.1 | 4.157 | 65.0 | 5.38 | 3.03 | 5 |
+| Qwen4-35B-A3B | Colibri v2.4.0（CPU，驱动 512.89） | **3.55** | 9.522 | 6.8 | 3.91 | 2.85 | 5 |
 | Qwen4-35B-A3B | Ollama | — | — | — | — | — | 无法导入** |
+
+表中“预填充 / 解码”取长提示（约 868 token）预填充和 128 token 代码题解码；全部字段（数学题 prompt token 数、数学题预填充/解码、长提示 token 数）见第 6 节全字段表与 `baseline/results.csv`。
 
 \* SmolLM2-135M 中文能力很弱，回答不是 5；这是模型能力，不是引擎错误。
 \*\* Ollama 0.40.22 从本地导入分片 GGUF 报 `invalid split GGUF: ... has 1 shards, expected 2`。
@@ -93,21 +97,33 @@
 首轮在驱动 512.89 下只有 Colibri 能跑；升级到驱动 621.47（CUDA 13.5）并换装 InferSSD CUDA 包后复测，
 InferSSD CUDA 包与 Strata 都拿到了数据。
 
-| 引擎 | 版本 | 驱动 | 状态 | 加载 s | TTFT s | 长提示预填充 tok/s | 代码题解码 tok/s | 工作集 GB | 2+3 |
-| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | :---: |
-| InferSSD（CUDA 包） | 261222.730 | 621.47 | 已测 | 15.38 | 3.493 | **135.33** | **15.81** | 10.06 | 5 |
-| InferSSD（Vulkan 包，旧数据） | 261222.730 | 512.89 | 已测 | 37.41 | 3.535 | 46.62 | 12.03 | 7.95 | 5 |
-| Strata（CUDA） | v0.2.40 / 引擎 0.1.89 cuda13 | 621.47 | 已测 | 40.17 | **2.526** | 69.7 | 4.7 | 3.55 | 5 |
-| Colibri（Vulkan，旧数据） | v2.4.0 | 512.89 | 已测 | 32.11 | 4.157 | 64.98 | 5.38 | 3.03 | 5 |
-| Colibri（CPU，旧数据） | v2.4.0 | 512.89 | 已测 | **3.55** | 9.522 | 6.81 | 3.91 | 2.85 | 5 |
-| Project Maya | v1.2.35 | 621.47 | 不能运行：缺 CUDA Toolkit 12.8（nvcc）与 VS 2022 Build Tools | — | — | — | — | — | — |
-| Basalt | v0.11.0 | 621.47 | 不能运行：只支持 Blackwell（sm_120），本机是 Ampere（sm_86） | — | — | — | — | — | — |
+### 6.1 全字段横评（Qwen4-35B-A3B UD-Q4_K_M，`temperature=0`，`context=4096`）
+
+与 `baseline/results.csv` 的列一一对应：数学题（prompt token 数 / 预填充 tok/s / TTFT / 解码 tok/s）、长提示（token 数 / 预填充 tok/s）、代码题解码 tok/s、加载 s、工作集 GB、2+3 答案。
+Colibri 不返回服务端 `timings`，数学题解码一栏没有数据（`—`）。
+
+| 引擎 | 版本 | 驱动 | 后端 | 加载 s | 工作集 GB | 数学题 tok | 数学题预填充 tok/s | TTFT s | 数学题解码 tok/s | 长提示 tok | 长提示预填充 tok/s | 代码题解码 tok/s | 2+3 |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| InferSSD | 261222.730 | 621.47 | **CUDA（预热后）** | 15.38 | 10.06 | 35 | 5.56 | 3.493 | 9.53 | 868 | **135.33** | **15.81** | 5 |
+| InferSSD | 261222.730 | 621.47 | CUDA（首次，含标定） | 245.18 | 9.99 | 35 | 10.83 | 3.482 | 9.37 | 868 | 136.19 | 13.58 | 5 |
+| InferSSD | 261222.730 | 512.89 | Vulkan 包（旧数据） | 37.41 | 7.95 | 35 | 12.32 | 3.535 | 10.16 | 868 | 46.62 | 12.03 | 5 |
+| Strata | v0.2.40 / 引擎 0.1.89 cuda13 | 621.47 | CUDA（第 1 次） | 40.17 | 3.55 | 36 | 15.6 | 2.526 | 9.0 | 869 | 69.7 | 4.7 | 5 |
+| Strata | 同上 | 621.47 | CUDA（第 2 次） | 48.24 | 3.23 | 36 | 15.7 | 2.383 | 9.6 | 869 | 55.7 | 4.7 | 5 |
+| Strata | 同上 | 621.47 | CUDA（第 3 次） | 49.28 | 4.06 | 36 | 10.9 | 2.908 | 4.6 | 869 | 70.7 | 7.1 | 5 |
+| Colibri | v2.4.0 | 512.89 | Vulkan（旧数据） | 32.11 | 3.03 | 36 | 12.03 | 4.157 | — | 869 | 64.98 | 5.38 | 5 |
+| Colibri | v2.4.0 | 512.89 | CPU（旧数据） | 3.55 | 2.85 | 36 | 5.25 | 9.522 | — | 869 | 6.81 | 3.91 | 5 |
+| Ollama | 0.40.22 | — | — | — | — | — | — | — | — | — | — | — | 无法导入** |
+
+- `baseline/results.csv` 收录上表全部 8 行已测数据：InferSSD CUDA 预热后（`inferssd-cuda`）与首次标定（`inferssd-cuda-cold`）、InferSSD Vulkan 旧行（`inferssd`）、Strata 三次（三行 `strata`）、Colibri 两行（`colibri`、`colibri-vulkan`）。
+- 代码题答案：InferSSD 两行带 docstring（`Return the sum of a and b.` 的三引号文档串，约 28 token），Colibri 与 Strata 是 `return a + b`（约 18 token）；解码 tok/s 按各自输出速率计。
+- 数学题预填充只有 35–36 token，主要反映首请求冷启动，比较以长提示预填充为准；数学题解码输出只有 2 token，波动大，仅作参考。
+- 不可运行：Project Maya v1.2.35（驱动 621.47 已通过，缺 CUDA Toolkit 12.8 的 nvcc 与 VS 2022 Build Tools）、Basalt v0.11.0（驱动 621.47 已通过，但只支持 Blackwell sm_120，本机 RTX 3060 是 Ampere sm_86），详见 `ENGINES.md`。
 
 - **驱动更新带来的变化（InferSSD）**：安装器自动改选 CUDA 包（`gpu_backends = ["CUDA"]`）。换 GPU 后端后首次启动做一次硬件标定，加载 245 s；预热后加载 15.38 s、工作集 10.06 GB。
   长提示预填充 135.33 vs 旧 Vulkan 包 46.62 tok/s（约 2.9 倍），代码题解码 15.81 vs 12.03 tok/s（约 1.3 倍），TTFT 3.493 vs 3.535 s（持平）。
 - **Strata**：驱动 512.89 时在模型准备阶段失败（要求驱动 580+，且不接受 UD-Q4_K_M 分片）；驱动 621.47 下同一命令模型校验通过（23.7 GB + 11.5 GB），
   自动安装 Qwen4 专用引擎 0.1.89（windows-x86_64-cuda-cuda13，861 MB）并正常服务。默认开 thinking（会先输出 `reasoning_content`），基准用 `--thinking off`。
-  三次运行：预填充 55.7–70.7 tok/s、解码 4.7–7.1 tok/s、TTFT 2.38–2.91 s、加载 40–49 s、工作集 3.2–4.1 GB；`baseline/results.csv` 收第 1 次。
+  三次运行：预填充 55.7–70.7 tok/s、解码 4.7–7.1 tok/s、TTFT 2.38–2.91 s、加载 40–49 s、工作集 3.2–4.1 GB；三次都写进了 `baseline/results.csv`。
   原因是 15.7 GiB 内存装不下它的常驻专家缓存（需要 17.95 GiB），专家从文件按需读，一轮基准累计读盘约 71 GB，解码命中率 17%–28%。
 - **Colibri**：仍是加载最快（CPU 3.6 s）、内存最低（2.85–3.03 GB）的引擎；Vulkan 下预填充 64.98 tok/s。驱动更新后未重测（它走 CPU/Vulkan，官方另有 CUDA 包未测）。
 - **Project Maya**：驱动更新后 `START-MAYA.bat --check` 通过 GPU 与驱动检查（`GPU 0 (RTX 3060 Laptop GPU, 6 GB) - can be used`、`NVIDIA driver 621.47`），
