@@ -56,7 +56,8 @@
       "source": {"repo": "unsloth/Qwen4-35B-A3B-GGUF", "dir": "UD-Q4_K_M", "file": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf"},
       "dest": "models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
       "ollama_model": null,
-      "ollama_note": "Ollama 0.40.22 rejects split GGUF when creating from local files: 'invalid split GGUF: has 1 shards, expected 2'. A registry build could still run if available; not tested here because the registry was unreachable."
+      "ollama_note": "Ollama 0.40.22 rejects split GGUF when creating from local files: 'invalid split GGUF: has 1 shards, expected 2'. A registry build could still run if available; not tested here because the registry was unreachable.",
+      "colibri": {"engine": "qwen38", "model_dir": "models/qwen4-35b-a3b/colibri-model"}
     }
   ]
 }

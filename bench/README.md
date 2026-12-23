@@ -7,15 +7,16 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `bench.py` | 单模型单引擎基准：启动/加载、TTFT、长提示预填充、128 token 代码题解码、内存 |
-| `run_all.py` | 按 `models.json` 依次跑两个引擎，追加写入 `results.csv` |
+| `bench.py` | 单模型单引擎基准：InferSSD、Ollama、Colibri 三个引擎的启动/加载、TTFT、长提示预填充、128 token 代码题解码、内存 |
+| `run_all.py` | 按 `models.json` 依次跑引擎（`--engine both\|inferssd\|ollama\|colibri`），追加写入 `results.csv` |
 | `download.py` | 按 `models.json` 从 ModelScope（默认）或 Hugging Face 下载 GGUF |
 | `collect_meta.py` | 采集操作系统、CPU、内存、GPU、驱动和引擎版本，写入 `machine.json` |
 | `prompts.json` | 固定提示词与采样参数（含 `{nonce}` 防缓存） |
-| `models.json` | 模型矩阵：仓库、文件名、大小、相对路径、Ollama 模型名 |
+| `models.json` | 模型矩阵：仓库、文件名、大小、相对路径、Ollama 模型名、Colibri 支持情况 |
 | `baseline/results.csv` | 基线机器（i7-12700H / 15.7 GiB / RTX 3060 Laptop）的原始结果 |
 | `baseline/machine.json` | 基线机器的硬件与软件快照 |
 | `REPORT.md` | 基线结果表、分析与可直接用于宣传的结论 |
+| `ENGINES.md` | 扩展引擎（Basalt / Project Maya / Colibri / Strata）的硬件门槛与实测记录 |
 
 脚本只依赖 Python 3.12 标准库，不需要额外 pip 包。模型文件、`Modelfiles/`、日志、
 本机生成的 `machine.json` / `results.csv` 都已在 `.gitignore` 中，不会进仓库。
@@ -34,8 +35,10 @@
 - 同一份 GGUF 文件同时用于两个引擎；Ollama 用 `ollama create` 从该文件导入。
 - 每次只运行一个引擎；测完卸载/停止服务，避免内存竞争。
 - 每次测量使用唯一编号，绕过 InferSSD 的上下文检查点缓存和 Ollama 的 prompt cache。
-- `load_s`：InferSSD 为进程启动到 `/health` 就绪；Ollama 为 `load_duration`（服务已在运行，不含服务启动）。
-- `peak_mem_gb`：工作集（Linux/macOS 为 RSS）。InferSSD 读取 `inferssd-server`；Ollama 汇总 `ollama` + `llama-server`。InferSSD 使用 mmap，工作集可能低估实际驻留。
+- `load_s`：InferSSD 为进程启动到 `/health` 就绪；Ollama 为 `load_duration`（服务已在运行，不含服务启动）；Colibri 同 InferSSD，为 `coli serve` 进程启动到 `/health` 就绪。
+- `peak_mem_gb`：工作集（Linux/macOS 为 RSS）。InferSSD 读取 `inferssd-server`；Ollama 汇总 `ollama` + `llama-server`；Colibri 读取引擎进程（Qwen4 为 `qwen38`，可用 `COLI_PROCESSES` 覆盖），不含 Python 网关。InferSSD 与 Colibri 使用 mmap，工作集可能低估实际驻留。
+- Colibri 服务端不返回 timings，它的指标在客户端计算：`math_ttft_s` 为流式首个 `content` 块时间；`long_prefill_tok_s` = `prompt_tokens / TTFT`；`code_decode_tok_s` = `(completion_tokens - 1) / (最后一个内容块时间 - 第一个内容块时间)`，`completion_tokens` 来自流式最后的 `usage`（请求带 `stream_options.include_usage`）。因此 Colibri 的预填充/解码与 InferSSD、Ollama 的服务端自报吞吐统计方式不同，比较时只看量级。
+- Colibri 的 Qwen4 默认先输出 `reasoning_content`；基准请求统一带 `enable_thinking: false`，与 InferSSD、Ollama 的直接回答对齐（否则 8 token 的长提示预算全被推理占满）。
 
 ## 3. 模型矩阵
 
@@ -111,6 +114,24 @@ Get-Content runs/my-pc/results.csv
 - 没有其他模型服务占用 8080/11434 端口，也没有其他大模型占用内存。
 - 测 Qwen4 前关闭不必要的程序；基线机 15.7 GiB 内存下服务约占用 8 GiB 工作集。
 - 如果 NVIDIA 驱动低于 576.57，InferSSD 会装 Vulkan 包；`nvidia-smi` 失败时结果只能标为 CPU/Vulkan，不能写成 CUDA 验证。
+
+### 用 Colibri 跑 Qwen4-35B-A3B
+
+Colibri（`JustVugg/colibri`）是纯 C 的 MoE 引擎，可直接读 GGUF 原文件，详见 `ENGINES.md`。
+
+```powershell
+# 1. 解压 Colibri Windows 发行包到任意目录，例如 D:\engines\colibri，并用 COLI_HOME 指向它
+$env:COLI_HOME = "D:\engines\colibri"
+$env:COLI_PROCESSES = "qwen38"        # 可选：内存统计用的引擎进程名
+
+# 2. 跑 Qwen4（首次会自动 coli import 成模型目录；默认 CPU，设 COLI_VULKAN=1 走 Vulkan）
+python run_all.py --engine colibri --only qwen4 --out runs/my-pc/results.csv
+$env:COLI_VULKAN = "1"
+python run_all.py --engine colibri --only qwen4 --out runs/my-pc/results-vulkan.csv
+```
+
+矩阵里只有 Qwen4-35B-A3B 属于 Colibri 支持的架构（`qwen4exp`）；其余小模型（Llama / Qwen2.5）Colibri 不识别，`run_all.py` 会跳过。
+`COLI_PYTHON` 可指定运行 `coli` 启动器的 Python（默认用当前解释器）。
 
 ### 平台说明
 

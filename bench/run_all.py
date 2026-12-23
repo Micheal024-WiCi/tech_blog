@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Run the model matrix on InferSSD and Ollama, appending to results.csv."""
+"""Run the model matrix on InferSSD, Ollama and (where supported) Colibri, appending to results.csv."""
 import argparse, json, os, subprocess, sys, urllib.request
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 BENCH = BASE / "bench.py"
 sys.path.insert(0, str(BASE))
-from bench import OLLAMA  # noqa: E402  (resolved once from OLLAMA_EXE / PATH)
+from bench import OLLAMA, COLI_HOME, COLI_PYTHON  # noqa: E402  (resolved from env / PATH / known paths)
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
@@ -23,10 +23,10 @@ def resolve(m):
     return BASE / m["dest"]
 
 
-def run(cmd, dry):
+def run(cmd, dry, cwd=None):
     print("+", " ".join(str(c) for c in cmd))
     if not dry:
-        subprocess.run(cmd, check=True)
+        subprocess.run(cmd, check=True, cwd=cwd)
 
 
 def ollama_up():
@@ -37,10 +37,26 @@ def ollama_up():
         return False
 
 
+def run_colibri(m, path, args):
+    """Import the GGUF into a Colibri model directory (once) and benchmark it."""
+    c = m.get("colibri")
+    if not c:
+        print(f"skip colibri for {m['label']}: this model family has no Colibri engine in the matrix")
+        return
+    if not COLI_HOME:
+        raise SystemExit("COLI_HOME must point to the unpacked Colibri release directory (contains `coli`)")
+    home = Path(COLI_HOME)
+    model_dir = BASE / c["model_dir"]
+    if not model_dir.exists():
+        run([COLI_PYTHON, str(home / "coli"), "import", str(path), "--out", str(model_dir)], args.dry_run, cwd=str(home))
+    run([sys.executable, "-I", str(BENCH), "--engine", "colibri", "--model", str(model_dir),
+         "--label", m["label"], "--port", "8090", "--context", str(args.context), "--out", args.out], args.dry_run)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="", help="substring of the model label")
-    ap.add_argument("--engine", choices=["both", "inferssd", "ollama"], default="both")
+    ap.add_argument("--engine", choices=["both", "inferssd", "ollama", "colibri"], default="both")
     ap.add_argument("--context", type=int, default=4096)
     ap.add_argument("--manifest", default=str(BASE / "models.json"))
     ap.add_argument("--out", default=str(BASE / "results.csv"))
@@ -55,6 +71,9 @@ def main():
         path = resolve(m)
         if not path.exists():
             print(f"skip {m['label']}: missing {path} (run download.py)")
+            continue
+        if args.engine == "colibri":
+            run_colibri(m, path, args)
             continue
         if args.engine in ("both", "inferssd"):
             run([sys.executable, "-I", str(BENCH), "--engine", "inferssd", "--model", str(path),

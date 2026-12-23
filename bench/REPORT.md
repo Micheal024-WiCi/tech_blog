@@ -1,6 +1,6 @@
 # 本机端侧模型横评：InferSSD vs Ollama
 
-测试日期：2026-12-23　机器：Windows 11 / i7-12700H / 15.7 GiB / RTX 3060 Laptop
+测试日期：2026-12-23　机器：Windows 11 / i7-12700H / 15.7 GiB / RTX 3060 Laptop（扩展引擎见第 6 节）
 软件：InferSSD `261222.730 (dc8145e)`（Vulkan 包）、Ollama `0.40.22`
 完整基线见 `baseline/machine.json`，原始数据见 `baseline/results.csv`，复现方法见 `README.md`。
 
@@ -81,3 +81,27 @@
 3. 补 Qwen2.5-14B（Ollama 与 InferSSD）和 Ollama 官方仓库模型（网络恢复后）。
 4. 增加真实业务提示词（摘要、客服问答）与质量评分，而不只看速度。
 5. 若要跨机器比较，先运行 `collect_meta.py`，确认驱动、后端和内存一致。
+
+## 6. 扩展引擎：Colibri、Strata、Project Maya、Basalt
+
+同一天在同一台机器、同一份 Qwen4-35B-A3B UD-Q4_K_M GGUF 上补测了四个新引擎，细节与硬件门槛见 `ENGINES.md`。
+
+| 引擎 | 版本 | 状态 | 加载 s | TTFT s | 长提示预填充 tok/s | 代码题解码 tok/s | 工作集 GB | 2+3 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | :---: |
+| Colibri（CPU） | v2.4.0 | 已测 | 3.55 | 9.522 | 6.81 | 3.91 | 2.85 | 5 |
+| Colibri（Vulkan） | v2.4.0 | 已测 | 32.11 | 4.157 | **64.98** | 5.38 | 3.03 | 5 |
+| InferSSD（基线） | 261222.730 | 旧数据 | 37.41 | **3.535** | 46.62 | **12.03** | 7.95 | 5 |
+| Strata | v0.2.40 | 引擎装好，模型准备失败 | — | — | — | — | — | — |
+| Project Maya | v1.2.35 | 不能运行：`nvidia-smi` 无响应 | — | — | — | — | — | — |
+| Basalt | v0.11.0 | 不能运行：需要 Blackwell + CUDA 13 | — | — | — | — | — | — |
+
+- **Colibri**：四个里唯一完整跑通的。CPU 路径加载快（3.6 s）、内存低（2.85 GB），但只给 4.1 GB RAM 预算、0 个专家缓存槽，专家串行读盘，预填充 6.81 tok/s；开 `COLI_VULKAN=1` 后 40/40 层放到 RTX 3060（约 2 GiB 显存），预填充升到 64.98 tok/s（比 InferSSD 的 46.62 快约 1.4 倍），但解码 5.38 tok/s，InferSSD 12.03 tok/s 快约 2.2 倍。
+- **口径**：Colibri 的预填充/解码是客户端计时（`prompt_tokens / TTFT`、`(completion_tokens-1)/首末块间隔`），InferSSD 是服务端 timings，不是同一种计时器，只看量级。Colibri 默认开 thinking，基准请求带 `enable_thinking: false` 对齐。
+- **Strata**：成功安装 Qwen4 专用引擎 0.1.89（windows-x86_64-cuda-cuda13，562 MB），但模型准备要求 `trunk40-UD-Q4_K_M.gguf` 视图或 Unsloth UD-Q4_K_XL 含 PLE 表的分片，不接受现有 UD-Q4_K_M 分片；其 CUDA 13 引擎还要求驱动 580+（本机 512.89）。
+- **Project Maya / Basalt**：依赖 CUDA 与 NVIDIA 驱动，本机 NVML 失效、驱动 512.89（CUDA 11.6）低于两者要求的 CUDA 12.8 / CUDA 13；Basalt 另外只支持 Blackwell（sm_120），本机是 Ampere（sm_86）。
+- **重要更正**：NVML 失败不等于 GPU 不可用——Vulkan 在 RTX 3060 上可用（Colibri 日志确认）。因此旧数据中 InferSSD 的 Vulkan 包应视为 GPU/Vulkan 路径，而 Colibri CPU 行是纯 CPU 路径。
+
+补充宣传口径：
+
+- “同一台 15.7 GiB 内存的 RTX 3060 笔记本上，Colibri 用 CPU 和 Vulkan 都跑完了 32.8 GiB 的 Qwen4-35B-A3B：Vulkan 预填充 65 tok/s，InferSSD 解码 12 tok/s 比它的 5.4 tok/s 快约 2.2 倍。”
+- 不要写“Maya/Basalt/Strata 不支持 Qwen4”或“性能差”——它们只是在本机因驱动/硬件代际/文件布局没跑起来；换一台驱动正常的机器应复测。

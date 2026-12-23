@@ -38,6 +38,12 @@ OLLAMA = find_exe("OLLAMA_EXE", ["ollama"], [
     "/usr/local/bin/ollama",
     "/Applications/Ollama.app/Contents/Resources/ollama",
 ])
+# Colibri release archive directory (contains the `coli` launcher and engine binaries).
+COLI_HOME = os.environ.get("COLI_HOME", "")
+COLI_PYTHON = os.environ.get("COLI_PYTHON", sys.executable)
+# Engine binary for the Qwen4-35B-A3B GGUF. Override with COLI_PROCESSES when using another family
+# (qwen36, glm53, deepseek_v4, ...), comma-separated.
+COLI_PROCESSES = [p.strip() for p in os.environ.get("COLI_PROCESSES", "qwen38").split(",") if p.strip()]
 
 NONCE = str(int(time.time()))
 MATH = MATH_TTFT = LONG = CODE = None
@@ -251,9 +257,104 @@ def run_ollama(model, port, context):
     return out
 
 
+def stream_colibri(url, payload):
+    """Stream an OpenAI-style Colibri reply; return timing details measured on the client."""
+    start = time.perf_counter()
+    first = last = None
+    chunks = 0
+    text = ""
+    usage = None
+    with post(url, payload, stream=True) as resp:
+        for raw in resp:
+            line = raw.decode("utf-8", "replace").strip()
+            if not line.startswith("data:"):
+                continue
+            body = line[5:].strip()
+            if body == "[DONE]":
+                break
+            obj = json.loads(body)
+            if obj.get("usage"):
+                usage = obj["usage"]
+            choices = obj.get("choices") or []
+            delta = choices[0].get("delta", {}).get("content") if choices else None
+            if delta:
+                now = time.perf_counter()
+                if first is None:
+                    first = now
+                last = now
+                chunks += 1
+                text += delta
+    return {"ttft": (first - start) if first else None, "first": first, "last": last,
+            "wall": time.perf_counter() - start, "chunks": chunks, "text": text, "usage": usage or {}}
+
+
+def run_colibri(model_dir, port, context):
+    """Benchmark Colibri's OpenAI-compatible server on a model directory made by `coli import`."""
+    if not COLI_HOME:
+        raise SystemExit("COLI_HOME must point to the unpacked Colibri release directory (contains `coli`)")
+    home = Path(COLI_HOME)
+    log = open(f"serve_{port}.log", "wb")
+    proc = subprocess.Popen([COLI_PYTHON, str(home / "coli"), "serve", "--model", model_dir,
+                             "--port", str(port), "--ctx", str(context)],
+                            cwd=str(home), stdout=log, stderr=subprocess.STDOUT)
+    base = f"http://127.0.0.1:{port}"
+    url = base + "/v1/chat/completions"
+    model_id = f"colibri-{port}"
+    try:
+        load_s = wait_health(base)
+        mem = mem_gb(COLI_PROCESSES)
+        try:
+            with urllib.request.urlopen(base + "/v1/models", timeout=5) as r:
+                model_id = json.load(r)["data"][0]["id"]
+        except Exception:
+            pass
+
+        def payload(content, max_tokens, stream):
+            # enable_thinking=false matches the other engines' direct-answer setup; Colibri's
+            # Qwen4 default would otherwise spend the whole token budget on reasoning_content.
+            body = {"model": model_id, "messages": [{"role": "user", "content": content}],
+                    "temperature": 0, "max_tokens": max_tokens, "stream": stream,
+                    "enable_thinking": False}
+            if stream:
+                body["stream_options"] = {"include_usage": True}
+            return body
+
+        with post(url, payload(MATH, 64, False)) as r:
+            obj = json.load(r)
+        answer = obj["choices"][0]["message"]["content"].strip()
+        mu = obj.get("usage", {})
+        tt = stream_colibri(url, payload(MATH_TTFT, 64, True))
+        lg = stream_colibri(url, payload(LONG, 8, True))
+        cd = stream_colibri(url, payload(CODE, 128, True))
+
+        def rate(res):
+            """Decode tokens/s between the first and last streamed content chunk."""
+            if not res["first"] or not res["last"] or res["last"] <= res["first"]:
+                return None
+            return round(max(res["usage"].get("completion_tokens", res["chunks"]) - 1, 1) / (res["last"] - res["first"]), 2)
+
+        long_tokens = lg["usage"].get("prompt_tokens")
+        return {
+            "load_s": round(load_s, 2),
+            "peak_mem_gb": mem,
+            "math_answer": answer[:80].replace("\n", " "),
+            "math_prompt_tokens": mu.get("prompt_tokens"),
+            "math_prefill_tok_s": round(tt["usage"]["prompt_tokens"] / tt["ttft"], 2) if tt["ttft"] and tt["usage"].get("prompt_tokens") else None,
+            "math_ttft_s": round(tt["ttft"], 3) if tt["ttft"] else None,
+            "math_decode_tok_s": rate(tt),
+            "long_prompt_tokens": long_tokens,
+            "long_prefill_tok_s": round(long_tokens / lg["ttft"], 2) if long_tokens and lg["ttft"] else None,
+            "code_decode_tok_s": rate(cd),
+            "code_answer": cd["text"].strip()[:80].replace("\n", " "),
+        }
+    finally:
+        stop_process(proc)
+        log.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--engine", choices=["inferssd", "ollama"], required=True)
+    ap.add_argument("--engine", choices=["inferssd", "ollama", "colibri"], required=True)
     ap.add_argument("--model", required=True, help="GGUF path for inferssd, model name for ollama")
     ap.add_argument("--label", required=True)
     ap.add_argument("--port", type=int, default=8080)
@@ -264,6 +365,8 @@ def main():
     load_prompts(args.prompts)
     if args.engine == "inferssd":
         row = run_inferssd(args.model, args.port, args.context)
+    elif args.engine == "colibri":
+        row = run_colibri(args.model, args.port, args.context)
     else:
         row = run_ollama(args.model, args.port, args.context)
     row = {"model": args.label, "engine": args.engine, **row}
