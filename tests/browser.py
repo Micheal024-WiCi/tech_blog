@@ -252,6 +252,76 @@ def check_coach(browser, root):
     print('Tutor navigation, private notes, clipboard fallback and package download OK')
 
 
+def check_local_coaching(browser, root):
+    page = browser.new_page(viewport={'width': 375, 'height': 805})
+    page.add_init_script("""window.sent = [];
+        window.open = url => window.sent.push(url);
+        window.fetch = async (url, options) => {
+            if (url.endsWith('models')) return Response.json({data: [{id:'local'}]});
+            window.promptSent = JSON.parse(options.body).messages[0].content;
+            return Response.json({choices: [{message:{content:window.answer},finish_reason:'stop'}]});
+        }""")
+    preview = page.locator('#ai-preview')
+    ask = page.locator('#ask-hint')
+    result = page.locator('#hint-result')
+    choices = page.locator('#step-choices button')
+    valid = {
+        'zh-CN': 'C 轮后，两槽缓存和三槽缓存哪一种保留了专家 4？',
+        'en': 'Which cache kept expert 4 after round C, the two-slot or the three-slot cache?',
+        'fr': 'Quel cache a gardé l’expert 4 après le tour C, celui à deux ou à trois places ?',
+        'ja': 'C ラウンド後もエキスパート 4 を保持したのは 2 スロットと 3 スロットのどちらですか？',
+        'ko': 'C 라운드 후 전문가 4가 남은 곳은 두 칸 캐시와 세 칸 캐시 중 어디인가요?',
+    }
+    for lang, question in valid.items():
+        base = root + lang + '/?private-query'
+        page.goto(base + '#c00-start')
+        page.locator('#c00-journal textarea').first.fill('private-note')
+        page.locator('#c00 [data-coach]').click()
+        task = preview.input_value()
+        assert task.splitlines()[0].endswith(' · ' + lang)
+        assert 'agent.md' in task.splitlines()[1] and all(n in task for n in '123')
+        assert all(x not in task for x in ('tech_blog', 'wici-ai/', 'private-', 'https://'))
+        assert not page.evaluate('window.sent.length || window.promptSent')
+        page.locator('#local-send').click()
+        assert parse_qs(urlsplit(page.evaluate('window.sent[0]')).query) == {'q': [task]}
+        page.locator('#ai-external').click()
+        assert '/agent.md' in preview.input_value()
+        page.locator('#ai-local').click()
+        page.locator('[data-intent=contribute]').click()
+        assert 'tech_blog' in preview.input_value() and 'wici-ai/inferssd' in preview.input_value()
+        page.locator('[data-intent=practice]').click()
+        expect(preview).to_have_value(task)
+        page.keyboard.press('Escape')
+        page.goto(base + '#c04-start')
+        page.locator('#open-ai').click()
+        for index in (1, 2, 0, 1):
+            choices.nth(index).click()
+        expect(page.locator('#step-count')).to_have_text('5 / 6')
+        cue = preview.input_value()
+        assert '4' in cue and 'private-' not in cue
+        if lang == 'zh-CN':
+            assert '两槽' in cue and '三槽' in cue
+        for invented in ('在 C 轮结束时，专家 4 被哪一组（Group A、B 或 C）保留在缓存中？',
+                         '两槽和三槽中，专家 4 在 Ａ 组还是 Ｂ 组？',
+                         'Which cache kept expert 4, group A (two slots) or group B (three slots)?'):
+            page.evaluate('s => window.answer = s', invented)
+            ask.click()
+            expect(result).to_contain_text('4')
+            expect(result).not_to_contain_text(invented)
+            expect(page.locator('#hint-origin')).to_have_text('')
+            assert page.evaluate('window.promptSent') == cue
+        page.evaluate('s => window.answer = s', question)
+        ask.click()
+        expect(result).to_have_text(question)
+        expect(page.locator('#hint-origin')).not_to_have_text('')
+        choices.nth(2).click()
+        expect(page.locator('#step-count')).to_have_text('6 / 6')
+        expect(result).to_be_hidden()
+        page.keyboard.press('Escape')
+    page.close()
+    print('Short first lesson, scoped handoff and probe hint validation in five languages OK', flush=True)
+
+
 def check_local_study(browser, root):
     # Intercept every navigation and clipboard write. No model, clipboard or
     # running loopback service is needed on the test machine.
@@ -1001,6 +1071,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
         check_welcome(browser, base)
         check_beginner(browser, base)
         check_media(browser, base)
+        check_local_coaching(browser, base)
         check_local_study(browser, base)
         check_guides(browser, base)
         check_coach(browser, base)

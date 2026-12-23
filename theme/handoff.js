@@ -92,10 +92,11 @@ const cacheSteps = [
   },
   {
     question: '再单独探测 4。两槽和三槽各读几次？',
-    cue: '再次探测专家 4。请问我哪一组在 C 轮后保留了它。',
+    cue: '只比较两槽缓存和三槽缓存。请用这两个名称问我，C 轮后哪一种保留了专家 4。',
+    accepts: isProbeQuestion,
     choices: ['0 / 3', '3 / 3', '3 / 0'], correct: 2,
     rule: '再次访问时才看得出之前是否留下了 4。',
-    retry: '回想 C 轮结束时，哪组把 4 留到了现在？'
+    retry: 'C 轮结束后，两槽缓存和三槽缓存中，哪一种还保留着专家 4？'
   },
   {
     question: '这次推演能支持哪条结论？',
@@ -259,6 +260,11 @@ function taskTitle(choice, intent) {
 
 function taskFor(choice, intent) {
   const header = taskTitle(choice, intent);
+  // Keep the first local turn focused on a single prediction. The guide and
+  // repository choices remain available through the other intents.
+  if (intent === 'practice' && choice === 'exercise' && lesson.exercise === 'c00-start') {
+    return header + '\n' + 'agent.md：不用工具。四张纸代表四个专家，桌上限两张，现有 1、2，接着要 3、1。等我回答后再问取纸次数和难词。现在只用一句短问句问我该换哪张纸，不复述，不解答。';
+  }
   const exercise = choice === 'exercise' || localTasks[choice] || choice.endsWith('-pr');
   let guide = exercise
     ? '先让我预测。只用一句简短的问句提示下一步，然后等我回答。不复述题目，不给答案、代码或 PR 草稿。'
@@ -324,6 +330,16 @@ function resetHint(message = '', fromModel = false) {
   hintResult.textContent = message;
 }
 cancelHint.onclick = () => resetHint('已停止。可以先做上面的问题。');
+// Only the two capacities are alternatives. C names a round, not a group.
+function isProbeQuestion(question) {
+  const text = question.normalize('NFKC');
+  const two = /两槽|二槽|二つ|두\s*칸|두\s*슬롯|\b(?:two|deux)\b|\b2\b/iu;
+  const three = /三槽|三つ|세\s*칸|세\s*슬롯|\b(?:three|trois)\b|\b3\b/iu;
+  const labels = /\b(?:groups?|groupes?)\s+[a-z]\b|[a-z]\s*(?:组|組|グループ|그룹)|(?:组|組|グループ|그룹)\s*[a-z]/iu;
+  return /\b4\b/u.test(text) && two.test(text) && three.test(text) &&
+    !labels.test(text) && !/\b[A-BD-Z]\b/u.test(text);
+}
+
 function offlineHint(reason) {
   let question = '先写下你的预测。下一步要观察哪个结果，才能判断预测是否成立？';
   if (selectedIntent() === 'contribute') {
@@ -380,7 +396,9 @@ hintButton.onclick = async () => {
     const numbered = steps === patchSteps && /[\p{N}二三四]|一[、，和]/u.test(question);
     // Recency is a misleading substitute for protection across the current round.
     const recency = /\bLRU\b|最近|更早|时间更近|访问时间|上次访问|recently|recency|ancienneté|récemment|直近|最後にアクセス|최근|오래된/i;
-    const offTopic = cache && (/\bkv\b|后续轮次|下一轮/i.test(question) ||
+    const step = steps?.[stepIndex];
+    const offTopic = cache && ((step?.accepts && !step.accepts(question)) ||
+      /\bkv\b|后续轮次|下一轮/i.test(question) ||
       (!stepIndex && recency.test(question)) ||
       (!steps[stepIndex]?.measurement && /\btokens?\b/i.test(question)) ||
       (steps === cacheSteps && !stepIndex && stepPrompt && current === 'zh-CN' &&
