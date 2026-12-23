@@ -60,6 +60,20 @@ python --version
 
 [检查服务](../chapters/01-first-chat.md#c01-3) · [资源检查](../chapters/00-readiness.md#c00-manual)
 
+## 显卡没有被识别
+
+Windows 安装器提示 `the CUDA package needs NVIDIA driver 576.57 or later here and this machine has 512.89`，或启动日志出现 `GPUs unknown: nvidia-smi failed` 和 `Failed to initialize NVML`，说明这次没有用上 NVIDIA 显卡。安装器会改装 Vulkan 包，服务仍可能通过 Vulkan 或 CPU 运行。
+
+先记录当前驱动和查看方式：
+
+**Windows · PowerShell**
+
+```powershell
+nvidia-smi --query-gpu=driver_version --format=csv,noheader
+```
+
+命令同样报 `Failed to initialize NVML` 时，先到 NVIDIA 官网把驱动更新到 576.57 或更高版本，重启后重开终端，再运行第 01 章的安装命令。安装器会重新选择 CUDA 包；`inferssd --version` 不变不代表包没有更换。更新后仍无法初始化时，保留报错并标注“GPU 未确认”，不要把 Vulkan 或 CPU 的结果写成 CUDA 验证。
+
 ## 网页能聊但助手不响应
 
 先在同一台机器重放最短 API 请求。成功时核对客户端协议、端口和模型 ID，检查是否重复拼接了 /v1。若助手在容器或另一台机器里，127.0.0.1 指的是助手自己的环境。

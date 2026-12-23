@@ -2087,5 +2087,9 @@
   "先确认终端里的 Python 版本是 3.12：⟦0⟧（macOS / Linux 用 ⟦1⟧）应输出 3.12.x。Windows 上若命令打开 Microsoft Store 或提示找不到，请先运行 ⟦2⟧，装完重开终端。InferSSD 安装包自带的 ⟦3⟧ 没有 pip，不能用来创建虚拟环境。": "First confirm the terminal runs Python 3.12: ⟦0⟧ (⟦1⟧ on macOS / Linux) should print 3.12.x. On Windows, if the command opens the Microsoft Store or is not found, run ⟦2⟧ first and reopen the terminal afterwards. The ⟦3⟧ that ships with the InferSSD installer has no pip and cannot create a virtual environment.",
   "⟦0⟧无法创建虚拟环境": "⟦0⟧Cannot create a virtual environment",
   "⟦0⟧ 报 ⟦1⟧ 失败，或 ⟦2⟧ 打开 Microsoft Store，说明当前终端没有可用的 Python 3.12。Windows 可先运行下方命令安装，装完重开终端再执行第 01 章的虚拟环境步骤。安装包自带的 ⟦3⟧ 没有 pip，不能代替系统 Python。": "If ⟦0⟧ fails with ⟦1⟧, or ⟦2⟧ opens the Microsoft Store, the terminal has no usable Python 3.12. On Windows, install it with the command below, reopen the terminal, then repeat the virtual-environment step in chapter 01. The ⟦3⟧ that ships with the installer has no pip and cannot replace a system Python.",
-  "第 01 章源码测试": "Chapter 01 source test"
+  "第 01 章源码测试": "Chapter 01 source test",
+  "⟦0⟧显卡没有被识别": "⟦0⟧The GPU was not detected",
+  "Windows 安装器提示 ⟦0⟧，或启动日志出现 ⟦1⟧ 和 ⟦2⟧，说明这次没有用上 NVIDIA 显卡。安装器会改装 Vulkan 包，服务仍可能通过 Vulkan 或 CPU 运行。": "If the Windows installer says ⟦0⟧, or the launch log shows ⟦1⟧ and ⟦2⟧, this run did not use the NVIDIA GPU. The installer switches to the Vulkan package, and the service may still run through Vulkan or the CPU.",
+  "先记录当前驱动和查看方式：": "First record the current driver and how it reports:",
+  "命令同样报 ⟦0⟧ 时，先到 NVIDIA 官网把驱动更新到 576.57 或更高版本，重启后重开终端，再运行第 01 章的安装命令。安装器会重新选择 CUDA 包；⟦1⟧ 不变不代表包没有更换。更新后仍无法初始化时，保留报错并标注“GPU 未确认”，不要把 Vulkan 或 CPU 的结果写成 CUDA 验证。": "If the command also reports ⟦0⟧, update the driver from NVIDIA's site to 576.57 or later, restart, reopen the terminal, then rerun the installation command from chapter 01. The installer will choose the CUDA package again; an unchanged ⟦1⟧ does not mean the package stayed the same. If initialization still fails after the update, keep the error and mark the GPU as unconfirmed; do not present Vulkan or CPU results as CUDA validation."
 }
