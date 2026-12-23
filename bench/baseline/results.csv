@@ -1,0 +1,12 @@
+model,engine,load_s,peak_mem_gb,math_prompt_tokens,math_prefill_tok_s,math_ttft_s,math_decode_tok_s,long_prompt_tokens,long_prefill_tok_s,code_decode_tok_s,math_answer,code_answer
+SmolLM2-135M Q4_K_M,inferssd,3.06,0.16,1,75.92,0.09,447.28,2580,7080.07,478.45,只回答数字，2 加 3 等于几？  The answer is: 2,"```python def add(a, b):     """"""Return the sum of a and b.""""""     return a + b `"
+SmolLM2-135M Q4_K_M,ollama,1.14,0.27,32,884.81,0.098,291.97,2600,699.26,284.0,你可以在下面的文章中，记住，你的回答数字是 2 加 3 等于几？  你可以在下面的文章中，记住,"```python def add(a, b):     return a + b ```  This function uses the built-in `"
+Qwen2.5-0.5B Q4_K_M,inferssd,2.07,0.2,43,933.2,0.051,20.15,959,1570.71,278.9,5,"```python def add(a, b):     return a + b ```"
+Qwen2.5-0.5B Q4_K_M,ollama,0.91,0.61,43,249.18,0.116,211.71,997,344.04,113.5,5,"```python def add(a, b):     return a + b ```"
+Llama-3.2-1B Q4_K_M,inferssd,2.59,0.21,47,757.93,0.094,275.1,1260,1940.23,242.04,5,"```python def add(a, b):     return a + b ```"
+Llama-3.2-1B Q4_K_M,ollama,1.19,1.0,47,293.22,0.094,115.99,1298,331.91,63.02,5,"```python def add(a, b):     return a + b ```"
+Qwen2.5-3B Q4_K_M,inferssd,4.11,0.22,43,330.66,0.092,135.23,959,267.08,109.95,5,"```python def add(a, b):     return a + b ```"
+Qwen2.5-3B Q4_K_M,ollama,1.91,2.21,43,107.87,0.303,48.88,997,121.16,26.04,5,"```python def add(a, b):     return a + b ```"
+Qwen2.5-7B-Instruct Q4_K_M,inferssd,6.21,0.33,43,118.54,0.254,84.94,959,455.56,56.72,5,"```python def add(a, b):     return a + b ```"
+Qwen2.5-7B-Instruct Q4_K_M,ollama,3.93,4.7,43,47.49,0.746,20.19,997,55.17,12.32,5,"```python def add(a, b):     return a + b ```"
+Qwen4-35B-A3B UD-Q4_K_M,inferssd,37.41,7.95,35,12.32,3.535,10.16,868,46.62,12.03,5,"```python def add(a, b):     """"""Return the sum of a and b.""""""     return a + b `"
