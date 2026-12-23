@@ -12,3 +12,5 @@ Qwen2.5-7B-Instruct Q4_K_M,ollama,3.93,4.7,43,47.49,0.746,20.19,997,55.17,12.32,
 Qwen4-35B-A3B UD-Q4_K_M,inferssd,37.41,7.95,35,12.32,3.535,10.16,868,46.62,12.03,5,"```python def add(a, b):     """"""Return the sum of a and b.""""""     return a + b `"
 Qwen4-35B-A3B UD-Q4_K_M,colibri,3.55,2.85,36,5.25,9.522,,869,6.81,3.91,5,"```python def add(a, b):     return a + b ```"
 Qwen4-35B-A3B UD-Q4_K_M,colibri-vulkan,32.11,3.03,36,12.03,4.157,,869,64.98,5.38,5,"```python def add(a, b):     return a + b ```"
+Qwen4-35B-A3B UD-Q4_K_M,inferssd-cuda,15.38,10.06,35,5.56,3.493,9.53,868,135.33,15.81,5,"```python def add(a, b):     """"""Return the sum of a and b.""""""     return a + b `"
+Qwen4-35B-A3B UD-Q4_K_M,strata,40.17,3.55,36,15.6,2.526,9.0,869,69.7,4.7,5,"```python def add(a, b):     return a + b ```"

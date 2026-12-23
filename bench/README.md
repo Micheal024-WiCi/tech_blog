@@ -10,10 +10,11 @@
 | `bench.py` | 单模型单引擎基准：InferSSD、Ollama、Colibri 三个引擎的启动/加载、TTFT、长提示预填充、128 token 代码题解码、内存 |
 | `run_all.py` | 按 `models.json` 依次跑引擎（`--engine both\|inferssd\|ollama\|colibri`），追加写入 `results.csv` |
 | `download.py` | 按 `models.json` 从 ModelScope（默认）或 Hugging Face 下载 GGUF |
+| `strata_bench.py` | 单模型单引擎基准：Strata（`strata.cmd launch` 启动，服务端 `timings`），输出字段与 `bench.py` 相同 |
 | `collect_meta.py` | 采集操作系统、CPU、内存、GPU、驱动和引擎版本，写入 `machine.json` |
 | `prompts.json` | 固定提示词与采样参数（含 `{nonce}` 防缓存） |
 | `models.json` | 模型矩阵：仓库、文件名、大小、相对路径、Ollama 模型名、Colibri 支持情况 |
-| `baseline/results.csv` | 基线机器（i7-12700H / 15.7 GiB / RTX 3060 Laptop）的原始结果 |
+| `baseline/results.csv` | 基线机器（i7-12700H / 15.7 GiB / RTX 3060 Laptop）的原始结果；`engine` 列区分 `inferssd`（驱动 512.89 Vulkan 包）、`inferssd-cuda`（驱动 621.47 CUDA 包）、`colibri`、`colibri-vulkan`、`strata`、`ollama` |
 | `baseline/machine.json` | 基线机器的硬件与软件快照 |
 | `REPORT.md` | 基线结果表、分析与可直接用于宣传的结论 |
 | `ENGINES.md` | 扩展引擎（Basalt / Project Maya / Colibri / Strata）的硬件门槛与实测记录 |
@@ -114,6 +115,8 @@ Get-Content runs/my-pc/results.csv
 - 没有其他模型服务占用 8080/11434 端口，也没有其他大模型占用内存。
 - 测 Qwen4 前关闭不必要的程序；基线机 15.7 GiB 内存下服务约占用 8 GiB 工作集。
 - 如果 NVIDIA 驱动低于 576.57，InferSSD 会装 Vulkan 包；`nvidia-smi` 失败时结果只能标为 CPU/Vulkan，不能写成 CUDA 验证。
+- 驱动升到 576.57+ 后重跑 InferSSD 安装器会自动换装 CUDA 包（`engine-resources.json` 的 `capabilities.gpu_backends` 变为 `["CUDA"]`）；
+  换 GPU 后端后的首次启动会做一次硬件标定（基线机约 245 s），第二次起加载约 15 s。基线机的升级过程见 `ENGINES.md` 第 0 节。
 
 ### 用 Colibri 跑 Qwen4-35B-A3B
 
@@ -132,6 +135,24 @@ python run_all.py --engine colibri --only qwen4 --out runs/my-pc/results-vulkan.
 
 矩阵里只有 Qwen4-35B-A3B 属于 Colibri 支持的架构（`qwen4exp`）；其余小模型（Llama / Qwen2.5）Colibri 不识别，`run_all.py` 会跳过。
 `COLI_PYTHON` 可指定运行 `coli` 启动器的 Python（默认用当前解释器）。
+
+### 用 Strata 跑 Qwen4-35B-A3B
+
+Strata（`Niko1221/Strata`）通过 `strata.cmd launch` 下载模型专用的 CUDA 引擎并启动服务，详见 `ENGINES.md`。
+
+```powershell
+# 1. 解压 Strata Windows 发行包，STRATA_APP 指向含 bin\strata.cmd 的目录
+$env:STRATA_APP        = "D:\engines\strata\app"
+$env:STRATA_MODEL_PATH = "D:\models\unsloth--Qwen4-35B-A3B-GGUF\UD-Q4_K_M"
+$env:STRATA_DATA_DIR   = "D:\engines\strata\data"   # 引擎下载与模型 pack，可省略（默认 bench/strata-data）
+
+# 2. 跑 Qwen4（--thinking off 对齐其它引擎的直接回答；默认 8091 端口；结束自动 strata launch --stop）
+python strata_bench.py                                 # 写 strata_results.csv
+```
+
+`STRATA_PROCESSES`（默认 `strata`）用于内存统计，`STRATA_OUT` 改输出文件，`STRATA_THINKING=on` 可恢复默认 thinking。
+Strata 的吞吐取自服务端返回的 `timings`（`prompt_per_second` / `predicted_per_second`），TTFT 为流式首个 `content` 块时间。
+它要求 NVIDIA 驱动 580+，引擎日志在 `%LOCALAPPDATA%\Strata\launch\*.engine.log`。
 
 ### 平台说明
 
@@ -155,6 +176,7 @@ python run_all.py --engine colibri --only qwen4 --out runs/my-pc/results-vulkan.
 | `math_answer` / `code_answer` | 实际回答，便于人工核对 |
 
 跨机器对比前先核对 `machine.json`：引擎版本、驱动/后端、内存和是否 GPU 加速一致，数据才可比。
+`engine` 列带后缀的行（`inferssd-cuda`、`colibri-vulkan`）表示同一引擎的不同后端/驱动；`strata` 行由 `strata_bench.py` 生成。
 
 ## 7. 已知限制
 
