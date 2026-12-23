@@ -1,7 +1,8 @@
-# 端侧模型基准测试包（InferSSD vs Ollama）
+# 端侧模型基准测试包（InferSSD / Ollama / Magnitude / Colibri / Strata）
 
 这是一套可复制到其他机器的测试标准：固定模型、固定提示词、固定参数、固定记录格式。
-本目录随教程仓库一起分发；本机跑出的基线结果在 `baseline/`，分析与可直接引用的结论见 `REPORT.md`。
+本目录随教程仓库一起分发；本机跑出的基线结果在 `baseline/`，分析与可直接引用的结论见 `REPORT.md`
+（最新环境 621.47 下六引擎跑 Qwen4-35B-A3B 的大横评在第 1–3 节，扩展引擎的安装与门槛见 `ENGINES.md`）。
 
 ## 1. 目录
 
@@ -11,13 +12,14 @@
 | `run_all.py` | 按 `models.json` 依次跑引擎（`--engine both\|inferssd\|ollama\|colibri`），追加写入 `results.csv` |
 | `download.py` | 按 `models.json` 从 ModelScope（默认）或 Hugging Face 下载 GGUF |
 | `strata_bench.py` | 单模型单引擎基准：Strata（`strata.cmd launch` 启动，服务端 `timings`），输出字段与 `bench.py` 相同 |
+| `magnitude_bench.py` | 单模型单引擎基准：Magnitude（`magnitude serve` 的 OpenAI 兼容接口，服务端 `timings`），输出字段与 `bench.py` 相同 |
 | `collect_meta.py` | 采集操作系统、CPU、内存、GPU、驱动和引擎版本，写入 `machine.json` |
 | `prompts.json` | 固定提示词与采样参数（含 `{nonce}` 防缓存） |
 | `models.json` | 模型矩阵：仓库、文件名、大小、相对路径、Ollama 模型名、Colibri 支持情况 |
-| `baseline/results.csv` | 基线机器（i7-12700H / 15.7 GiB / RTX 3060 Laptop）的原始结果；`engine` 列区分 `inferssd`（驱动 512.89 Vulkan 包）、`inferssd-cuda`（驱动 621.47 CUDA 包，预热后）、`inferssd-cuda-cold`（CUDA 包首次启动，含硬件标定）、`colibri`、`colibri-vulkan`、`strata`（三次运行三行）、`ollama` |
+| `baseline/results.csv` | 基线机器（i7-12700H / 15.7 GiB / RTX 3060 Laptop）的原始结果；`engine` 列区分 `inferssd-cuda`（驱动 621.47 CUDA 包，预热后）、`inferssd-cuda-cold`（CUDA 包首次启动，含硬件标定）、`magnitude`（四次运行四行）、`strata`（三次运行三行）、`colibri`（CPU）、`colibri-vulkan` / `colibri-vulkan-cold`、`colibri-cuda`；前 10 行小模型基线是驱动更新前（512.89 Vulkan 包）的 `inferssd` / `ollama` 对照 |
 | `baseline/machine.json` | 基线机器的硬件与软件快照 |
 | `REPORT.md` | 基线结果表、分析与可直接用于宣传的结论 |
-| `ENGINES.md` | 扩展引擎（Basalt / Project Maya / Colibri / Strata）的硬件门槛与实测记录 |
+| `ENGINES.md` | 扩展引擎（Magnitude / Colibri / Strata / Basalt / Project Maya）的硬件门槛与实测记录 |
 
 脚本只依赖 Python 3.12 标准库，不需要额外 pip 包。模型文件、`Modelfiles/`、日志、
 本机生成的 `machine.json` / `results.csv` 都已在 `.gitignore` 中，不会进仓库。
@@ -118,6 +120,31 @@ Get-Content runs/my-pc/results.csv
 - 驱动升到 576.57+ 后重跑 InferSSD 安装器会自动换装 CUDA 包（`engine-resources.json` 的 `capabilities.gpu_backends` 变为 `["CUDA"]`）；
   换 GPU 后端后的首次启动会做一次硬件标定（基线机约 245 s），第二次起加载约 15 s。基线机的升级过程见 `ENGINES.md` 第 0 节。
 
+### 用 Magnitude 跑 Qwen4-35B-A3B
+
+Magnitude（`magnitudedev/magnitude`）用 CLI 管理推理服务，`magnitude serve` 在 `127.0.0.1:10100` 提供 OpenAI 兼容接口，
+响应带 llama.cpp 风格 `timings`，详见 `ENGINES.md`。
+
+```powershell
+# 1. 安装（per-user，不需要管理员）
+irm https://magnitude.dev/install.ps1 | iex
+magnitude models folders add "D:\models\unsloth--Qwen4-35B-A3B-GGUF\UD-Q4_K_M"
+magnitude models list              # 记下模型 id，例如 local:qwen4-35b-a3b-q4_k_m:fa33852bdc3c
+
+# 2. 15.7 GiB 内存的机器先压低内存上限，否则会 InsufficientMemory / MemoryPressure
+magnitude memory set --ram-max 8G --ram-reserve 512M
+magnitude serve                    # 后台常驻，/inference/v1
+magnitude models load <模型 id>    # 异步加载，用 magnitude status 看 "Active model"
+
+# 3. 测量（默认用基线机的模型 id，可用环境变量覆盖）
+$env:MAGNITUDE_LOAD_S = "23.4"     # 可选：日志里 loading → model ready 的秒数
+python magnitude_bench.py          # 写 magnitude_results.csv
+```
+
+`MAGNITUDE_URL`（默认 `http://127.0.0.1:10100/inference/v1`）、`MAGNITUDE_MODEL`、`MAGNITUDE_OUT`、`MAGNITUDE_PROCESSES`（默认 `magnitude-inference`）可覆盖。
+基准请求带 `"reasoning_effort": "none"`，关掉默认的 thinking，与其它引擎的直接作答对齐。
+它不会自动启动/停止服务：跑之前确认 `magnitude status` 显示 `Runtime Ready` 且 `Active model` 是目标模型。
+
 ### 用 Colibri 跑 Qwen4-35B-A3B
 
 Colibri（`JustVugg/colibri`）是纯 C 的 MoE 引擎，可直接读 GGUF 原文件，详见 `ENGINES.md`。
@@ -176,7 +203,8 @@ Strata 的吞吐取自服务端返回的 `timings`（`prompt_per_second` / `pred
 | `math_answer` / `code_answer` | 实际回答，便于人工核对 |
 
 跨机器对比前先核对 `machine.json`：引擎版本、驱动/后端、内存和是否 GPU 加速一致，数据才可比。
-`engine` 列带后缀的行（`inferssd-cuda`、`inferssd-cuda-cold`、`colibri-vulkan`）表示同一引擎的不同后端/驱动或冷/热启动；`strata` 行由 `strata_bench.py` 生成，同引擎重复运行会追加多行。
+`engine` 列带后缀的行表示同一引擎的不同后端或冷/热启动：`inferssd-cuda`（CUDA 包预热后）、`inferssd-cuda-cold`（CUDA 包首次启动，含硬件标定）、
+`colibri`（CPU）、`colibri-vulkan` / `colibri-vulkan-cold`、`colibri-cuda`；`magnitude` 与 `strata` 行由各自的脚本生成，重复运行会追加多行。
 
 ## 7. 已知限制
 
