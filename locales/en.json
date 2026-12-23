@@ -1967,7 +1967,7 @@
   "先用⟦0⟧验证下载、启动和回复。它的中文和算术能力有限，不能用它的答案判断安装是否成功。": "Use the ⟦0⟧ to check the download, startup and response. Its Chinese and arithmetic skills are limited, so answer accuracy is a poor installation check.",
   "课程实操 · Qwen4 · 约 35.2 GB": "Course exercises · Qwen4 · about 35.2 GB",
   "下载时进度条按完成的文件计数。长时间显示 0/2 时先看网络和磁盘活动。若要中断，按 Ctrl+C，等终端返回后再运行同一条命令。保留原下载目录，客户端会检查已有文件。": "The progress bar counts completed files. If it stays at 0/2, check network and disk activity. To interrupt, press Ctrl+C. Wait for the prompt before rerunning the same command. Keep the original folder so the client can check existing files.",
-  "打开⟦0⟧，新建对话，确认模型名。页面标题可能显示 llama.cpp。若改过端口，网址和检查命令都要改。": "Open the ⟦0⟧, start a new chat and check the model name. The page title may say llama.cpp. If you changed the port, update both the URL and the checks.",
+  "打开⟦0⟧，新建对话，确认模型名。页面标题可能显示 llama.cpp。请更新至最新内核。若改过端口，网址和检查命令都要改。": "Open the ⟦0⟧, start a new chat and check the model name. The page title may say llama.cpp. Please update to the latest version of the InferSSD engine. If you changed the port, update both the URL and the checks.",
   "⟦0⟧　发送下面的英文测试句，收到非空回复即可。要换成课程模型，先在窗口 A 按 Ctrl+C，等命令提示符回来，再启动 Qwen4。": "⟦0⟧ Send the English prompt below. Any nonempty reply confirms the connection. To switch models, press Ctrl+C in A, wait for the prompt and then start Qwen4.",
   "⟦0⟧　发送下面的问题。": "⟦0⟧ Send the question below.",
   "小模型试用": "quick test with the small model",
