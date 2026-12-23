@@ -2083,5 +2083,9 @@
   "请当助教，把下面的提示改写成一个简短的引导问题。只输出一个问句，不回答，不解释，不列举数字。": "Rephrase the prompt below as one short guiding question. Output only the question. Omit answers, explanations and numbers.",
   "先确认修复是否已发布。如何确认你安装的版本包含修复？": "Check if the fix has shipped. How can I verify that my installed version includes it?",
   "我准备提交结课作业。如何说明本次改动和验证结果？": "I am submitting coursework. How should I describe my change and checks?",
-  "我遇到了真实故障。怎样用最少的步骤复现？": "I encountered a real problem. What is the shortest way to reproduce it?"
+  "我遇到了真实故障。怎样用最少的步骤复现？": "I encountered a real problem. What is the shortest way to reproduce it?",
+  "先确认终端里的 Python 版本是 3.12：⟦0⟧（macOS / Linux 用 ⟦1⟧）应输出 3.12.x。Windows 上若命令打开 Microsoft Store 或提示找不到，请先运行 ⟦2⟧，装完重开终端。InferSSD 安装包自带的 ⟦3⟧ 没有 pip，不能用来创建虚拟环境。": "First confirm the terminal runs Python 3.12: ⟦0⟧ (⟦1⟧ on macOS / Linux) should print 3.12.x. On Windows, if the command opens the Microsoft Store or is not found, run ⟦2⟧ first and reopen the terminal afterwards. The ⟦3⟧ that ships with the InferSSD installer has no pip and cannot create a virtual environment.",
+  "⟦0⟧无法创建虚拟环境": "⟦0⟧Cannot create a virtual environment",
+  "⟦0⟧ 报 ⟦1⟧ 失败，或 ⟦2⟧ 打开 Microsoft Store，说明当前终端没有可用的 Python 3.12。Windows 可先运行下方命令安装，装完重开终端再执行第 01 章的虚拟环境步骤。安装包自带的 ⟦3⟧ 没有 pip，不能代替系统 Python。": "If ⟦0⟧ fails with ⟦1⟧, or ⟦2⟧ opens the Microsoft Store, the terminal has no usable Python 3.12. On Windows, install it with the command below, reopen the terminal, then repeat the virtual-environment step in chapter 01. The ⟦3⟧ that ships with the installer has no pip and cannot replace a system Python.",
+  "第 01 章源码测试": "Chapter 01 source test"
 }
