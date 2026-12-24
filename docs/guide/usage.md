@@ -41,7 +41,7 @@ http://127.0.0.1:8080/v1
 
 使用桌面端时，复制任务到 Local Assistant 的新对话。使用 Linux 时，先启动 InferSSD CLI。若希望离线练习，请关闭助手的联网工具。需要使用云端服务时再选「其他助手」。
 
-章节里的「用 AI 陪我学」与顶栏使用同一面板。点「选章与补充进度」可换路线或补充脱敏进度，手填内容只用于自己复制的任务。也可直接选「安装学习 Skill」。
+点「选章与补充进度」可换路线或补充脱敏进度，手填内容只用于自己复制的任务。也可直接选「安装学习 Skill」。
 
 [试读第 04 章](../chapters/04-cache-miss.md#c04-source) · [下载学习 Skill ↓](https://micheal024-wici.github.io/tech_blog/learn-inferssd.zip)
 
