@@ -244,7 +244,51 @@ basalt doctor: error: a problem above stops `basalt serve`
 
 结论：驱动已满足，但本机 RTX 3060 Laptop 是 Ampere（sm_86），不是 Blackwell（sm_120），换驱动也无法运行；没有数据。
 
-## 8. 宣传口径
+## 8. Mistral 5 Nano（`nemochonk`，UD-IQ2_XXS）
+
+`mistralai/NemoChonk-Nano-95B-A7B-Preview`（Mistral 5 Nano）：95B 参数 MoE / 约 7B 激活 / 1M 上下文 / 文本+图像，GGUF 架构名 `nemochonk`。
+量化：unsloth **UD-IQ2_XXS**（26.76 GB 单文件，`file type = IQ2_XXS - 2.0625 bpw`，含元数据约 2.25 bits/参数）。
+下载：ModelScope `unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF`，sha256 `72a642e0b534291b6af359d08813d31d674d33cd0c5312ee035c0dc081b55839`。
+
+### InferSSD 试跑（已实测）
+
+```powershell
+python patch_nemochonk_template.py "<...>\NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf"   # 见下
+inferssd serve -m "<...>\NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf" --port 8080 --context 4096
+python mistral5_bench.py        # reasoning_effort=low，写 mistral5_results.csv
+```
+
+- **模板补丁**：GGUF 内嵌模板（Mistral v15，10,060 字节）用 `-1` 作哨兵（`namespace(idx=-1)` ×1、`strip_idx=-1)` ×2、`else -1 -%}` ×1），
+  InferSSD 的 Jinja 解析器报 `common_chat_templates_init: error: Unexpected token: - of type 21` → `exiting due to model loading error`。
+  `patch_nemochonk_template.py` 把 4 处改成 `(0-1)`、删掉头部注释 16 字节、在注释里补 4 个空格，总长度仍是 10,060 字节（张量偏移不变）；
+  原模板存为 `<gguf>.chat_template.jinja`，`--revert` 还原。失败与成功的日志在 `baseline/logs/inferssd-mistral5-ud-iq2_xxs/`。
+- **启动**：全新量化格式触发一次 CPU 标定（IQ1_S/IQ2_S/IQ2_XS/IQ2_XXS × 线程数，结果缓存到 `machine.json`）；
+  之后 `main: loading model` → `model loaded` 10.1 s。策略：`offloaded 41/41 layers to GPU`（CUDA0 2846 MiB dense）+ `CPU_Mapped 24807 MiB`（专家 mmap），
+  `vram.max_slots = 0`，解码 20 线程 / 预填充 19 线程。
+- **thinking 不可关**：`chat template, thinking = 1, reasoning_effort = [low, high, max], default = 'high'`；请求带 `reasoning_effort: "low"` 可缩短思考
+  （数学题 46 → 35 token），没有 none。high 下 8 token 的长提示预算被思考吃光、`content` 为空。
+- **结果**（`baseline/results.csv` 两行：`inferssd` = low，`inferssd-thinking` = 默认 high）：
+
+| 运行 | 加载 s | 工作集 GB | 数学题 tok | 数学题预填充 tok/s | TTFT s | 数学题解码 tok/s | 长提示 tok | 长提示预填充 tok/s | 代码题解码 tok/s | 2+3 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| `reasoning_effort=low` | 10.1 | 9.53 | 26 | 18.48 | 4.99 | 24.39 | 1145 | 173.67 | 15.04 | 5 |
+| 默认（high） | 10.1 | 8.76 | 26 | 9.41 | — | 10.98 | 1145 | 176.94 | 14.96 | 5 |
+
+  TTFT 是思考后第一个可见 `content` 块的时间；题面 token 数比 Qwen4 少（数学 26 对 35），长提示多（1145 对 868，模板带 `[MODEL_SETTINGS]` 前导）。
+
+### 其他引擎对 `nemochonk` 的支持（查本地程序/文档，除 InferSSD 外未实测）
+
+| 引擎 | 支持 | 本机能否跑 | 依据 |
+| --- | --- | --- | --- |
+| InferSSD 261222.730 | 是 | **已跑通**（需模板补丁） | `llama.dll` 含 `nemochonk` |
+| Magnitude 0.3.50 | 是 | 未测（大概率能） | `magnitude-inference.exe` 21 处 `nemochonk` |
+| Strata v0.2.40 | 是 | 未测（大概率能） | `engine/src/nemochonk/nc_engine.cu`、`serve/nemochonk_dialect.py` |
+| Project Maya v1.2.35 | 是 | 不能 | CHANGELOG “Mistral 5 Nano engine”、`maya-nemochonk`；缺 CUDA Toolkit 12.8 + VS Build Tools |
+| Basalt v0.11.0 | 是 | 不能 | `docs/models/mistral5.md`（`jesdga/Mistral-5-Nano-Basalt`，55 GiB）；需 Blackwell sm_120 |
+| Colibri v2.4.0 | **否** | 不能 | 程序与族注册表无 `nemochonk` |
+| Ollama 0.40.22（本机） | 否 | 不能 | 安装目录二进制无 `nemochonk`；模型库有 `mistral-5-nano` 标签，较新版本可能支持 |
+
+## 9. 宣传口径
 
 可以写：
 

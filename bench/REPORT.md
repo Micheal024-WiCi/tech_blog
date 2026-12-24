@@ -151,3 +151,36 @@ python run_all.py --engine colibri --only qwen4 --out runs/my-pc/results.csv
 ```
 
 每个脚本的输出字段与 `bench.py` 完全相同，直接追加到同一份 CSV。跨机器比较前先跑 `collect_meta.py`，确认驱动与后端一致。
+基线机最新环境各行的引擎原始日志在 `baseline/logs/`（说明见其中的 `README.md`）。
+
+## 9. 附加模型：Mistral 5 Nano（`nemochonk`，UD-IQ2_XXS）在 InferSSD 上
+
+模型：`mistralai/NemoChonk-Nano-95B-A7B-Preview`（Mistral 5 Nano），95B 参数 MoE / 约 7B 激活 / 1M 上下文 / 文本+图像，
+GGUF 架构名 `nemochonk`，许可 mistral-5-ecosystem-open-weight-license。用的是 unsloth 最小量化 **UD-IQ2_XXS**（26.76 GB 单文件，
+`file type = IQ2_XXS - 2.0625 bpw`，按文件大小摊到 95.2B 参数约 2.25 bits/参数）。ModelScope 镜像下载，sha256 `72a642e0…` 与仓库一致。
+
+**这是一次额外的试跑，不和第 1 节的 Qwen4 横评混在一起**：模型不同（95B-A7B 对 35B-A3B），量化也不同（2 bit 对 UD-Q4_K_M）。
+
+| 运行 | 加载 s | 工作集 GB | 数学题 tok | 数学题预填充 tok/s | TTFT s | 数学题解码 tok/s | 长提示 tok | 长提示预填充 tok/s | 代码题解码 tok/s | 2+3 | 代码题 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: | --- |
+| InferSSD，`reasoning_effort=low` | 10.1 | 9.53 | 26 | 18.48 | 4.99 | 24.39 | 1145 | 173.67 | 15.04 | 5 | `def add(a, b): return a + b` |
+| InferSSD，默认（`reasoning_effort=high`） | 10.1 | 8.76 | 26 | 9.41 | — | 10.98 | 1145 | 176.94 | 14.96 | 5 | 同上 |
+
+- **能跑**：`llama.dll` 认识 `nemochonk`；41/41 层 dense 放 GPU（CUDA0 2846 MiB），21.7 GiB 专家走 CPU mmap/SSD 流式读（20 线程解码 / 19 线程预填充）。
+  预热后 `main: loading model` → `model loaded` 10.1 s，工作集约 9 GB。首次启动会做一次 IQ1_S/IQ2_S/IQ2_XS/IQ2_XXS 的 CPU 标定，结果缓存到 `machine.json`。
+- **需要修补聊天模板**：GGUF 内嵌的 Mistral v15 模板用了 `-1` 负数字面量（`namespace(idx=-1)`、`strip_idx=-1`、`else -1`），
+  InferSSD 这一版 Jinja 解析器报 `common_chat_templates_init: error: Unexpected token: - of type 21` 并退出，`inferssd serve` 又没有 `--no-jinja` / `--chat-template`。
+  `patch_nemochonk_template.py` 把 4 处 `-1` 改成等价的 `(0-1)`（并在注释里补空格，字节长度严格不变），之后正常启动；`--revert` 还原。
+  两次日志都在 `baseline/logs/inferssd-mistral5-ud-iq2_xxs/`。
+- **这个模型总是 thinking**：模板只接受 `reasoning_effort` = low/high/max（默认 high），llama.cpp 报 `turns thinking off = 0`。
+  所以上表 "low" 行是接近直接作答的配置，TTFT 4.99 s 是思考后第一个可见 `content` 块的时间；high 行的流式请求在 64 token 预算内没等到 `content`
+  （`math_ttft_s` 为空），长提示 8 token 预算全被思考吃掉（`content` 为空，预填充数字不受影响）。
+- **题面 token 数不同**：模板在首条用户消息前加 `[MODEL_SETTINGS]{"reasoning_effort":…}[/MODEL_SETTINGS]`，加上 tokenizer 不同，
+  数学题 26 token（Qwen4 为 35）、长提示 1145 token（Qwen4 为 868），比较预填充时请连同 token 数一起看。
+- **速度印象**（单次、单机、IQ2_XXS）：长提示预填充约 174–177 tok/s，解码约 15 tok/s，与第 1 节里 Qwen4-35B-A3B 在 InferSSD CUDA 上的
+  135 tok/s / 15.8 tok/s 同一量级或更高；但 IQ2_XXS 是很低的量化，不能据此说"Mistral 5 Nano 比 Qwen4 快"。
+
+同一台机器上其他引擎对 `nemochonk` 的支持（查各引擎本地程序/文档，未实测）：Magnitude 0.3.50 的 `magnitude-inference.exe` 含 `nemochonk`、
+Strata v0.2.40 自带 `nemochonk` 专用引擎源码、Basalt v0.11.0 有 `docs/models/mistral5.md`（需 Blackwell，本机不能）、
+Project Maya v1.2.35 有 `maya-nemochonk` 引擎（本机缺 CUDA Toolkit 12.8 + VS Build Tools，不能）；
+Colibri v2.4.0 不支持；本机 Ollama 0.40.22 的二进制里也没有 `nemochonk`（它的模型库已有 `mistral-5-nano` 标签，较新版本可能支持）。

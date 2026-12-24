@@ -1,0 +1,270 @@
+[2026-12-23T09:48:22.367Z] magnitude-service.exe started (pid 28264)
+[17:48:22.707] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[17:48:22.749] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[2026-12-23T10:03:32.102Z] magnitude-service.exe started (pid 11800)
+[18:03:32.439] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[18:03:32.478] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[18:15:14.876] WARN (#114): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[18:15:14.995] FATAL (#111): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 21600 exited unexpectedly with code 4294967295
+[18:15:14.996] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 4294967295).
+[2026-12-23T10:15:15.027Z] magnitude-service.exe exited with code 1
+[2026-12-23T10:15:16.039Z] magnitude-service.exe started (pid 23164)
+[18:15:16.379] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[18:15:16.419] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[18:16:22.920] WARN (#124): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[18:16:22.978] FATAL (#121): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 12148 exited unexpectedly with code 4294967295
+[18:16:22.979] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 4294967295).
+[2026-12-23T10:16:23.035Z] magnitude-service.exe exited with code 1
+[2026-12-23T10:16:24.044Z] magnitude-service.exe started (pid 29232)
+[18:16:24.381] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[18:16:24.422] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[18:17:27.931] WARN (#114): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[18:17:27.993] FATAL (#111): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 12992 exited unexpectedly with code 4294967295
+[18:17:27.994] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 4294967295).
+[2026-12-23T10:17:28.024Z] magnitude-service.exe exited with code 1
+[2026-12-23T10:17:29.036Z] magnitude-service.exe started (pid 12972)
+[18:17:29.369] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[18:17:29.409] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[18:17:52.572] WARN (#114): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[18:17:52.741] FATAL (#111): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 5824 exited unexpectedly with code 4294967295
+[18:17:52.742] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 4294967295).
+[2026-12-23T10:17:52.771Z] magnitude-service.exe exited with code 1
+[2026-12-23T10:17:54.779Z] magnitude-service.exe started (pid 29552)
+[18:17:55.108] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[18:17:55.148] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[18:21:35.849] WARN (#114): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[18:21:35.934] FATAL (#111): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 7044 exited unexpectedly with code 4294967295
+[18:21:35.935] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 4294967295).
+[2026-12-23T10:21:35.967Z] magnitude-service.exe exited with code 1
+[2026-12-23T10:21:36.975Z] magnitude-service.exe started (pid 7784)
+[18:21:37.317] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[18:21:37.355] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[18:23:28.152] WARN (#124): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[18:23:28.199] FATAL (#121): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 21136 exited unexpectedly with code 4294967295
+[18:23:28.200] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 4294967295).
+[2026-12-23T10:23:28.231Z] magnitude-service.exe exited with code 1
+[2026-12-23T10:23:29.238Z] magnitude-service.exe started (pid 2544)
+[18:23:29.612] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[18:23:29.654] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[18:37:36.145] WARN (#114): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[18:37:36.269] FATAL (#111): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 10760 exited unexpectedly with code 1
+[18:37:36.270] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 1).
+[2026-12-23T10:37:36.300Z] magnitude-service.exe exited with code 1
+[2026-12-23T10:37:37.310Z] magnitude-service.exe started (pid 14332)
+[18:37:37.669] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[18:37:37.707] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[2026-12-23T10:44:38.786Z] magnitude-service.exe started (pid 7984)
+[18:44:39.304] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[18:44:39.365] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[2026-12-23T10:50:39.330Z] magnitude-service.exe started (pid 3848)
+[18:50:39.879] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[18:50:39.942] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[2026-12-23T10:56:36.632Z] magnitude-service.exe started (pid 20084)
+[18:56:36.972] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[18:56:37.011] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[19:02:28.448] WARN (#114): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[19:02:28.644] FATAL (#111): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 28368 exited unexpectedly with code 1
+[19:02:28.645] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 1).
+[2026-12-23T11:02:28.677Z] magnitude-service.exe exited with code 1
+[2026-12-23T11:02:29.699Z] magnitude-service.exe started (pid 22236)
+[19:02:30.030] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[19:02:30.070] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[19:03:16.870] WARN (#114): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[19:03:16.953] FATAL (#111): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 16000 exited unexpectedly with code 1
+[19:03:16.954] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 1).
+[2026-12-23T11:03:16.984Z] magnitude-service.exe exited with code 1
+[2026-12-23T11:03:17.995Z] magnitude-service.exe started (pid 15448)
+[19:03:18.328] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[19:03:18.369] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+[19:04:39.661] WARN (#114): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[19:04:39.745] FATAL (#111): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 11852 exited unexpectedly with code 1
+[19:04:39.746] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 1).
+[2026-12-23T11:04:39.776Z] magnitude-service.exe exited with code 1
+[2026-12-23T11:04:40.785Z] magnitude-service.exe started (pid 21648)
+[19:04:41.131] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[19:04:41.174] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default

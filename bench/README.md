@@ -13,11 +13,14 @@
 | `download.py` | 按 `models.json` 从 ModelScope（默认）或 Hugging Face 下载 GGUF |
 | `strata_bench.py` | 单模型单引擎基准：Strata（`strata.cmd launch` 启动，服务端 `timings`），输出字段与 `bench.py` 相同 |
 | `magnitude_bench.py` | 单模型单引擎基准：Magnitude（`magnitude serve` 的 OpenAI 兼容接口，服务端 `timings`），输出字段与 `bench.py` 相同 |
+| `patch_nemochonk_template.py` | 就地修补 NemoChonk（Mistral 5 Nano）GGUF 内嵌聊天模板里的 `-1`，长度不变；`--revert` 还原 |
+| `mistral5_bench.py` | 对已在运行的 InferSSD 服务测 Mistral 5 Nano（带 `reasoning_effort`，TTFT 取首个可见 `content` 块），输出字段与 `bench.py` 相同 |
 | `collect_meta.py` | 采集操作系统、CPU、内存、GPU、驱动和引擎版本，写入 `machine.json` |
 | `prompts.json` | 固定提示词与采样参数（含 `{nonce}` 防缓存） |
 | `models.json` | 模型矩阵：仓库、文件名、大小、相对路径、Ollama 模型名、Colibri 支持情况 |
 | `baseline/results.csv` | 基线机器（i7-12700H / 15.7 GiB / RTX 3060 Laptop）的原始结果；`engine` 列区分 `inferssd-cuda`（驱动 621.47 CUDA 包，预热后）、`inferssd-cuda-cold`（CUDA 包首次启动，含硬件标定）、`magnitude`（四次运行四行）、`strata`（三次运行三行）、`colibri`（CPU）、`colibri-vulkan` / `colibri-vulkan-cold`、`colibri-cuda`；前 10 行小模型基线是驱动更新前（512.89 Vulkan 包）的 `inferssd` / `ollama` 对照 |
 | `baseline/machine.json` | 基线机器的硬件与软件快照 |
+| `baseline/logs/` | 最新环境（621.47）各行对应的引擎原始日志（InferSSD Qwen4 冷/热、Mistral 5 Nano 失败与成功、Strata、Colibri、Magnitude），说明见其中的 `README.md` |
 | `REPORT.md` | 基线结果表、分析与可直接用于宣传的结论 |
 | `ENGINES.md` | 扩展引擎（Magnitude / Colibri / Strata / Basalt / Project Maya）的硬件门槛与实测记录 |
 
@@ -181,6 +184,29 @@ python strata_bench.py                                 # 写 strata_results.csv
 Strata 的吞吐取自服务端返回的 `timings`（`prompt_per_second` / `predicted_per_second`），TTFT 为流式首个 `content` 块时间。
 它要求 NVIDIA 驱动 580+，引擎日志在 `%LOCALAPPDATA%\Strata\launch\*.engine.log`。
 
+### 用 InferSSD 跑 Mistral 5 Nano（`nemochonk`，UD-IQ2_XXS）
+
+Mistral 5 Nano（`NemoChonk-Nano-95B-A7B-Preview`，95B-A7B MoE）的 GGUF 架构名是 `nemochonk`。InferSSD 261222.730 的 `llama.dll` 认识它，
+但内嵌聊天模板里的 `-1` 负数字面量会让它启动失败（`common_chat_templates_init: error: Unexpected token: -`），而 `inferssd serve` 没有
+`--no-jinja` / `--chat-template` 开关。仓库里的 `patch_nemochonk_template.py` 把模板就地改成 `(0-1)`（字节长度不变），`--revert` 可还原。
+
+```powershell
+# 1. 下载最小量化（26.76 GB，ModelScope 镜像）
+#    https://www.modelscope.cn/models/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF/resolve/master/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf
+#    sha256 72a642e0b534291b6af359d08813d31d674d33cd0c5312ee035c0dc081b55839
+# 2. 修补聊天模板（原模板存为 <gguf>.chat_template.jinja；还原加 --revert）
+python patch_nemochonk_template.py "<...>\NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf"
+# 3. 启动服务（首次会做一次 IQ1_S/IQ2_S/IQ2_XS/IQ2_XXS 的 CPU 标定并缓存到 machine.json）
+inferssd serve -m "<...>\NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf" --port 8080 --context 4096
+# 4. 另一终端测量（该模型默认 thinking，脚本用 reasoning_effort=low；写 mistral5_results.csv）
+$env:MISTRAL_LOAD_S = "10.1"
+python mistral5_bench.py
+```
+
+基线机的布局：dense 41/41 层在 GPU（CUDA0 2846 MiB），21.7 GiB 专家走 CPU mmap/SSD 流式读；解码 20 线程、预填充 19 线程。
+`reasoning_effort` 只接受 low/high/max（没有关闭 thinking 的选项，`turns thinking off = 0`），默认 high 时 8 token 的长提示预算全被思考吃掉。
+`INFERSSD_URL`、`INFERSSD_EFFORT`、`MISTRAL_OUT`、`MISTRAL_LABEL` 可覆盖默认值。
+
 ### 平台说明
 
 - 基线在 Windows 11 上实测。脚本对 Windows 用 PowerShell 取工作集、`taskkill` 停服务。
@@ -204,7 +230,8 @@ Strata 的吞吐取自服务端返回的 `timings`（`prompt_per_second` / `pred
 
 跨机器对比前先核对 `machine.json`：引擎版本、驱动/后端、内存和是否 GPU 加速一致，数据才可比。
 `engine` 列带后缀的行表示同一引擎的不同后端或冷/热启动：`inferssd-cuda`（CUDA 包预热后）、`inferssd-cuda-cold`（CUDA 包首次启动，含硬件标定）、
-`colibri`（CPU）、`colibri-vulkan` / `colibri-vulkan-cold`、`colibri-cuda`；`magnitude` 与 `strata` 行由各自的脚本生成，重复运行会追加多行。
+`colibri`（CPU）、`colibri-vulkan` / `colibri-vulkan-cold`、`colibri-cuda`；`magnitude` 与 `strata` 行由各自的脚本生成，重复运行会追加多行；
+`inferssd`（Mistral 5 Nano，`reasoning_effort=low`）与 `inferssd-thinking`（同模型默认 `reasoning_effort=high`）两行由 `mistral5_bench.py` 生成。
 
 ## 7. 已知限制
 
