@@ -87,7 +87,7 @@ llama.cpp 的一种缓存策略按配置比例把部分未命中交给 CPU。Inf
 
 [plan_decode](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp#L2540-L2545) · [ssd_place_layer](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/place/layer-plan.h#L430-L591) · [ssd_place_best_prefix](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/place/layer-plan.h#L155-L163)
 
-[llama.cpp · CPU share](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/src/llama-moe-cache.cpp#L2009-L2053)
+`llama.cpp · 08c00f2b · CPU share · src/llama-moe-cache.cpp:2009–2053`
 
 </details>
 

@@ -12,6 +12,6 @@
 - [**06** 少读了三分之一，为什么生成速度没变？](chapters/06-timing.md#c06-kernel)
 - [**07** 同样是 100 微秒，哪种方案少搬一次？](chapters/07-contribution.md#c07-kernel)
 
-读源码时先认版本。旧基线说明 InferSSD 继承了什么。较新的 llama.cpp 快照用来核对双方都具备的能力。下面只比较链接中的分支，启用条件因模型和后端而异。
+读源码时先认版本。旧基线说明 InferSSD 继承了什么。较新的 llama.cpp 快照用来核对双方都具备的能力。下面只比较标注的代码版本，启用条件因模型和后端而异。
 
-[llama.cpp · f42e29fd](https://github.com/ggml-org/llama.cpp/blob/f42e29fdf199481effd31f281bf095ec6067757b/ggml/src/ggml-backend.cpp#L1577-L1636) · [llama.cpp · build_lookup](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/src/llama-moe-cache.cpp#L2412-L2442) · [InferSSD · expert-layout.h](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/store/expert-layout.h#L22-L54)
+`llama.cpp · f42e29fd · ggml/src/ggml-backend.cpp:1577–1636` · `llama.cpp · 08c00f2b · build_lookup · src/llama-moe-cache.cpp:2412–2442` · [InferSSD · expert-layout.h](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/store/expert-layout.h#L22-L54)

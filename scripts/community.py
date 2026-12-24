@@ -1,9 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Source links and chapter-specific contribution prompts for the reader."""
-from html import escape
-from urllib.parse import urlencode
-
-REPO = 'https://github.com/Micheal024-WiCi/tech_blog'
+COURSE = 'Micheal024-WiCi/tech_blog'
 ENGINE = 'https://github.com/wici-ai/inferssd'
 SITE = 'https://micheal024-wici.github.io/tech_blog/'
 TASKS = [
@@ -32,23 +29,24 @@ PR_QUESTIONS = (
 
 def chapter_links(index):
     title, path, check = TASKS[index]
+    # The assignment belongs to the course. Link its published copy even offline.
+    resource = (path.replace('examples/', 'exercises/') if path.startswith('examples/')
+                else f'md/c{index:02}.md')
     return f"""<div class="assignment"><strong>{title}</strong>
         <span class="pr-question" hidden>{PR_QUESTIONS[index]}</span>
-        <p>练习文件　<a href="{REPO}/blob/main/{path}"><code>{path}</code></a></p>
+        <p>练习文件　<a href="{resource}" target="_blank" rel="noopener noreferrer"><code>{path}</code></a></p>
         <p>验收标准　{check}</p>
         <p>可在本地完成，也可向当前教程仓库提交结课作业 PR。若发现引擎异常，先单独复现、查重，再准备上游修复。</p>
         <div class="links"><button type="button" data-prepare-pr aria-haspopup="dialog">用 AI 准备 PR</button>
-        <a href="{REPO}/issues">教程 Issues ↗</a>
-        <a href="{REPO}/blob/main/.github/PULL_REQUEST_TEMPLATE.md">教程 PR 模板 ↗</a>
+        <a href="{ENGINE}">InferSSD GitHub ↗</a>
+        <a href="{ENGINE}/pulls">查找已有 PR ↗</a>
         <a href="{ENGINE}/issues">引擎 Issues ↗</a>
         <a href="{ENGINE}/blob/main/AGENTS.md">引擎贡献指南 ↗</a></div></div>"""
 
 
-def page_links(slug, path):
-    query = urlencode({'template': 'tutorial.md', 'title': f'[{path.split("/")[-1]}] ',
-                       'body': f'教程页面 {SITE}#{slug}\n\n问题与复现步骤\n\n预期结果\n\n系统和版本（请先脱敏）\n'})
+def page_links():
     return f"""<div class="page-links links">
         <button type="button" class="share">复制本页链接</button>
-        <a href="{REPO}/edit/main/{path}">编辑此页 ↗</a>
-        <a href="{REPO}/issues/new?{escape(query)}">反馈问题 ↗</a>
+        <a href="{ENGINE}">InferSSD GitHub ↗</a>
+        <a href="{ENGINE}/issues">引擎 Issues ↗</a>
     </div>"""

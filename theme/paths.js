@@ -3,7 +3,7 @@ const journals = all('.journal');
 const draftTitle = q('.draft-title');
 const draftRepo = q('#draft-repo');
 const draftTemplate = q('#draft-template');
-const courseRepo = 'COURSE_REPO';
+const courseName = 'COURSE_NAME';
 const engineRepo = 'ENGINE_REPO';
 const repoName = url => url.split('/').slice(-2).join('/');
 const engineFields = all('#engine-draft textarea');
@@ -20,10 +20,10 @@ function updateDraftTarget() {
   checkDraft();
   draftTemplate.href = engine
     ? engineRepo + '/blob/main/.github/pull_request_template.md'
-    : courseRepo + '/blob/main/.github/PULL_REQUEST_TEMPLATE.md';
-  q('#draft-guidance').textContent = repoName(engine ? engineRepo : courseRepo) + ' · ' +
+    : 'course-pr-template.md';
+  q('#draft-guidance').textContent = (engine ? repoName(engineRepo) : courseName) + ' · ' +
     (engine ? '先在最新上游复现并查重。只保留真实问题的证据，移除课堂模拟和私人信息。'
-            : '结课作业请标明章节和希望得到的反馈。提交前核对教程首页的 GitHub 地址。');
+            : '结课作业请标明章节和希望得到的反馈。请将作业提交到教程仓库。');
 }
 function checkDraft() {
   q('.export').disabled = draftRepo.value === 'engine' &&
@@ -221,7 +221,8 @@ q('.export').onclick = () => {
     sections.push('InferSSD · ' + label);
     journals.forEach((journal,i) => sections.push('## ' + headingFor(journal), recall(keyFor(i)).trim() || '待补充'));
   }
-  sections.push(draftTemplate.href);
+  // Use the public URL even when a draft is exported from a local preview.
+  sections.push(new URL(draftTemplate.getAttribute('href'), publicBase).href);
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([sections.join('\n\n') + '\n'],{type:'text/markdown;charset=utf-8'}));
   link.download = 'InferSSD-' + (engine ? 'engine' : 'course') + '-' + route + '-draft.md';

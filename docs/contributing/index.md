@@ -8,15 +8,15 @@
 | 你要改什么 | 在哪里改 | 如何验证 |
 | --- | --- | --- |
 | 结课作业 PR（可选） | 当前教程仓库 | 标明章节、自己的改动、真实或模拟证据以及希望评审的问题 |
-| 章节、Agent 步骤、练习和站点 | [tech_blog](https://github.com/Micheal024-WiCi/tech_blog) | 构建教程，检查受影响的平台和页面 |
+| 章节、Agent 步骤、练习和站点 | `Micheal024-WiCi/tech_blog` | 构建教程，检查受影响的平台和页面 |
 | 引擎、运行时、模型支持和官方文档 | [InferSSD](https://github.com/wici-ai/inferssd) | 按[引擎贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)复现并测试 |
 
 ## 2　从页面进入修改
 
 1. 结课作业见[第 07 章](../chapters/07-contribution.md)。若要修复真实问题，先在对应仓库的 Issues 和 PR 中查重。
-2. 在教程页底部点「编辑此页」，用自己的分支或 fork 修改 Markdown。共享的本地服务准备步骤在 [Agent 总览](../agents/index.md)。
-3. 按[教程贡献指南](https://github.com/Micheal024-WiCi/tech_blog/blob/main/CONTRIBUTING.md)在本机构建。检查各系统的命令能复制、链接能打开、刷新后正文仍在。
-4. 提交 PR，用[模板](https://github.com/Micheal024-WiCi/tech_blog/blob/main/.github/PULL_REQUEST_TEMPLATE.md)写明读者在哪一步卡住、修改后能看到什么、验证了哪些环境。
+2. 在教程仓库或自己的 fork 中创建分支，修改对应的 Markdown。共享的本地服务准备步骤在 [Agent 总览](../agents/index.md)。
+3. 按教程仓库的 `CONTRIBUTING.md`在本机构建。检查各系统的命令能复制、链接能打开、刷新后正文仍在。
+4. 提交 PR，用[模板](../../.github/PULL_REQUEST_TEMPLATE.md)写明读者在哪一步卡住、修改后能看到什么、验证了哪些环境。
 
 ## 3　把引擎问题交给上游
 

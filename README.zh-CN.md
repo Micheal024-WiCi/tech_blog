@@ -53,7 +53,7 @@ InferSSD 加载 Qwen3-VL 识别图片和按顺序提取的视频帧。图片生�
 
 | 客户端 | 项目内的入口文件 |
 | --- | --- |
-| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) | `.agents/skills/learn-inferssd/SKILL.md` |
+| DeepSeek Harness | `.agents/skills/learn-inferssd/SKILL.md` |
 | [OpenCode](https://opencode.ai/docs/skills/) | `.agents/skills/learn-inferssd/SKILL.md` |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/learn-inferssd/SKILL.md` |
 

@@ -5,7 +5,7 @@
 
 ### 1　安装 OpenClaw
 
-按 [OpenClaw 安装说明](https://github.com/openclaw/openclaw#readme)准备合适版本的 Node.js，例如 24.22.1 或更高的 24.x。运行安装和版本检查。
+按 *OpenClaw 安装说明*准备合适版本的 Node.js，例如 24.22.1 或更高的 24.x。运行安装和版本检查。
 
 ```console
 npm install -g openclaw@latest --allow-scripts=openclaw

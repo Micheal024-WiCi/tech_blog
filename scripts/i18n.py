@@ -6,11 +6,10 @@ import json
 import os
 import re
 import shutil
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from lxml import html
 from ai_docs import export_docs
-from community import REPO, SITE
+from community import SITE
 
 LANGUAGES = ('en', 'zh-CN', 'ja', 'fr', 'ko')
 SOURCE_LANGUAGE = 'zh-CN'
@@ -56,19 +55,6 @@ def markdown(text, translate):
             line = prefix + translate(line[len(prefix):])
         lines.append(line)
     return '\n'.join(lines) + ('\n' if text.endswith('\n') else '')
-
-
-def localize_issues(document, lang, translate=None):
-    for link in document.xpath(f'//a[starts-with(@href, "{REPO}/issues/new?")]'):
-        url = urlsplit(link.get('href'))
-        params = []
-        for key, value in parse_qsl(url.query, keep_blank_values=True):
-            if key == 'body':
-                if translate:
-                    value = translate(value)
-                value = value.replace(SITE + '#', SITE + lang + '/#')
-            params.append((key, value))
-        link.set('href', urlunsplit(url._replace(query=urlencode(params))))
 
 
 def translate_reader(document, translate, lang):
@@ -147,7 +133,6 @@ def translate_reader(document, translate, lang):
         for child in children:
             child.tail = phrase(child.tail)
 
-    localize_issues(document, lang, phrase)
     walk(document)
     return phrase
 
@@ -222,8 +207,7 @@ def publish(source, root, out):
         if lang != SOURCE_LANGUAGE:
             catalog = json.loads((root/'locales'/f'{lang}.json').read_text(encoding='utf-8'))
             phrase = translate_reader(doc, catalog.__getitem__, lang)
-        else:
-            localize_issues(doc, lang)
+        shutil.copyfile(root/'.github/PULL_REQUEST_TEMPLATE.md', folder/'course-pr-template.md')
         doc.get_element_by_id('language').find(f'option[@value="{lang}"]').set('selected', 'selected')
         write_exercises(doc, root, folder, phrase)
         doc.get_element_by_id('coach-download').set('href', ('../' if directory else '') + 'learn-inferssd.zip')

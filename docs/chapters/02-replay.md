@@ -57,7 +57,7 @@ down = (("Q4_K", 2, 36864), ("Q5_K", 1, 45056))
 
 取专家 7 和 3。假设它们在某一维的输出分别是 4 和 8，最后按 0.75 和 0.25 加权。这一维得到 0.75 × 4 + 0.25 × 8 = 5。这里的 5 只是向量中的一个数，还要经过后续计算才能生成下一个 token。
 
-[llama.cpp · Top-K](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/src/llama-graph.cpp#L2541-L2556) · [InferSSD · Top-K](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/src/llama-graph.cpp#L2291-L2323)
+`llama.cpp · 08c00f2b · src/llama-graph.cpp:2541–2556` · [InferSSD · Top-K](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/src/llama-graph.cpp#L2291-L2323)
 
 **再来一个 token，选中 7 和 9。两行输入一共要做几次专家计算，需要几份不同的专家权重？**
 

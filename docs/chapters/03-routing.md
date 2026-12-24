@@ -46,21 +46,21 @@ git grep -n cache_slot_bytes -- framework/src framework/tests
 
 同样选中专家 3，llama.cpp 可以先查设备上的缓存槽。InferSSD 的执行器还能按层、专家和矩阵角色找到文件区间，分别安排读取。对照本章的例子，同样长的数据只要起点偏一格，就可能多读一页。
 
-[InferSSD · expert-layout.h](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/store/expert-layout.h#L22-L54) · [llama.cpp · build_lookup](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/src/llama-moe-cache.cpp#L2412-L2442)
+[InferSSD · expert-layout.h](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/store/expert-layout.h#L22-L54) · `llama.cpp · 08c00f2b · build_lookup · src/llama-moe-cache.cpp:2412–2442`
 
 <details><summary>选完专家，两边接下来做什么？</summary>
 
-读源码时先认版本。旧基线说明 InferSSD 继承了什么。较新的 llama.cpp 快照用来核对双方都具备的能力。下面只比较链接中的分支，启用条件因模型和后端而异。
+读源码时先认版本。旧基线说明 InferSSD 继承了什么。较新的 llama.cpp 快照用来核对双方都具备的能力。下面只比较标注的代码版本，启用条件因模型和后端而异。
 
 | 固定版本 | 跟踪选中的专家 ID |
 | --- | --- |
-| [llama.cpp · f42e29fd](https://github.com/ggml-org/llama.cpp/blob/f42e29fdf199481effd31f281bf095ec6067757b/ggml/src/ggml-backend.cpp#L1577-L1636) | 在满足条件的跨后端复制路径中，已经能找出用到的专家，把连续编号合起来复制。 |
-| [llama.cpp · 08c00f2b](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/src/llama-graph.cpp#L2616-L2640) | 可以把 ID 映射到设备缓存槽，按条件直接从文件读。主机规划器在缓存已满且 CPU 分支可用时，按配置的份额累计分配未命中项。 |
+| `llama.cpp · f42e29fd · ggml/src/ggml-backend.cpp:1577–1636` | 在满足条件的跨后端复制路径中，已经能找出用到的专家，把连续编号合起来复制。 |
+| `llama.cpp · 08c00f2b · src/llama-graph.cpp:2616–2640` | 可以把 ID 映射到设备缓存槽，按条件直接从文件读。主机规划器在缓存已满且 CPU 分支可用时，按配置的份额累计分配未命中项。 |
 | [InferSSD · ad6ceedb](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/src/llama-graph.cpp#L2499-L2528) | 符合条件的层把输入、ID 和路由权重传给自定义计算节点。执行器可以按权重到达顺序开工，并估算这一层搬多少个专家给 GPU。整层已在 GPU 时可绕过此节点。 |
 
 在 InferSSD 里，节点标为 CPU 说明调度从这里开始，内部仍可提交 GPU 工作。在 llama.cpp 的上述主机分支里，CPU 份额为一半时，第一个未命中可能先分到零个，余数留给后续批次。
 
-[llama.cpp · build_lookup](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/src/llama-moe-cache.cpp#L2412-L2442) · [Direct I/O](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/src/llama-moe-cache.cpp#L1497-L1526) · [CPU share](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/src/llama-moe-cache.cpp#L2009-L2053)
+`llama.cpp · 08c00f2b · build_lookup · src/llama-moe-cache.cpp:2412–2442` · `llama.cpp · 08c00f2b · Direct I/O · src/llama-moe-cache.cpp:1497–1526` · `llama.cpp · 08c00f2b · CPU share · src/llama-moe-cache.cpp:2009–2053`
 
 [InferSSD · ggml_custom_4d](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/src/llama-graph.cpp#L2615-L2635) · [GPU](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp#L4815-L4849)
 
