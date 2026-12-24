@@ -1,0 +1,94 @@
+[18:56:36.972] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[18:56:37.011] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+Magnitude is ready.
+On this computer:   http://127.0.0.1:10100
+Only this computer can reach it. To use it from other devices, turn on network access in the browser app
+(http://127.0.0.1:10100, Settings → Network), or set "network": { "enabled": true } in C:\Users\Micheal024\.magnitude\config.json and restart.
+Or reach it through an SSH tunnel: ssh -N -L 10100:127.0.0.1:10100 <you>@<this machine>
+Press Ctrl+C to stop.
+[19:02:28.448] WARN (#114): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[19:02:28.644] FATAL (#111): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 28368 exited unexpectedly with code 1
+[19:02:28.645] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 1).
+[19:02:30.030] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[19:02:30.070] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+Magnitude is ready.
+On this computer:   http://127.0.0.1:10100
+Only this computer can reach it. To use it from other devices, turn on network access in the browser app
+(http://127.0.0.1:10100, Settings → Network), or set "network": { "enabled": true } in C:\Users\Micheal024\.magnitude\config.json and restart.
+Or reach it through an SSH tunnel: ssh -N -L 10100:127.0.0.1:10100 <you>@<this machine>
+Press Ctrl+C to stop.
+[19:03:16.870] WARN (#114): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[19:03:16.953] FATAL (#111): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 16000 exited unexpectedly with code 1
+[19:03:16.954] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 1).
+[19:03:18.328] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[19:03:18.369] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+Magnitude is ready.
+On this computer:   http://127.0.0.1:10100
+Only this computer can reach it. To use it from other devices, turn on network access in the browser app
+(http://127.0.0.1:10100, Settings → Network), or set "network": { "enabled": true } in C:\Users\Micheal024\.magnitude\config.json and restart.
+Or reach it through an SSH tunnel: ssh -N -L 10100:127.0.0.1:10100 <you>@<this machine>
+Press Ctrl+C to stop.
+[19:04:39.661] WARN (#114): ICN inference event stream terminated
+  cause: GeneratedClientTransportError: An error has occurred
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:186264:214)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134527:79)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:134734:44)
+    at <anonymous> (B:/~BUN/root/magnitude-service.exe:153843:105)
+    at doneHalt (B:/~BUN/root/magnitude-service.exe:153254:43)
+    at run (B:/~BUN/root/magnitude-service.exe:153072:39)
+    at read (B:/~BUN/root/magnitude-service.exe:153501:39)
+[19:04:39.745] FATAL (#111): ICN exited unexpectedly; stopping ACN
+  cause: Inference server process 11852 exited unexpectedly with code 1
+[19:04:39.746] INFO (#12): ACN shutdown requested
+  reason: icn-exited
+  detail: The inference engine stopped unexpectedly (exit status 1).
+[19:04:41.131] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[19:04:41.174] INFO (#63): Model store resolved
+  root: C:\Users\Micheal024\.magnitude\models
+  source: Default
+Magnitude is ready.
+On this computer:   http://127.0.0.1:10100
+Only this computer can reach it. To use it from other devices, turn on network access in the browser app
+(http://127.0.0.1:10100, Settings → Network), or set "network": { "enabled": true } in C:\Users\Micheal024\.magnitude\config.json and restart.
+Or reach it through an SSH tunnel: ssh -N -L 10100:127.0.0.1:10100 <you>@<this machine>
+Press Ctrl+C to stop.

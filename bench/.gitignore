@@ -1,0 +1,12 @@
+/models/
+/Modelfiles/
+/runs/
+/machine.json
+/results.csv
+/magnitude_results.csv
+/strata_results.csv
+/mistral5_results.csv
+*.chat_template.jinja
+/serve_*.log
+*.part
+__pycache__/

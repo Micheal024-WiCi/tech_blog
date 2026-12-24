@@ -1,0 +1,19 @@
+{
+  "collected_at": "2026-12-23T08:43:18.931516+00:00",
+  "os": "Windows-11-10.0.26300-SP0",
+  "windows_caption": "Microsoft Windows 11 家庭版 中文版",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+  "cores": 20,
+  "ram_gib": 15.7,
+  "gpu": "GameViewer Virtual Display Adapter | driver 15.6.5.199\nNVIDIA GeForce RTX 3060 Laptop GPU | driver 32.0.16.2147",
+  "nvidia_smi": "NVIDIA GeForce RTX 3060 Laptop GPU, 621.47, 6144 MiB",
+  "disks": "C free 231.7 GiB\nD free 1835.6 GiB",
+  "infer_ssd_exe": "inferssd.exe",
+  "infer_ssd_version": "inferssd 261222.730 (dc8145e)",
+  "ollama_version": "ollama version is 0.40.22",
+  "python": "3.12.10",
+  "notes": [
+    "Runs are sequential; each engine is unloaded/stopped before the next measurement.",
+    "InferSSD peak_mem_gb is the server process working set after load (mmap-backed weights may be under-counted); Ollama sums ollama + llama-server."
+  ]
+}

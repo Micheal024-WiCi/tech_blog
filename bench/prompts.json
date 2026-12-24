@@ -1,0 +1,16 @@
+{
+  "_comment": "Fixed prompts for the on-device benchmark. {nonce} is replaced per run to defeat prompt caches.",
+  "math": "只回答数字，2 加 3 等于几？",
+  "math_ttft": "（编号 {nonce}）只回答数字，3 加 4 等于几？",
+  "long_prefix": "（编号 {nonce}）请阅读下面的材料，然后用一句话回答：这段材料主要说明了什么？\n\n",
+  "long_body": "混合专家模型把前馈层拆成多个专家，每一步只激活其中少数几个。路由器根据输入选择专家，引擎负责把被选中的权重送到计算位置。当模型文件大于内存时，按需从固态硬盘读取专家权重可以降低内存占用，但读取会带来延迟，缓存命中率和预取策略决定了实际速度。",
+  "long_repeat": 12,
+  "code": "Write a Python function add(a, b) that returns the sum. Reply with code only.",
+  "params": {
+    "temperature": 0,
+    "math_max_tokens": 64,
+    "long_max_tokens": 8,
+    "code_max_tokens": 128,
+    "context": 4096
+  }
+}

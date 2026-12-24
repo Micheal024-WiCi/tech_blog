@@ -1,0 +1,16 @@
+{
+ "model": "Qwen4-35B-A3B UD-Q4_K_M",
+ "engine": "strata",
+ "load_s": 49.28,
+ "peak_mem_gb": 4.06,
+ "math_prompt_tokens": 36,
+ "math_prefill_tok_s": 10.9,
+ "math_ttft_s": 2.908,
+ "math_decode_tok_s": 4.6,
+ "long_prompt_tokens": 869,
+ "long_prefill_tok_s": 70.7,
+ "code_decode_tok_s": 7.1,
+ "math_answer": "5",
+ "code_answer": "```python def add(a, b):     return a + b ```"
+}
+ttft stream: '7' | reasoning: ''

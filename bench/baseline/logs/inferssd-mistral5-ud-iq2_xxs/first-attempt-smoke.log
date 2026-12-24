@@ -1,0 +1,4 @@
+Starting API at http://127.0.0.1:8080/v1
+inferssd launch: measuring this machine's CPU on the model's weight formats IQ1_S, IQ2_S, IQ2_XS, IQ2_XXS
+inferssd launch: later launches reuse C:\Users\Micheal024\AppData\Local\inferssd\machine.json
+inferssd launch: CPU probe: ggml compute of IQ1_S,IQ2_S,IQ2_XS,IQ2_XXS with 1,2,4,8,12,16,19,20 threads

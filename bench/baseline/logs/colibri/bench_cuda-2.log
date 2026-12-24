@@ -1,0 +1,15 @@
+{
+ "model": "Qwen4-35B-A3B UD-Q4_K_M",
+ "engine": "colibri",
+ "load_s": 5.59,
+ "peak_mem_gb": 3.2,
+ "math_answer": "5",
+ "math_prompt_tokens": 36,
+ "math_prefill_tok_s": 15.73,
+ "math_ttft_s": 3.179,
+ "math_decode_tok_s": null,
+ "long_prompt_tokens": 869,
+ "long_prefill_tok_s": 24.08,
+ "code_decode_tok_s": 4.12,
+ "code_answer": "```python def add(a, b):     return a + b ```"
+}

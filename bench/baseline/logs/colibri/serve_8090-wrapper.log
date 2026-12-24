@@ -1,0 +1,81 @@
+  QuickEdit is off in this console while colibri runs: a selection in it pauses every program writing here
+[gateway] qwen38 engine, qwen4 chat template (from the checkpoint's chat_template.jinja)
+[qwen38] RAM plan: 0 expert cache slots/layer, below one token's route; starting at 8 (--cap or --ram sets more)
+[env] unknown variable COLI_HOME -- did you mean COLI_DOCS?
+[env] unknown variable COLI_PROCESSES
+[gguf] C:\Users\Micheal024\AppData\Local\inferssd\models\unsloth--Qwen4-35B-A3B-GGUF\UD-Q4_K_M\Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf: 2 file(s), 912 tensors, read in place (native ggml types, no conversion)
+== Qwen3.8-Flash-Next native text engine | cache=8/layer | CPU ==
+[tok] loaded 248320 base pieces + 33 added tokens (max id 248319) from C:\Users\Micheal024\tutorial_test\engines\colibri\models\qwen4-35b/tokenizer.json
+[qwen38] native text weights: prefix=model, 40 layers, PLE=1, cache=8/layer, FP8=native, BF16=native (resident matrices 2.70 GiB)
+[qwen38] MTP head mtp.*: wiring b (a norm per stream, fc_hidden per stream), RoPE base 1e+07, 38.87 MiB resident; routed experts Q5_K from the snapshot (the model's GGUF), cache 8 (Q38_MTP_CAP) x 2.06 MiB = 0.02 GiB full
+[qwen38] MTP norm weights, mean: embedding -0.8517, hidden -0.3357, mixer 3.1767 (q38_rms0 scales by 1+w; a plain norm's weights would sit near 1)
+[qtier] qwen38: 2.76 GiB asked for the CUDA chain (its mirrors at 4096 positions, its scratch and own matrices)
+[qtier] RAM holds 8 of 256 experts a layer: the tier copies each expert it takes as it passes
+[qtier] COLI_GPUS unset: selecting 1 visible device(s)
+[CUDA] device 0: NVIDIA GeForce RTX 3060 Laptop GPU, 6.4 GB VRAM, sm_86, PCI 0000:01:00
+[qtier] dev 0: 5.0 GB free, allowance 4.0 GB
+[chain] qwen38: 1.68 GiB asked, 1.77 GiB left by the trunk: 256 rows a prompt chunk (256), 8192 a layer-major segment (8192), 1.68 GiB -- the same from the environment: COLI_CUDA_CHAIN_ROWS=256 COLI_CUDA_CHAIN_LAYERWISE_ROWS=8192
+[place] auto: dev 0 holds 4008.0 MB of trunk (lmhead yes, 0 dnproj layers), 0.10 GB left for experts
+[qtier] dev 0: budget 0.10 GB for experts (~52 experts) after trunk
+[qtier] dev 0: the GGUF experts' arena, 0.10 GB in slots of their layers' sizes (3 sizes, 1.76 to 2.20 MB; the largest layer's for every expert would hold 14% fewer)
+[qtier] CUDA VRAM expert tier active: 1 device(s), 2.20 MB/expert, copied as they pass
+[CUDA] mode: routed experts (qwen36 VRAM tier)
+[qtier] qwen38: the GGUF's experts on the CUDA tier as the file has them (RAM LRU 8/layer; experts go to VRAM as they get hot)
+[qtier] qwen38 trunk: 421 of 421 offered matrices resident (int8, a GGUF's blocks as they are; 2.24 GiB; 0.02 GiB of BF16 released) in 0.9s; the rest answers from the CPU
+[qwen38] trunk: 11 matrices int8 on the CPU (0.01 GiB, 0.00 GiB of BF16 released) in 0.0s; Q38_TRUNK_CPU_INT8=0 keeps BF16
+[chain] qwen38: the MTP head's layer on device 0 too (its routed experts the host's step; Q38_MTP_CHAIN=0: the head on the CPU)
+[chain] qwen38: the MTP head's 256 routed experts on the card in Q2_0 (0.21 GiB, from Q5_K in 0.6 s; COLI_CUDA_CHAIN_MTP_CARD=0: in RAM)
+[chain] qwen38: a decode step's routed experts in the frame (the tier's residents by address, format 100 (a GGUF's blocks, by layer), group 0; COLI_CUDA_CHAIN_MOE=0: the host's step)
+[chain] qwen38: 40 layers on CUDA device 0 (11 QSA), the final mixer and lm_head too; 1.63 GiB of the tier's trunk, 185.3 MiB uploaded by the chain, 6.7 MiB of parameters
+[qwen38] MTP drafts per verify 3, the verify's depth by their probabilities 1 (the head on the card; Q38_MTP_DRAFTS, Q38_MTP_PSTEP set them)
+[qwen38] routed experts: GGUF IQ4_XS/IQ4_XS/Q5_K (layer 0), 1.75 MiB per expert; cache 8/layer
+[VK] qwen38: COLI_VULKAN is not set: the Vulkan device stays unused (COLI_VULKAN=1 uses it)
+[qtier] qwen38: warm start, 52 of the GGUF's experts in VRAM, the history's most used first (no history: expert by expert across the layers) -- 0.1 s
+[qwen38] speculative decoding with the MTP head: off (<50% main experts on card; Q38_MTP=1 drafts anyway)
+[chain] qwen38: no RAM for a host pool (1.3 GiB free less 4 GiB, the RAM cache's 0.6 GiB to come and the serve's KV and state, 0.2 GiB; COLI_CUDA_CHAIN_POOL_GB sets it)
+[qwen38 MTP] draft vocabulary: top 64000 + 3/4 rule + conversation, no counts file at C:\Users\Micheal024\tutorial_test\engines\colibri\models\qwen4-35b/.coli_vocab yet
+resident weights loaded in 2.9s | RSS after load: 3.43 GB
+[chain] qwen38: a 256-row chunk's buffers reserved and the backend's kernels loaded before the first request (85 ms)
+[gateway] input modalities: text (the engine loaded no vision tower; a picture gets a 400)
+OpenAI-compatible API listening on http://127.0.0.1:8090/v1
+[api] 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[PREFIX] store: up to 96 MiB of the prompts read, kept by content for any later request (blocks of 256 tokens; COLI_PREFIX_STORE=0 off)
+[chain] qwen38: no room for Q38_MISS_STAGE's buffers; the host computes a prompt's missed experts
+[chain] a signal for the host goes to the device at once (a driver that batches launches; COLI_CUDA_FLUSH=0 leaves it to the driver's batches)
+[qwen38] decode rows' routed experts grouped by expert, one parallel region a layer (Q38_MOE_GROUPED=0: one expert at a time)
+[chain] qwen38: a hybrid step's host shares on a thread of their own (COLI_CUDA_CHAIN_HOST_THREAD=0: the recording thread's)
+[qwen38] RAM: 0.99 GB available, under 1.0 GB: the expert RAM caches stop growing (each layer keeps the slots it has) and misses stream from disk
+[qwen38 expert I/O] parallel reads unavailable: cache holds 1 experts/layer but the route needs 8; lower --ctx/Q38_MAXT or raise --ram; using serial expert reads
+[api] 127.0.0.1 - "POST /v1/chat/completions HTTP/1.1" 200 -
+[qwen38 spec gate] turn 1: T(1) 193.3 ms, rows, rho 0.50, acceptance by position 0.50 0.50 0.50 0.50 0.50
+[qwen38 lookup] turn 1: 1.00 tokens/forward (1 forwards per 1 tokens) | acceptance 0.0% (0/0 drafts in 0 verifies) | gate on, 0 declined, 0 probes
+[qwen38 MTP] turn 1: draft list 64000 tokens on average, 100.0% of picks inside, 0 ids appended, 0 rebuilds
+[chain] qwen38: 3 forwards, 16 frames (5339 ops, 1935 matmuls), 3508.2 ms waiting for the device, 6936.5 ms of routed experts on the host, 902.8 MiB on the device; per decode step 156.60 ms waiting, 212.71 ms of experts (2 steps)
+[chain] qwen38: 120 layer steps with the routed experts in the frame, 120 of them hybrid (11800 slots on the host in 6936.5 ms, 527.4 ms waiting for the device's routes), 0 slots from the host pool
+[chain] qwen38: 1 greedy rows picked on the card, no logits down (COLI_CUDA_CHAIN_GREEDY_CARD=0: the logits)
+[api] 127.0.0.1 - "POST /v1/chat/completions HTTP/1.1" 200 -
+[qwen38 spec gate] turn 2: T(1) 208.9 ms, rows, rho 0.50, acceptance by position 0.50 0.50 0.50 0.50 0.50
+[qwen38 lookup] turn 2: 1.00 tokens/forward (1 forwards per 1 tokens) | acceptance 0.0% (0/0 drafts in 0 verifies) | gate on, 0 declined, 0 probes
+[qwen38 MTP] turn 2: draft list 64000 tokens on average, 100.0% of picks inside, 0 ids appended, 0 rebuilds
+[chain] qwen38: 6 forwards, 22 frames (10658 ops, 3870 matmuls), 5127.9 ms waiting for the device, 9799.3 ms of routed experts on the host, 902.8 MiB on the device; per decode step 190.66 ms waiting, 213.92 ms of experts (4 steps)
+[chain] qwen38: 240 layer steps with the routed experts in the frame, 240 of them hybrid (28052 slots on the host in 9799.3 ms, 968.1 ms waiting for the device's routes), 0 slots from the host pool
+[chain] qwen38: 2 greedy rows picked on the card, no logits down (COLI_CUDA_CHAIN_GREEDY_CARD=0: the logits)
+[api] 127.0.0.1 - "POST /v1/chat/completions HTTP/1.1" 200 -
+[qwen38 spec gate] turn 3: T(1) 232.5 ms, rows 2:1.53, rho 0.51, acceptance by position 0.67 0.50 0.50 0.50 0.50
+[qwen38 lookup] turn 3: 1.17 tokens/forward (6 forwards per 7 tokens) | acceptance 100.0% (1/1 drafts in 1 verifies) | gate on, 3 declined, 1 probes
+[qwen38 MTP] turn 3: draft list 64000 tokens on average, 100.0% of picks inside, 0 ids appended, 0 rebuilds
+[chain] qwen38: 14 forwards, 46 frames (29638 ops, 10956 matmuls), 22513.3 ms waiting for the device, 43961.8 ms of routed experts on the host, 903.7 MiB on the device; per decode step 150.33 ms waiting, 228.50 ms of experts (11 steps)
+[chain] qwen38: 680 layer steps with the routed experts in the frame, 680 of them hybrid (305946 slots on the host in 43961.8 ms, 3828.4 ms waiting for the device's routes), 0 slots from the host pool
+[chain] qwen38: layer-major prompts: 0.7 ms in all, 0.0 ms the layers' first passes (attention, DeltaNet), 0.0 ms the expert passes of layers not hybrid
+[chain] qwen38: 9 greedy rows picked on the card, no logits down (COLI_CUDA_CHAIN_GREEDY_CARD=0: the logits)
+[api] 127.0.0.1 - "POST /v1/chat/completions HTTP/1.1" 200 -
+[qwen38 spec gate] turn 4: T(1) 220.9 ms, rows, rho 0.50, acceptance by position 0.50 0.50 0.50 0.50 0.50
+[qwen38 lookup] turn 4: 1.00 tokens/forward (17 forwards per 17 tokens) | acceptance 0.0% (0/0 drafts in 0 verifies) | gate on, 3 declined, 0 probes
+[qwen38 MTP] turn 4: draft list 64001 tokens on average, 94.1% of picks inside, 1 ids appended, 0 rebuilds
+[chain] qwen38: 33 forwards, 82 frames (62787 ops, 23211 matmuls), 27565.5 ms waiting for the device, 51425.2 ms of routed experts on the host, 903.7 MiB on the device; per decode step 153.65 ms waiting, 196.66 ms of experts (29 steps)
+[chain] qwen38: 1440 layer steps with the routed experts in the frame, 1440 of them hybrid (324072 slots on the host in 51425.2 ms, 5296.3 ms waiting for the device's routes), 0 slots from the host pool
+[chain] qwen38: layer-major prompts: 0.7 ms in all, 0.0 ms the layers' first passes (attention, DeltaNet), 0.0 ms the expert passes of layers not hybrid
+[chain] qwen38: 26 greedy rows picked on the card, no logits down (COLI_CUDA_CHAIN_GREEDY_CARD=0: the logits)
