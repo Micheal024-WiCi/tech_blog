@@ -303,10 +303,16 @@ def check_local_coaching(browser, root):
         page.keyboard.press('Escape')
         page.goto(base + '#c04-start')
         page.locator('#open-ai').click()
+        expect(page.locator('#step-count')).to_have_text('1 / 6')
         for index in (1, 2, 0, 1):
             choices.nth(index).click()
         expect(page.locator('#step-count')).to_have_text('5 / 6')
         cue = preview.input_value()
+        page.locator('#ai-close').click()
+        page.locator('#open-ai').click()
+        expect(page.locator('#step-count')).to_have_text('5 / 6')
+        expect(preview).to_have_value(cue)
+        assert not page.evaluate('window.promptSent')
         assert '4' in cue and 'private-' not in cue
         if lang == 'zh-CN':
             assert '两槽' in cue and '三槽' in cue
@@ -329,6 +335,96 @@ def check_local_coaching(browser, root):
         page.keyboard.press('Escape')
     page.close()
     print('Short first lesson, scoped handoff and probe hint validation in five languages OK', flush=True)
+
+
+def check_step_resume(browser, root):
+    page = browser.new_page()
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    base = root + 'zh-CN/#'
+    opener = page.locator('#open-ai')
+    choices = page.locator('#step-choices button')
+    count = page.locator('#step-count')
+    preview = page.locator('#ai-preview')
+    feedback = page.locator('#step-feedback')
+    reset = page.locator('#step-reset')
+
+    page.goto(base + 'c04-start')
+    opener.click()
+    choices.nth(2).click()
+    retry = preview.input_value()
+    page.keyboard.press('Escape')
+    opener.click()
+    expect(choices.nth(2)).to_have_attribute('aria-pressed', 'true')
+    expect(feedback).to_contain_text('3 在本轮也要用')
+    expect(preview).to_have_value(retry)
+    choices.nth(1).click()
+    expect(count).to_have_text('2 / 6')
+    question = page.locator('#first-question').inner_text()
+    page.reload()
+    opener.click()
+    expect(count).to_have_text('2 / 6')
+    expect(page.locator('#first-question')).to_have_text(question)
+    expect(feedback).to_contain_text('答对了')
+
+    # The PR exercise, preparation choices and beginner exercise are independent.
+    page.locator('#ai-scope').select_option('c04-pr')
+    expect(count).to_have_text('1 / 3')
+    choices.nth(1).click()
+    page.keyboard.press('Escape')
+    page.goto(base + 'c04-pr')
+    opener.click()
+    expect(count).to_have_text('2 / 3')
+    page.locator('#ai-external').click()
+    page.locator('#ai-local').click()
+    expect(count).to_have_text('2 / 3')
+    reset.click()
+    page.keyboard.press('Escape')
+    page.reload()
+    opener.click()
+    expect(count).to_have_text('1 / 3')
+    expect(reset).to_be_hidden()
+    page.keyboard.press('Escape')
+
+    for chapter in range(8):
+        slug = f'c{chapter:02}'
+        page.goto(base + slug + '-pr')
+        prepare = page.locator(f'#{slug} [data-prepare-pr]')
+        prepare.click()
+        expect(feedback).to_be_empty()
+        choices.last.click()
+        page.locator('#ai-close').click()
+        prepare.click()
+        expect(choices.last).to_have_attribute('aria-pressed', 'true')
+        expect(feedback).to_contain_text('避免重复提交')
+        expect(preview).to_have_value(re.compile('确认你安装的版本包含修复'))
+        page.keyboard.press('Escape')
+
+    page.goto(base + 'c04-source')
+    opener.click()
+    expect(count).to_be_empty()
+    expect(choices).to_have_count(0)
+    page.keyboard.press('Escape')
+    page.goto(base + 'c04-start')
+    opener.click()
+    expect(count).to_have_text('2 / 6')
+    key = 'infer-coach-v1:zh-CN:c04-start:exercise:practice'
+    assert json.loads(page.evaluate('k => localStorage.getItem(k)', key)) == {'index': 1, 'choice': -1}
+    for invalid in ('{', '{"index":2,"choice":99}', '{"index":7,"choice":-1}'):
+        page.evaluate('([k,v]) => localStorage.setItem(k,v)', [key, invalid])
+        page.reload()
+        opener.click()
+        expect(count).to_have_text('1 / 6')
+        expect(reset).to_be_hidden()
+    # A failed write must not lose progress when the dialog closes.
+    page.evaluate("() => { Storage.prototype.setItem = () => { throw Error('quota') } }")
+    choices.nth(1).click()
+    page.keyboard.press('Escape')
+    opener.click()
+    expect(count).to_have_text('2 / 6')
+    page.close()
+    assert not errors, errors
+    print('Coaching resume, retry, reset and chapter isolation OK', flush=True)
 
 
 def check_local_study(browser, root):
@@ -526,6 +622,11 @@ def check_first_visit(browser, root):
     for index in (1, 2, 0, 1, 2, 0):
         choices.nth(index).click()
     expect(page.locator('#step-next')).to_have_attribute('href','#c04-journal')
+    page.keyboard.press('Escape')
+    page.locator('#open-ai').click()
+    expect(page.locator('#step-next')).to_be_visible()
+    expect(choices).to_have_count(0)
+    expect(ask).to_be_hidden()
     page.locator('#step-reset').click()
     expect(page.locator('#step-count')).to_have_text('1 / 6')
     page.locator('#ai-scope').select_option('c04-pr')
@@ -1089,6 +1190,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as d
         check_beginner(browser, base)
         check_media(browser, base)
         check_local_coaching(browser, base)
+        check_step_resume(browser, base)
         check_local_study(browser, base)
         check_guides(browser, base)
         check_coach(browser, base)
