@@ -59,7 +59,7 @@ For repeated sessions, download `learn-inferssd.zip` from the tutor or copy the 
 
 | Client | Entry point in the practice project |
 | --- | --- |
-| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) | `.agents/skills/learn-inferssd/SKILL.md` |
+| DeepSeek Harness | `.agents/skills/learn-inferssd/SKILL.md` |
 | [OpenCode](https://opencode.ai/docs/skills/) | `.agents/skills/learn-inferssd/SKILL.md` |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/learn-inferssd/SKILL.md` |
 

@@ -4,7 +4,7 @@ from pathlib import Path
 from io import BytesIO, StringIO
 from unittest.mock import patch
 from contextlib import redirect_stdout
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 import json
 import re
 import subprocess
@@ -17,8 +17,23 @@ guide_text = (ROOT/'agent.md').read_text('utf8')
 assert '](agent.md)' in (ROOT/'AGENTS.md').read_text('utf8')
 for name in ('agent.md', 'AGENTS.md'):
     assert (ROOT/'dist'/name).read_bytes() == (ROOT/name).read_bytes()
-for repo in ('Micheal024-WiCi/tech_blog', 'wici-ai/inferssd'):
-    assert f'https://github.com/{repo}' in guide_text
+engine = 'https://github.com/wici-ai/inferssd'
+assert engine in guide_text and 'Micheal024-WiCi/tech_blog' in guide_text
+
+
+def check_github(url):
+    parsed = urlsplit(url)
+    if (parsed.hostname or '').removeprefix('www.') in ('github.com', 'raw.githubusercontent.com'):
+        assert parsed.scheme == 'https' and parsed.netloc in ('github.com', 'raw.githubusercontent.com'), url
+        assert parsed.path.split('/')[1:3] == ['wici-ai', 'inferssd'], url
+        assert '/edit/main/' not in parsed.path and 'tutorial.md' not in parsed.query, url
+
+
+def check_markdown(text):
+    for url in re.findall(r'\]\(([^)\s]+)\)', text):
+        check_github(url)
+
+
 # The source edition must ship the original, untranslated example files.
 src = (ROOT / 'dist/zh-CN/index.html').read_text('utf-8')
 body = src.split('<script>')[0]
@@ -31,10 +46,6 @@ assert not re.search(r'(?i)(?:[A-Z]:[\\/](Users|Windows|home|运营)|file:///|gh
 assert not re.search(r'<!-- (?:os:|endos|service|setup)|EXTRAJS|EXTRACSS',src)
 for target in re.findall(r'href="#([^"]+)"', body):
     assert target in ids, target
-pages = re.findall(r'/tech_blog/edit/main/([^"]+)"',body)
-assert len(set(pages))==42
-for p in pages:
-    assert (ROOT/p).is_file(), p
 examples = {p.name for p in (ROOT/'examples').iterdir() if p.is_file()}
 for name in examples:
     assert (ROOT/'examples'/name).read_bytes() == (ROOT/'dist/zh-CN/exercises'/name).read_bytes(), name
@@ -54,6 +65,9 @@ with ZipFile(bundle) as z:
     for name in expected - {'SKILL.md', 'references/agent.md'}:
         parent = ROOT if name in ('LICENSE', 'NOTICE') else skill
         assert z.read(prefix + name) == (parent/name).read_bytes()
+    for name in z.namelist():
+        if name.endswith('.md'):
+            check_markdown(z.read(name).decode())
     route_map = z.read(prefix + 'references/map.md').decode()
     assert all(f'#c{i:02}-{path}' in route_map for i in range(8) for path in ('start','source'))
 languages = ['en', 'zh-CN', 'ja', 'fr', 'ko']
@@ -173,8 +187,19 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
     assert document.get_element_by_id('local-port').get('value') == '8080'
     canonical = document.xpath('//link[@rel="canonical"]/@href')[0]
     assert canonical == site + lang + '/'
-    issue = document.xpath('//*[@id="c04"]//a[contains(@href,"/issues/new?")]/@href')[0]
-    assert canonical + '#c04' in parse_qs(urlsplit(issue).query)['body'][0]
+    for href in document.xpath('//a[@href]/@href'):
+        check_github(href)
+    assert document.xpath('//a[@class="repo"]/@href') == [engine]
+    for article in document.xpath('//article'):
+        footer = article.xpath('.//div[@class="page-links links"]//a/@href')
+        assert footer == [engine, engine + '/issues'], (lang, article.get('id'), footer)
+    assignments = document.xpath('//div[@class="assignment"]/p/a/@href')
+    assert len(assignments) == 8
+    for href in assignments:
+        assert href.startswith(('md/', 'exercises/')) and (page.parent/href).is_file(), href
+    template = page.parent/'course-pr-template.md'
+    assert template.read_bytes() == (ROOT/'.github/PULL_REQUEST_TEMPLATE.md').read_bytes()
+    check_markdown(template.read_text('utf8'))
     index = (page.parent/'llms.txt').read_text('utf8')
     full = (page.parent/'llms-full.txt').read_text('utf8')
     assert index.index(f'({site}agent.md)') < index.index(f'({canonical}md/home.md)')
@@ -182,10 +207,12 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
     assert json.loads(document.get_element_by_id('agent-guide').text) == guide_text
     assert (page.parent/document.get_element_by_id('guide-open').get('href')).resolve() == ROOT/'dist/agent.md'
     assert len(document.xpath('//section[@class="task"]//button[@data-prepare-pr]')) == 8
-    assert not any(token in rendered for token in ('COURSE_REPO', 'ENGINE_REPO'))
+    assert not any(token in rendered for token in ('COURSE_REPO', 'COURSE_NAME', 'ENGINE_REPO'))
+    check_markdown(full)
     for key, content in editions.items():
         assert (page.parent/'md'/f'{key}.md').read_text('utf8') == content
         assert f'({canonical}md/{key}.md)' in index
+        check_markdown(content)
         assert content.startswith('# ') and content.endswith(f'<{canonical}#{key}>\n'), key
         assert 'data:text/' not in content and '<textarea' not in content
         if key in articles:
@@ -216,8 +243,9 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
     for i in range(1,7):
         old = document.get_element_by_id(f'compare-{i}')
         assert old.find('h2').get('id') == f'c{i+1:02}-kernel'
-    for sha in ('f42e29fd', '08c00f2b', 'ad6ceedb'):
-        assert guide.xpath(f'.//a[contains(@href,"/blob/{sha}")]'), (lang, sha)
+    for sha in ('f42e29fd', '08c00f2b'):
+        assert sha in guide.text_content(), (lang, sha)
+    assert guide.xpath('.//a[contains(@href,"/blob/ad6ceedb")]')
     assert not re.search(r'<!-- (routes|overlap|placement)-demo -->', rendered)
     assert len(document.xpath('//section[@class="task"]')) == 8
     for chapter in range(8):
@@ -249,6 +277,7 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
             json.loads(data)
 for p in [*ROOT.glob('*.md'),*(ROOT/'docs').rglob('*.md')]:
     raw=re.sub(r'```.*?```','',p.read_text('utf-8'),flags=re.S)
+    check_markdown(raw)
     for path in re.findall(r'\]\((?!https?://)([^)\s]+)\)',raw):
         assert (p.parent/path.split('#')[0]).is_file(), (p,path)
 # Execute the documented API example against a simulated server without a model or network.

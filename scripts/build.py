@@ -1,6 +1,6 @@
 from pathlib import Path
 import re, html, json, runpy
-from community import REPO, ENGINE, page_links, chapter_links
+from community import COURSE, ENGINE, page_links, chapter_links
 from agents import CLIENTS, build_agents
 from paths import entrances, structure
 from coach import coach
@@ -51,7 +51,6 @@ for group, icon, slugs in guide_groups:
       <summary><svg class="icon" aria-hidden="true"><use href="#{icon}"/></svg><span>{group}</span></summary>
       <div class="subnav">{items}</div>
     </details>''')
-paths = {slug: 'docs/'+path for path,slug in ids.items()}
 
 
 def link(m):
@@ -64,6 +63,8 @@ def link(m):
         return m[0]  # Shared by the five editions. Resolved at publish time.
     # Docs link to one another with relative paths so they also work on GitHub.
     path = re.sub(r'^(?:\.\./)+', '', f)
+    if path == '.github/PULL_REQUEST_TEMPLATE.md':
+        return 'href="course-pr-template.md" target="_blank" rel="noopener noreferrer"'
     if path.startswith('examples/'):
         name=path.split('/')[-1]
         if not re.fullmatch(r'[a-z0-9_-]+\.(?:md|py|json|cpp|csv)', name):
@@ -109,7 +110,7 @@ def page(f,id,title,subtitle,kicker):
     if id in ('home', 'c04', 'c07'):
         kit = '''<div class="exercise-kit">
           <a download="InferSSD-exercises.zip" href="exercises/InferSSD-exercises.zip">下载完整练习包 ↓</a>
-          <a href="COURSE_REPO/tree/main/examples" target="_blank" rel="noopener noreferrer">在 GitHub 查看文件 ↗</a>
+          <a href="ENGINE_REPO">InferSSD GitHub ↗</a>
           <small>解压到新文件夹，在包含 cache_walk.py 的目录打开终端。已有练习请另存，避免覆盖。</small>
         </div>'''
         for section in {'home': ['4'], 'c04': ['3', 'pr'], 'c07': ['2']}[id]:
@@ -176,12 +177,7 @@ agent_menu, agent_pages = build_agents(root,d,md,link,block)
 pages += agent_pages
 
 
-def add_links(match):
-    slug=match[1]
-    return match[0].replace('<div class="bottom">', page_links(slug, paths[slug])+'<div class="bottom">', 1)
-
-
-pages = re.sub(r'<article[^>]* id="([^"]+)".*?</article>',add_links,pages,flags=re.S)
+pages = pages.replace('<div class="bottom">', page_links() + '<div class="bottom">')
 template=(theme/'layout.html').read_text('utf8')
 result=(template.replace('AGENTMENU',agent_menu).replace('SIDEBAR',side)
         .replace('GUIDENAV','\n'.join(guide_nav[:-1])).replace('REFNAV',guide_nav[-1])
@@ -192,7 +188,7 @@ result=(template.replace('AGENTMENU',agent_menu).replace('SIDEBAR',side)
                  .replace('/* COACH */',(theme/'coach.js').read_text('utf8')))
         .replace('STATES',states).replace('PAGES',pages)
         .replace('COACH_DIALOG', coach(root, out))
-        .replace('COURSE_REPO', REPO).replace('ENGINE_REPO', ENGINE))
+        .replace('COURSE_NAME', COURSE).replace('ENGINE_REPO', ENGINE))
 from i18n import publish
 publish(result,root,out)
-print(f'Built {len(paths)} pages in {out.name}/index.html')
+print(f'Built {len(ids)} pages in {out.name}/index.html')

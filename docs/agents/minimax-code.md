@@ -5,7 +5,7 @@
 
 ### 1　安装 MiniMax Code
 
-使用 [MiniMax Code 官方安装脚本](https://github.com/MiniMax-AI/minimax-code#readme)。
+使用 *MiniMax Code 官方安装脚本*。
 
 <!-- os:mac linux -->
 
@@ -47,7 +47,7 @@ irm https://filecdn.minimax.chat/public/install.ps1 | iex
 
 [启动服务与模型 ID 查询方法](index.md#本地服务准备)
 
-在 [mcode 自定义提供方](https://github.com/MiniMax-AI/minimax-code/blob/main/docs/examples.md)中使用 `openai-completions`。先运行 `mcode provider list --json`，确保测试名 `inferssd` 还未使用。下面的 `--use` 会测试连接并切换默认模型。
+在 *mcode 自定义提供方*中使用 `openai-completions`。先运行 `mcode provider list --json`，确保测试名 `inferssd` 还未使用。下面的 `--use` 会测试连接并切换默认模型。
 
 <!-- os:mac linux -->
 

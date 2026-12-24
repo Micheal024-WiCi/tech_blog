@@ -5,7 +5,7 @@
 
 ### 1　安装 DeepSeek Harness
 
-准备 [Node.js](https://nodejs.org/)，在空白测试目录按 [DeepSeek Harness 快速开始](https://github.com/deepseek-ai/deepseek-harness#run)启动开发预览版。首次运行 npx 会下载工具。
+准备 [Node.js](https://nodejs.org/)，在空白测试目录按 *DeepSeek Harness 快速开始*启动开发预览版。首次运行 npx 会下载工具。
 
 ```console
 npx @deepseek-ai/dsh web
@@ -31,7 +31,7 @@ npx @deepseek-ai/dsh web
 
 [启动服务与模型 ID 查询方法](index.md#本地服务准备)
 
-按[模型配置指南](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/providers.md)打开 **Settings → Models → Add model provider → Custom model API**。
+按*模型配置指南*打开 **Settings → Models → Add model provider → Custom model API**。
 
 | 表单字段 | 填入内容 |
 | --- | --- |

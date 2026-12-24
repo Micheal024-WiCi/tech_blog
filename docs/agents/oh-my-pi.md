@@ -5,7 +5,7 @@
 
 ### 1　安装 Oh My Pi
 
-按 [Oh My Pi 安装说明](https://github.com/can1357/oh-my-pi#readme)准备 [Bun](https://bun.sh/) 1.4.4 或更新版本。
+按 *Oh My Pi 安装说明*准备 [Bun](https://bun.sh/) 1.4.4 或更新版本。
 
 ```console
 bun --version
@@ -33,7 +33,7 @@ omp --version
 
 [启动服务与模型 ID 查询方法](index.md#本地服务准备)
 
-按 [Oh My Pi 模型配置](https://github.com/can1357/oh-my-pi/blob/main/docs/models.md)编辑 `~/.omp/agent/models.yml`。若已用 `models.yaml` 或自定义配置目录，就在原文件中合并。缩进用空格。
+按 *Oh My Pi 模型配置*编辑 `~/.omp/agent/models.yml`。若已用 `models.yaml` 或自定义配置目录，就在原文件中合并。缩进用空格。
 
 ```yaml
 providers:

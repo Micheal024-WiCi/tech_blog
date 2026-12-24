@@ -99,14 +99,8 @@ class Audit:
                     assert path.is_file() and self.page.request.get(url).body()==path.read_bytes()
                 return 'local-tab', href
             assert parsed.scheme=='https' or parsed.hostname=='127.0.0.1'
-            if '/issues/new?' in url:
-                query = parse_qs(parsed.query)
-                assert query['template']==['tutorial.md']
-                assert (ROOT/'.github/ISSUE_TEMPLATE/tutorial.md').is_file()
-                assert f'/{self.lang}/#{self.slug}' in query['body'][0]
-                assert '.md]' in query['title'][0]
-            if '/tech_blog/edit/main/' in url:
-                assert (ROOT/unquote(parsed.path.split('/edit/main/')[1])).is_file()
+            if parsed.hostname == 'github.com':
+                assert parsed.path.split('/')[1:3] == ['wici-ai', 'inferssd'], url
             return 'outbound', url
         assert href.startswith('#'), href
         a.click()

@@ -6,7 +6,7 @@ const guideURL = new URL('../agent.md', publicBase).href;
 // Keep offline prompts self-contained. Only a browsing assistant receives
 // instructions to follow the public guide URL before opening a lesson.
 const routing = '结课作业和教程改进投当前教程仓库 {course}。真实引擎问题先复现、查重，再引导我向 {engine} 提独立 PR。不要代发。'
-  .replace('{course}', repoName(courseRepo)).replace('{engine}', repoName(engineRepo));
+  .replace('{course}', courseName).replace('{engine}', repoName(engineRepo));
 const readGuide = '请先读课程 agent.md，再读本节。打不开时先用摘要，并请我粘贴缺少的材料。';
 const triage = '区分教学示例、环境、第三方客户端和官方引擎。请我在上游最新版做最小复现，核对 Issues 和已有 PR。已有修复就复测，证据不足就说明未知。';
 const prOpening = '若我尚未描述问题，首轮只问这一句：“你想请人评审结课作业，还是在使用时遇到了实际问题？”不要开场白、总结或表格。';

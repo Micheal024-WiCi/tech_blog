@@ -18,7 +18,7 @@
 
 新建空目录，所有终端都在这里打开。下载下方脚本到目录根部。把各自包含可执行文件和配套库的目录命名为 infer 或 sd，权重放在 models 下。
 
-[下载 media.py](../../examples/media.py) · [InferSSD 261218.696](https://github.com/wici-ai/inferssd/releases/tag/261218.696) · [stable-diffusion.cpp 83a4084](https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1264-83a4084)
+[下载 media.py](../../examples/media.py) · [InferSSD 261218.696](https://github.com/wici-ai/inferssd/releases/tag/261218.696) · `stable-diffusion.cpp · master-1264-83a4084`
 
 ```text
 media-lab/

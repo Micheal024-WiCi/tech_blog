@@ -5,7 +5,7 @@
 
 ### 1　安装 Hermes
 
-按 [Hermes Agent 安装说明](https://github.com/NousResearch/hermes-agent#readme)执行对应命令。
+按 *Hermes Agent 安装说明*执行对应命令。
 
 <!-- os:mac linux -->
 

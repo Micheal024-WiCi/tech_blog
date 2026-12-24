@@ -251,7 +251,7 @@ git diff HEAD -- examples/cache_walk.py
 
 ### 如何判断是否应该真的提交
 
-你可以在本地结课。想请人评审时，在[教程仓库](https://github.com/Micheal024-WiCi/tech_blog)的个人分支或 fork 中加入自己的脱敏报告和补丁，按[教程模板](https://github.com/Micheal024-WiCi/tech_blog/blob/main/.github/PULL_REQUEST_TEMPLATE.md)发起作业 PR。标明第 07 章、模拟数据和希望评审的问题。仓库迁移后，以教程首页的 GitHub 链接为准。
+你可以在本地结课。想请人评审时，在[教程仓库](../contributing/index.md#contribute-1)的个人分支或 fork 中加入自己的脱敏报告和补丁，按[教程模板](../../.github/PULL_REQUEST_TEMPLATE.md)发起作业 PR。标明第 07 章、模拟数据和希望评审的问题。
 
 如果离开教学脚本仍能在最新引擎复现问题，点「在 AI 中打开」里的「准备 PR」，从预期和实际的差异开始。按[贡献指南](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md)查重并准备独立修复。下方规则只适用于上游 PR。
 

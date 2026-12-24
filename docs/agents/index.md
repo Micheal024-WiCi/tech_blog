@@ -31,6 +31,8 @@ Linux 使用 InferSSD CLI。macOS 和 Windows 也可选择这条路线。只有�
 
 在运行客户端的同一系统里打开终端。已有本地服务时直接检查地址。首次使用可按[第 01 章](../chapters/01-first-chat.md)核对磁盘和内存，再在终端 A 安装 InferSSD。下面的脚本会联网下载并运行，请先核对来源。
 
+[InferSSD · GitHub](https://github.com/wici-ai/inferssd) · [InferSSD · Releases](https://github.com/wici-ai/inferssd/releases)
+
 <!-- os:mac linux -->
 
 **macOS / Linux**

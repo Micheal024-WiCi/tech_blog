@@ -80,7 +80,7 @@ InferSSD 为专家记录文件位置和长度。某一层要用专家 3 时，�
 
 <details><summary>查看源码与适用条件</summary>
 
-[llama.cpp · GGUF](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/src/llama-model-loader.cpp#L570-L598) · [InferSSD · GGUF](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/src/llama-model-loader.cpp#L598-L609)
+`llama.cpp · 08c00f2b · src/llama-model-loader.cpp:570–598` · [InferSSD · GGUF](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/src/llama-model-loader.cpp#L598-L609)
 
 [InferSSD · expert-layout.h](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/store/expert-layout.h#L22-L54) · [source_of](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-cpu/ssd/cpu-sink.cpp#L4525-L4541)
 

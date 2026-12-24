@@ -15,4 +15,4 @@
 
 一次只给当前章的一条任务。00、04、07 使用本包专门题卡，其他章节请读者打开相应页面并给出题面。想换路线时从同章另一入口进入，保留原路线的笔记。
 
-[教程贡献指南](https://github.com/Micheal024-WiCi/tech_blog/blob/main/CONTRIBUTING.md) · [引擎贡献规则](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md) · [上游模板](https://github.com/wici-ai/inferssd/blob/main/.github/pull_request_template.md)
+[教程贡献指南](https://micheal024-wici.github.io/tech_blog/zh-CN/#contribute) · [引擎贡献规则](https://github.com/wici-ai/inferssd/blob/main/AGENTS.md) · [上游模板](https://github.com/wici-ai/inferssd/blob/main/.github/pull_request_template.md)

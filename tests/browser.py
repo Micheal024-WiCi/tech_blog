@@ -23,7 +23,7 @@ class Site(SimpleHTTPRequestHandler):
             self.server.finish_materials.wait(12)
             self.wfile.write(data[split:])
             return
-        asset = re.fullmatch(r'/tech_blog/(agent\.md|assets/media/[a-z0-9-]+\.(?:png|mp4)|learn-inferssd\.zip|(?:(?:en|zh-CN|ja|fr|ko)/)?exercises/[\w-]+\.\w+)', urlsplit(self.path).path)
+        asset = re.fullmatch(r'/tech_blog/(agent\.md|assets/media/[a-z0-9-]+\.(?:png|mp4)|learn-inferssd\.zip|(?:(?:en|zh-CN|ja|fr|ko)/)?(?:exercises/[\w-]+\.\w+|course-pr-template\.md))', urlsplit(self.path).path)
         if asset:
             self.path = '/' + asset[1]
             return super().do_GET()
@@ -77,9 +77,9 @@ def check_paths(page, base):
         page.locator('.draft-title').fill('docs: test ' + route)
         repo = page.locator('#draft-repo')
         expect(repo).to_have_value('tutorial')
-        target = 'Micheal024-WiCi/tech_blog/blob/main/.github/PULL_REQUEST_TEMPLATE.md'
+        target = 'course-pr-template.md'
         page.reload()
-        expect(page.locator('#draft-template')).to_have_attribute('href','https://github.com/'+target)
+        expect(page.locator('#draft-template')).to_have_attribute('href', target)
         expect(page.locator('#reading progress')).to_have_attribute('value','8')
         expect(page.locator('#resume')).to_have_attribute('href','#c07-journal')
         expect(page.locator('.journal-done')).to_be_visible()
@@ -92,8 +92,9 @@ def check_paths(page, base):
             page.locator('.export').click()
         text = download.value.path().read_text(encoding='utf-8')
         assert text.startswith('# docs: test ' + route) and 'revised' in text
-        assert text.strip().endswith(target)
-        assert target.split('/blob/')[0] in page.locator('#draft-guidance').inner_text()
+        canonical = page.locator('link[rel="canonical"]').get_attribute('href')
+        assert text.strip().endswith(canonical + target)
+        assert 'Micheal024-WiCi/tech_blog' in page.locator('#draft-guidance').inner_text()
         assert text.count(route + '-note-') == 7 and text.count('-note-') == 7
         assert notes.first.get_attribute('placeholder') not in text
         assert download.value.suggested_filename == f'InferSSD-course-{route}-draft.md'
@@ -761,6 +762,14 @@ def check_contribution_guide(browser, root):
     preview = page.locator('#ai-preview')
     for lang in ('en', 'zh-CN', 'ja', 'fr', 'ko'):
         page.goto(root + lang + '/?private-query#c07-pr')
+        engine = 'https://github.com/wici-ai/inferssd'
+        expect(page.locator('a.repo')).to_have_attribute('href', engine)
+        expect(page.locator('#draft-template')).to_have_attribute('href', 'course-pr-template.md')
+        assert page.request.get(root + lang + '/course-pr-template.md').ok
+        targets = page.locator('a[href]').evaluate_all('links => links.map(a => a.href)')
+        for target in targets:
+            if urlsplit(target).hostname == 'github.com':
+                assert target == engine or target.startswith(engine + '/') or target.startswith(engine + '#'), target
         page.locator('#c07-journal textarea').first.fill('private-note')
         page.locator('#c07 [data-prepare-pr]').click()
         expect(page.locator('#ai-scope')).to_have_value('c07-pr')

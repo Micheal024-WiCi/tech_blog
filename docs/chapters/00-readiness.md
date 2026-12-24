@@ -44,7 +44,7 @@ llama.cpp 已能按选中的专家复制权重。InferSSD 还可以把未用到�
 
 把权重想成专家计算要用的一组数字。SSD 容量大，从中取数要花时间。把常用权重留在内存可以少读盘。若计算交给独立显卡，还要考虑把数据送入显存的时间。
 
-[llama.cpp · f42e29fd](https://github.com/ggml-org/llama.cpp/blob/f42e29fdf199481effd31f281bf095ec6067757b/ggml/src/ggml-backend.cpp#L1577-L1636) · [InferSSD · expert-layout.h](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/store/expert-layout.h#L22-L54) · [本机对话记录](../verification.md)
+`llama.cpp · f42e29fd · ggml/src/ggml-backend.cpp:1577–1636` · [InferSSD · expert-layout.h](https://github.com/wici-ai/inferssd/blob/ad6ceedb7980bf7e413bdcde2671e575d7098f73/engine/ggml/src/ggml-ssd/store/expert-layout.h#L22-L54) · [本机对话记录](../verification.md)
 
 </details>
 
