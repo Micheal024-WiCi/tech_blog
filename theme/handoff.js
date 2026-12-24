@@ -139,17 +139,49 @@ const stepChoices = q('#step-choices');
 const stepFeedback = q('#step-feedback');
 const stepNext = q('#step-next');
 const stepReset = q('#step-reset');
-let steps, stepIndex, stepPrompt, practiceTask;
+let steps, stepIndex, stepPrompt, practiceTask, stepKey;
 
-function renderStep(feedback = '', wrong = -1) {
+// Save only positions. Rebuild feedback and prompts from the current edition,
+// never from stored text, a model response or the reader's notes.
+function saveStep(index, choice = -1) {
+  if (stepKey) remember(stepKey, JSON.stringify({index, choice}));
+  renderStep(index, choice);
+}
+
+function readStep() {
+  const stored = stepKey && recall(stepKey);
+  if (!stored) return;
+  let saved;
+  try { saved = JSON.parse(stored); } catch { return; }
+  const {index, choice} = saved || {};
+  // The index just past the last question represents completion.
+  if (!Number.isInteger(index) || index < 0 || index > (steps?.length ?? 0)) return;
+  if (!Number.isInteger(choice)) return;
+  if (steps) {
+    const step = steps[index];
+    if (choice !== -1 && (!step?.choices[choice] || choice === step.correct)) return;
+  } else if (!prCases[choice]) return;
+  return {index, choice};
+}
+
+function renderStep(index = 0, selection = -1) {
   resetHint();
+  stepIndex = index;
+  stepPrompt = '';
+  const step = steps?.[stepIndex];
+  const wrong = step ? selection : -1;
+  let feedback = '';
+  if (wrong >= 0) feedback = step.alternate && wrong === 2 ? step.alternate : step.retry;
+  else if (stepIndex) feedback = '答对了。' + ' ' + steps[stepIndex - 1].rule;
+  else if (selectedIntent() === 'contribute' && selection >= 0) {
+    [, feedback, stepPrompt] = prCases[selection];
+  }
   stepChoices.replaceChildren();
   stepFeedback.textContent = feedback;
   stepFeedback.classList.toggle('retry', wrong >= 0);
   stepNext.hidden = true;
   const question = q('#first-question');
   const progress = q('#step-count');
-  const step = steps?.[stepIndex];
   const complete = steps && !step;
   q('.hint-line').hidden = Boolean(complete);
   stepReset.hidden = !feedback;
@@ -161,7 +193,6 @@ function renderStep(feedback = '', wrong = -1) {
     stepNext.href = patch ? '#c04-pr' : '#c04-journal';
     stepNext.textContent = patch ? '回到 B 轮作业 →' : '记录这次观察 →';
     stepNext.hidden = false;
-    stepPrompt = '';
   } else if (step) {
     question.textContent = step.question;
     // Do not replay the whole lesson on each attempt. A single, concrete
@@ -174,26 +205,21 @@ function renderStep(feedback = '', wrong = -1) {
       button.textContent = choice;
       button.setAttribute('aria-pressed', String(i === wrong));
       button.onclick = () => {
-        if (i === step.correct) {
-          stepIndex++;
-          renderStep('答对了。' + ' ' + step.rule);
-        } else {
-          renderStep(step.alternate && i === 2 ? step.alternate : step.retry, i);
-        }
+        if (i === step.correct) saveStep(stepIndex + 1);
+        else saveStep(stepIndex, i);
         (stepNext.hidden ? stepChoices.children[i === step.correct ? 0 : i] : stepNext).focus({preventScroll:true});
       };
       stepChoices.append(button);
     });
   } else if (selectedIntent() === 'contribute') {
     question.textContent = '你想请人评审结课作业，还是在使用时遇到了实际问题？';
-    prCases.forEach(([name, advice, prompt], index) => {
+    prCases.forEach(([name], index) => {
       const button = document.createElement('button');
       button.textContent = name;
-      button.classList.toggle('chosen', prompt === stepPrompt);
-      button.setAttribute('aria-pressed', String(prompt === stepPrompt));
+      button.classList.toggle('chosen', index === selection);
+      button.setAttribute('aria-pressed', String(index === selection));
       button.onclick = () => {
-        stepPrompt = prompt;
-        renderStep(advice);
+        saveStep(0, index);
         stepChoices.children[index].focus({preventScroll:true});
       };
       stepChoices.append(button);
@@ -209,14 +235,19 @@ function renderStep(feedback = '', wrong = -1) {
   updateEndpoint();
 }
 function beginSteps() {
-  steps = selectedIntent() !== 'practice' ? null :
+  const intent = selectedIntent();
+  steps = intent !== 'practice' ? null :
     scope.value === 'c04-pr' ? patchSteps :
     scope.value === 'exercise' && lesson.exercise === 'c04-start' ? cacheSteps : null;
-  stepIndex = 0;
-  stepPrompt = '';
-  renderStep();
+  stepKey = lesson.exercise && (steps || intent === 'contribute')
+    ? ['infer-coach-v1', current, lesson.exercise, scope.value, intent].join(':') : null;
+  const saved = readStep();
+  renderStep(saved?.index, saved?.choice);
 }
-stepReset.onclick = beginSteps;
+stepReset.onclick = () => {
+  if (stepKey) remember(stepKey, '');
+  renderStep();
+};
 stepNext.onclick = () => handoff.close();
 
 // All material comes from the static build. Do not scrape the live lesson, its
