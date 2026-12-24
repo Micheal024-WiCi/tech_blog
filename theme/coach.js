@@ -58,7 +58,6 @@ async function showStudyTools(install, chapter, path) {
 for (const trigger of all('[data-coach]')) {
   trigger.onclick = () => {
     if (trigger.dataset.coach === 'install') return showStudyTools(true, 'c00', route);
-    if (page.id !== 'home') return aiTrigger.click();
     const chapter = q('#resume').hash.slice(1,4);
     openHandoff(document.getElementById(chapter), route, 'practice');
   };

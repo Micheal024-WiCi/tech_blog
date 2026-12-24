@@ -82,10 +82,7 @@ def structure(raw, slug, md):
           <output id="draft-status" aria-live="polite"></output>
         </div>'''
     quick = f'''<div class="lesson">
-      <div class="lesson-tools">
-        <nav class="route-tabs" aria-label="学习路线">{tabs}</nav>
-        <button class="ask-coach" type="button" data-coach aria-haspopup="dialog">用 AI 陪我学</button>
-      </div>
+      <nav class="route-tabs" aria-label="学习路线">{tabs}</nav>
       <section class="path" id="{slug}-start" data-path="start">
         {lead}<div class="predict" data-answer="{answer}">{buttons}<output aria-live="polite"></output></div>
         {explanation}

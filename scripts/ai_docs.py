@@ -6,7 +6,7 @@ from urllib.parse import urljoin
 
 from lxml import html
 
-SKIP = {'page-links', 'bottom', 'bar', 'sheet', 'journal', 'app-filter', 'lesson-tools',
+SKIP = {'page-links', 'bottom', 'bar', 'sheet', 'journal', 'app-filter', 'route-tabs',
         'lesson-footer', 'lab', 'placement', 'routes', 'first-read', 'trail', 'welcome-label', 'tag', 'exercise-kit'}
 IGNORE = {'input', 'textarea', 'output', 'style', 'script', 'svg', 'img', 'form', 'select', 'button'}
 

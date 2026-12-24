@@ -90,7 +90,9 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
     assert document.xpath('//select[@id="language"]/option[@selected]/@value') == [lang]
     assert document.xpath('//link[@rel="alternate"]/@hreflang') == [*languages, 'x-default']
     assert document.xpath('//link[@rel="alternate"]/@href') == [*(site + code + '/' for code in languages), site]
-    assert len(document.xpath('//*[@id="home" or @class="lesson"]//*[@data-coach]')) == 9
+    assert len(document.xpath('//header//button[@id="open-ai"]')) == 1
+    assert len(document.xpath('//*[@id="home"]//*[@data-coach]')) == 1
+    assert not document.xpath('//*[@class="lesson"]//*[@data-coach]')
     for client in ('deepseek-harness', 'opencode', 'claude-code'):
         assert document.get_element_by_id('agent-'+client).xpath('.//button[@data-coach="install"]')
     assert revision in document.get_element_by_id('coach-version').text_content()
@@ -250,6 +252,8 @@ for lang, path in [('en', 'index.html'), *[(code, f'{code}/index.html') for code
     assert len(document.xpath('//section[@class="task"]')) == 8
     for chapter in range(8):
         slug = f'c{chapter:02}'
+        tabs = document.get_element_by_id(slug).xpath('.//nav[@class="route-tabs"]/a/@data-route')
+        assert tabs == ['start', 'source'], (lang, slug)
         start = document.get_element_by_id(slug + '-start')
         quiz = start.find('.//div[@class="predict"]')
         assert len(quiz.findall('button')) == 2 and quiz.getnext().tag == 'details', (lang, slug)

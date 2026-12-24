@@ -612,7 +612,7 @@ article a[data-outbound]::after {content:'↗'; margin-inline-start:.2em; font: 
 .entrance [data-coach] {display:grid; align-content:start; text-align:left; gap:2px; padding:16px 18px; border:1px solid #dcd8eb; border-radius:12px; color:var(--link)}
 .entrance [data-coach]:hover, .ask-coach:hover {border-color:var(--purple); background:#faf9fe}
 .entrance [data-coach] strong::before, .ask-coach::before {content:'✧'; margin-right:.4em; font-weight:bold}
-.lesson-tools,.coach-heading,.coach-caption,.coach-actions {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px}
+.coach-heading,.coach-caption,.coach-actions {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px}
 .ask-coach {border:1px solid #dcd8eb; border-radius:8px; padding:6px 12px; font-size:14px; color:var(--link); font-weight:560}
 #coach, #handoff {
   --pad:22px; width:min(602px,94vw); max-height:92vh; max-height:92dvh;
